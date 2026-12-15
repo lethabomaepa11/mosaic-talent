@@ -23,7 +23,7 @@ const user: IUser = {
 const actionMap = [
   [AuthStateEnums.LOGIN_PENDING, loginPending()],
   [AuthStateEnums.LOGIN_SUCCESS, loginSuccess(user)],
-  [AuthStateEnums.LOGIN_ERROR, loginError()],
+  [AuthStateEnums.LOGIN_ERROR, loginError(false)],
   [AuthStateEnums.REGISTER_PENDING, registerPending()],
   [AuthStateEnums.REGISTER_SUCCESS, registerSuccess(user)],
   [AuthStateEnums.REGISTER_ERROR, registerError()],

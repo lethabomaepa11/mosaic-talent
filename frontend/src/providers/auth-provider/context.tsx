@@ -23,6 +23,7 @@ export interface IAuthStateContext {
   isError: boolean;
   isAuthenticated: boolean;
   isSessionRestored: boolean;
+  loginTimedOut?: boolean;
   user?: IUser;
 }
 
