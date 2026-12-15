@@ -3,7 +3,7 @@
 import { ComponentType } from "react";
 import { useEffect } from "react";
 import { Spin } from "antd";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuthState } from "@/providers/auth-provider";
 import { useTenantResolutionState } from "@/providers/tenant-provider";
 
@@ -12,6 +12,7 @@ const AUTHENTICATED_REDIRECT = "/app";
 export const WithAuth = <P extends object>(WrappedComponent: ComponentType<P>) => {
   const GuardedAuthRoute = (props: P) => {
     const router = useRouter();
+    const isLoginPage = usePathname() === "/login";
     const { isAuthenticated, isSessionRestored } = useAuthState();
     const { isResolved, isPending: isTenantPending } = useTenantResolutionState();
 
@@ -25,7 +26,7 @@ export const WithAuth = <P extends object>(WrappedComponent: ComponentType<P>) =
       router.replace(AUTHENTICATED_REDIRECT);
     }, [isBootstrappingAuth, isAuthenticated]);
 
-    if (isBootstrappingAuth || isAuthenticated) {
+    if ((!isLoginPage && isBootstrappingAuth) || isAuthenticated) {
       return (
         <div
           data-testid="with-auth-loader"

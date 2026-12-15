@@ -5,12 +5,14 @@ import { WithAuth } from "../WithAuth";
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
   useRouter: vi.fn(),
+  usePathname: vi.fn(),
   useAuthState: vi.fn(),
   useTenantResolutionState: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: mocks.useRouter,
+  usePathname: mocks.usePathname,
 }));
 
 vi.mock("@/providers/auth-provider", () => ({
@@ -28,6 +30,7 @@ describe("WithAuth", () => {
   afterEach(cleanup);
   beforeEach(() => {
     mocks.replace.mockReset();
+    mocks.usePathname.mockReturnValue("/signup");
     mocks.useAuthState.mockReturnValue({ isAuthenticated: false, isSessionRestored: true, isPending: false });
     mocks.useRouter.mockReturnValue({
       replace: mocks.replace,
@@ -105,5 +108,17 @@ describe("WithAuth", () => {
     mocks.useAuthState.mockReturnValue({ isAuthenticated: false, isSessionRestored: false, isPending: false });
     render(<GuardedAuthPage />);
     expect(screen.getByTestId("with-auth-loader")).toBeInTheDocument();
+  });
+
+  it("renders login during session restoration and redirects when it succeeds", async () => {
+    mocks.usePathname.mockReturnValue("/login");
+    mocks.useTenantResolutionState.mockReturnValue({ isResolved: true, isPending: false });
+    mocks.useAuthState.mockReturnValue({ isAuthenticated: false, isSessionRestored: false });
+    const { rerender } = render(<GuardedAuthPage />);
+    expect(screen.getByText("auth page")).toBeInTheDocument();
+
+    mocks.useAuthState.mockReturnValue({ isAuthenticated: true, isSessionRestored: true });
+    rerender(<GuardedAuthPage />);
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/app"));
   });
 });

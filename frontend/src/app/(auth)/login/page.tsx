@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight, Moon, Sun } from "lucide-react";
 import { Button, Divider, Input } from "antd";
@@ -19,12 +18,11 @@ const LoginPage = () => {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const router = useRouter();
   const { styles } = useStyles();
   const { mode } = useAppearanceState();
   const { toggleMode } = useAppearanceAction();
   const { login } = useAuthAction();
-  const { isAuthenticated, isError, isPending } = useAuthState();
+  const { isAuthenticated, isError, loginTimedOut } = useAuthState();
   const {
     isResolved,
     isPending: isTenantPending,
@@ -43,6 +41,7 @@ const LoginPage = () => {
     : "";
 
   const handleLogin = async () => {
+    if (isLoading) return;
     if (!email || !password) {
       toast.error("Missing credentials", "Enter email/username and password.");
       return;
@@ -60,7 +59,6 @@ const LoginPage = () => {
 
     try {
       await login(email, password);
-      router.push("/app");
     } finally {
       setIsLoading(false);
     }
@@ -168,8 +166,10 @@ const LoginPage = () => {
             </div>
 
             {isError ? (
-              <div className={styles.statusError}>
-                Unable to sign in with those credentials.
+              <div className={styles.statusError} role="alert">
+                {loginTimedOut
+                  ? "The server took too long to respond. Try signing in again."
+                  : "Unable to sign in with those credentials."}
               </div>
             ) : null}
 
@@ -183,7 +183,7 @@ const LoginPage = () => {
               <Button
                 type="primary"
                 htmlType="submit"
-                loading={isLoading || isPending || isTenantPending}
+                loading={isLoading || isTenantPending}
                 icon={<ArrowRight size={16} />}
                 iconPosition="end"
                 disabled={!isResolved || (isTenantError && !!tenancyName)}
@@ -192,6 +192,11 @@ const LoginPage = () => {
                 Sign In
               </Button>
 
+              {isLoading ? (
+                <div className={styles.helper} role="status">
+                  Signing in. The server may take a minute to start.
+                </div>
+              ) : null}
               {!isResolved || isTenantPending ? (
                 <div className={styles.helper}>Resolving tenant context...</div>
               ) : null}
