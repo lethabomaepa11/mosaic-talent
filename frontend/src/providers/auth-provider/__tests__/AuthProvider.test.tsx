@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { AxiosError } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider, useAuthAction, useAuthState } from "..";
 import type { IRegisterInput } from "../context";
@@ -39,7 +40,7 @@ const registerInput: IRegisterInput = {
 };
 
 function Consumer() {
-  const { isAuthenticated, isError, isPending, user } = useAuthState();
+  const { isAuthenticated, isError, isPending, loginTimedOut, user } = useAuthState();
   const { login, logout, register } = useAuthAction();
 
   return (
@@ -49,6 +50,7 @@ function Consumer() {
           isAuthenticated,
           isError,
           isPending,
+          loginTimedOut,
           userId: user?.userId,
         })}
       </div>
@@ -144,6 +146,10 @@ describe("AuthProvider", () => {
   });
 
   it("logs in successfully and persists the session", async () => {
+    let completeRestore!: (token: string) => void;
+    mocks.fetchAccessTokenFromApi.mockReturnValueOnce(new Promise<string>((resolve) => {
+      completeRestore = resolve;
+    }));
     mocks.post.mockResolvedValueOnce({
       data: {
         result: {
@@ -170,8 +176,25 @@ describe("AuthProvider", () => {
       password: "Admin@123",
       rememberClient: true,
       userNameOrEmailAddress: "admin",
-    });
+    }, { timeout: 90_000 });
     expect(mocks.setAuthToken).toHaveBeenCalledWith("token-123");
+    await act(async () => completeRestore("stale-token"));
+    expect(mocks.setAuthToken).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("auth-state")).toHaveTextContent('"userId":7');
+  });
+
+  it("reports a timeout and allows the user to submit again", async () => {
+    mocks.post.mockRejectedValueOnce(new AxiosError("timed out", "ECONNABORTED"));
+    mocks.post.mockResolvedValueOnce({
+      data: { result: { accessToken: "retry-token", userId: 7, expireInSeconds: 3600 } },
+    });
+    render(<AuthProvider><Consumer /></AuthProvider>);
+    const loginButton = screen.getByRole("button", { name: "Login" });
+
+    fireEvent.click(loginButton);
+    await waitFor(() => expect(screen.getByTestId("auth-state")).toHaveTextContent('"loginTimedOut":true'));
+    fireEvent.click(loginButton);
+    await waitFor(() => expect(screen.getByTestId("auth-state")).toHaveTextContent('"userId":7'));
   });
 
   it("registers successfully and auto-authenticates", async () => {

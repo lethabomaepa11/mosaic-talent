@@ -1,6 +1,6 @@
 "use client";
 
-import { PropsWithChildren, useContext, useEffect, useReducer } from "react";
+import { PropsWithChildren, useContext, useEffect, useReducer, useRef } from "react";
 import {
   fetchAccessTokenFromApi,
   getAuthToken,
@@ -83,6 +83,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const instance = getAxiosInstance();
   const [state, dispatch] = useReducer(AuthReducer, INITIAL_STATE);
   const { isResolved } = useTenantResolutionState();
+  const cancelSessionRestore = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!isResolved) {
@@ -90,6 +91,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
 
     let token = getAuthToken();
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    cancelSessionRestore.current = cancel;
 
     const restoreSession = async () => {
       dispatch(loginPending());
@@ -105,6 +109,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       if (!token) {
         token = await fetchAccessTokenFromApi();
+        if (cancelled) return;
         if (token) {
           setAuthToken(token);
         }
@@ -118,6 +123,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         const res = await instance.get(
           "/api/services/app/Session/GetCurrentLoginInformations",
         );
+        if (cancelled) return;
         const sessionUser = res.data?.result?.user;
         const userId = Number(sessionUser?.id ?? 0);
 
@@ -133,15 +139,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
           }),
         );
       } catch {
+        if (cancelled) return;
         removeAuthToken();
         dispatch(logoutSuccess());
       }
     };
 
     restoreSession();
+    return cancel;
   }, [isResolved]);
 
   const login = async (userNameOrEmailAddress: string, password: string) => {
+    cancelSessionRestore.current();
     dispatch(loginPending());
 
     try {
@@ -149,7 +158,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         userNameOrEmailAddress,
         password,
         rememberClient: true,
-      });
+      }, { timeout: 90_000 });
       const user = res.data.result as IAuthResponse;
       const authUser = {
         accessToken: user.accessToken,
@@ -158,9 +167,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       };
       setAuthToken(authUser.accessToken);
       dispatch(loginSuccess(authUser));
-    } catch {
+    } catch (error) {
       removeAuthToken();
-      dispatch(loginError());
+      dispatch(loginError(error instanceof AxiosError && error.code === "ECONNABORTED"));
     }
   };
 

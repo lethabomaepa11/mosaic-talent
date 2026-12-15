@@ -37,7 +37,7 @@ describe("auth actions", () => {
         user,
       },
     });
-    expect(loginError()).toMatchObject({
+    expect(loginError(false)).toMatchObject({
       payload: {
         isAuthenticated: false,
         isError: true,

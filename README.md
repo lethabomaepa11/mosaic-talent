@@ -206,6 +206,8 @@ MosaicTalent is an AI-powered hiring intelligence and developer growth platform.
 - [Exclude Joined Projects From Open List And AI Match](docs/feature/open-ai-match-exclude-joined.md)
 - [Project Detail Loading And 404 Fallback](docs/feature/project-detail-loading-and-404.md)
 - [Auth Route Group Guard](docs/feature/auth-route-group-guard.md)
+- [Login During Render Cold Starts](docs/feature/render-login-cold-start.md)
+- [AdSense on Public Pages](docs/feature/public-adsense.md)
 - [Restrict Landing On Subdomain](docs/feature/restrict-landing-on-subdomain.md)
 - [Company Email Template Types](docs/feature/company-email-template-types.md)
 - [Company Job Social Share + Copy Link](docs/feature/company-job-social-share.md)
