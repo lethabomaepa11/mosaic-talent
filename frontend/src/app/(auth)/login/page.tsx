@@ -21,7 +21,7 @@ const LoginPage = () => {
   const { styles } = useStyles();
   const { mode } = useAppearanceState();
   const { toggleMode } = useAppearanceAction();
-  const { login } = useAuthAction();
+  const { login, getGithubLoginUrl } = useAuthAction();
   const { isAuthenticated, isError, loginTimedOut } = useAuthState();
   const {
     isResolved,
@@ -35,10 +35,6 @@ const LoginPage = () => {
   const isCompanyTenant = Boolean(tenancyName);
   const defaultLogoSrc =
     mode === "light" ? "/text-logo-light.svg" : "/text-logo.svg";
-
-  const githubAuthUrl = process.env.NEXT_PUBLIC_API_BASE_URL
-    ? `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/TokenAuth/GitHubAuth`
-    : "";
 
   const handleLogin = async () => {
     if (isLoading) return;
@@ -69,16 +65,22 @@ const LoginPage = () => {
     await handleLogin();
   };
 
-  const handleGitHubLogin = () => {
-    if (!githubAuthUrl) {
+  const handleGitHubLogin = async () => {
+    try {
+      const url = await getGithubLoginUrl();
+      if (url) {
+        window.location.href = url;
+        return;
+      }
+    } catch {
       toast.error(
-        "GitHub auth unavailable",
-        "Configure NEXT_PUBLIC_API_BASE_URL first.",
+        "GitHub sign-in is unavailable",
+        "The API could not be reached. Try again shortly.",
       );
       return;
     }
 
-    window.location.href = githubAuthUrl;
+    toast.error("GitHub sign-in is unavailable", "The API address is missing.");
   };
 
   const getDomain = (url: string) => {

@@ -222,6 +222,7 @@ mosaic.talent helps developers learn by building real projects together, find te
 - [Login During Render Cold Starts](docs/feature/render-login-cold-start.md)
 - [AdSense on Public Pages](docs/feature/public-adsense.md)
 - [Oracle API Deployment](docs/feature/oracle-api-deployment.md)
+- [Oracle and Render API Failover](docs/feature/api-origin-failover.md)
 - [Restrict Landing On Subdomain](docs/feature/restrict-landing-on-subdomain.md)
 - [Company Email Template Types](docs/feature/company-email-template-types.md)
 - [Company Job Social Share + Copy Link](docs/feature/company-job-social-share.md)

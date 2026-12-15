@@ -3,6 +3,7 @@
 import { PropsWithChildren, useContext, useReducer } from "react";
 import axios from "axios";
 import { setAbpTenantId } from "@/utils/axiosInstance";
+import { getApiOrigin } from "@/utils/api-origin";
 import {
   tenantResolutionError,
   tenantResolutionPending,
@@ -27,11 +28,9 @@ interface ICompanyBrandingResult {
   websiteUrl?: string;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
-
 const resolveTenantWithApi = async (tenancyName: string) => {
   const rawClient = axios.create({
-    baseURL: API_BASE_URL,
+    baseURL: await getApiOrigin(),
   });
 
   const response = await rawClient.post(
@@ -46,7 +45,7 @@ const resolveTenantWithApi = async (tenancyName: string) => {
 
 const resolveCompanyBranding = async (tenancyName: string) => {
   const rawClient = axios.create({
-    baseURL: API_BASE_URL,
+    baseURL: await getApiOrigin(),
   });
 
   const response = await rawClient.get(
