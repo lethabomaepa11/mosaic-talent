@@ -19,6 +19,7 @@ export const loginPending = createAction<Partial<IAuthStateContext>>(
     isPending: true,
     isSuccess: false,
     isError: false,
+    loginTimedOut: false,
     isAuthenticated: false,
   }),
 );
@@ -35,12 +36,13 @@ export const loginSuccess = createAction<Partial<IAuthStateContext>, IUser>(
   }),
 );
 
-export const loginError = createAction<Partial<IAuthStateContext>>(
+export const loginError = createAction<Partial<IAuthStateContext>, boolean>(
   AuthStateEnums.LOGIN_ERROR,
-  () => ({
+  (loginTimedOut) => ({
     isPending: false,
     isSuccess: false,
     isError: true,
+    loginTimedOut,
     isAuthenticated: false,
     user: undefined,
     isSessionRestored: true,
