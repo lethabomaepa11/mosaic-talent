@@ -1,22 +1,41 @@
 "use client";
 
 import axios, { AxiosInstance } from "axios";
+import { ApiUnavailableError, getApiOrigin, isApiFailoverEnabled, reportApiTransportFailure } from "./api-origin";
 
 const AUTH_TOKEN_KEY = "mosaic-talent.access-token";
 const TENANT_ID_KEY = "mosaic-talent.abp-tenant-id";
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+const SIGNED_OUT_KEY = "mosaic-talent.signed-out";
 const DEFAULT_ABP_TENANT_ID = process.env.NEXT_PUBLIC_DEFAULT_ABP_TENANT_ID ?? "1";
 
 let axiosInstance: AxiosInstance | null = null;
 
 export async function fetchAccessTokenFromApi(): Promise<string> {
+  if (isApiFailoverEnabled && getCookieValue(SIGNED_OUT_KEY)) return "";
+
   try {
-    const res = await axios.get(`${API_BASE_URL}/api/TokenAuth/GetAccessToken`, {
+    const origin = await getApiOrigin();
+    const res = await axios.get(`${origin}/api/TokenAuth/GetAccessToken`, {
       withCredentials: true,
     });
     return res.data?.result ?? "";
-  } catch {
+  } catch (error) {
+    reportAxiosTransportFailure(error);
     return "";
+  }
+}
+
+export function isApiTransportFailure(error: unknown) {
+  return error instanceof ApiUnavailableError || (
+    axios.isAxiosError(error) && error.code !== "ERR_CANCELED" &&
+    (!error.response || [502, 503, 504].includes(error.response.status))
+  );
+}
+
+function reportAxiosTransportFailure(error: unknown) {
+  if (isApiFailoverEnabled && axios.isAxiosError(error) && isApiTransportFailure(error)) {
+    const origin = error.config?.baseURL ?? new URL(error.config?.url ?? "", window.location.origin).origin;
+    reportApiTransportFailure(origin);
   }
 }
 
@@ -90,11 +109,10 @@ export function getAxiosInstance(): AxiosInstance {
     return axiosInstance;
   }
 
-  axiosInstance = axios.create({
-    baseURL: API_BASE_URL,
-  });
+  axiosInstance = axios.create();
 
-  axiosInstance.interceptors.request.use((config) => {
+  axiosInstance.interceptors.request.use(async (config) => {
+    config.baseURL = await getApiOrigin();
     const token = getTokenFromCookie();
     const tenantId = resolveTenantId();
 
@@ -112,6 +130,12 @@ export function getAxiosInstance(): AxiosInstance {
 
     return config;
   });
+  if (isApiFailoverEnabled) {
+    axiosInstance.interceptors.response.use(undefined, (error) => {
+      reportAxiosTransportFailure(error);
+      return Promise.reject(error);
+    });
+  }
 
   return axiosInstance;
 }
@@ -122,14 +146,20 @@ export function setAuthToken(token: string) {
   }
 
   document.cookie = `${AUTH_TOKEN_KEY}=${encodeURIComponent(token)}; path=/; SameSite=Lax`;
+  if (isApiFailoverEnabled) {
+    document.cookie = `${SIGNED_OUT_KEY}=; Max-Age=0; path=/; SameSite=Lax`;
+  }
 }
 
-export function removeAuthToken() {
+export function removeAuthToken(explicitLogout = false) {
   if (typeof document === "undefined") {
     return;
   }
 
   document.cookie = `${AUTH_TOKEN_KEY}=; Max-Age=0; path=/; SameSite=Lax`;
+  if (isApiFailoverEnabled && explicitLogout) {
+    document.cookie = `${SIGNED_OUT_KEY}=1; path=/; SameSite=Lax`;
+  }
 }
 
 export function setAbpTenantId(tenantId: string | null) {

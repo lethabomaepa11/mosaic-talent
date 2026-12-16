@@ -1,5 +1,7 @@
 "use client";
 
+import { startApiOriginMonitoring } from "@/utils/api-origin";
+
 import { PropsWithChildren, useEffect } from "react";
 import { AuthProvider } from "@/providers/auth-provider";
 import {
@@ -92,6 +94,8 @@ const FaviconSync = () => {
 };
 
 export const AppProviders = ({ children }: PropsWithChildren) => {
+  useEffect(startApiOriginMonitoring, []);
+
   return (
     <TenantResolutionProvider>
       <TenantBootstrap>

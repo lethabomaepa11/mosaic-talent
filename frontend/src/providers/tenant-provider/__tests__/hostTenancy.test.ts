@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { getTenancyCandidateFromHost, normalizeHost } from "../hostTenancy";
 
 describe("hostTenancy", () => {
+  it("keeps Vercel deployment previews on the default developer tenant", () => {
+    expect(getTenancyCandidateFromHost("mosaic-talent-abc123-team.vercel.app")).toBeNull();
+  });
   it.each(["192.168.0.238:3000", "10.0.0.2", "172.16.1.5:3000", "127.0.0.1", "[::1]:3000", "[fd00::1]:3000", "localhost:3000"])("keeps literal local host %s on developer tenancy", host => {
     expect(getTenancyCandidateFromHost(host)).toBeNull();
   });
