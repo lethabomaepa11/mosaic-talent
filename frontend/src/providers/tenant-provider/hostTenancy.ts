@@ -95,6 +95,10 @@ export const getTenancyCandidateFromHost = (
     };
   }
 
+  if (host.startsWith("mosaic-talent-") && host.endsWith(".vercel.app")) {
+    return null;
+  }
+
   const localhostTenancy = parseLocalhostTenancy(host);
   if (localhostTenancy) {
     return {
