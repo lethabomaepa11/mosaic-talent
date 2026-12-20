@@ -93,7 +93,6 @@ const ProfilePage = () => {
     surname: "",
     avatarUrl: "",
   });
-
   const { styles } = useStyles();
   const { tenancyName } = useTenantResolutionState();
   const isCompanyTenant = Boolean(tenancyName);
@@ -110,6 +109,35 @@ const ProfilePage = () => {
   const { profile: companyProfile, isPending: isCompanyPending } =
     useCompanyProfileState();
   const { myProjects, isPending: isProjectsPending } = useProjectState();
+  const [previousProfile, setPreviousProfile] = useState<typeof profile | null>(null);
+  const [previousCompanyProfile, setPreviousCompanyProfile] =
+    useState<typeof companyProfile | null>(null);
+
+  if (profile && profile !== previousProfile) {
+    setPreviousProfile(profile);
+    setDraft({
+      githubUsername: profile.githubUsername ?? "",
+      avatarUrl: profile.avatarUrl ?? "",
+      yearsOfExperience: profile.yearsOfExperience,
+      yearOfStudy: profile.yearOfStudy,
+      studyLevel: profile.studyLevel ?? 0,
+      bio: profile.bio ?? "",
+      location: profile.location ?? "",
+      skills: profile.skills ?? [],
+      goals: profile.goals ?? [],
+      teamworkRating: profile.teamworkRating ?? 0,
+    });
+  }
+
+  if (companyProfile && companyProfile !== previousCompanyProfile) {
+    setPreviousCompanyProfile(companyProfile);
+    setCompanyDraft({
+      name: companyProfile.name ?? "",
+      surname: companyProfile.surname ?? "",
+      avatarUrl: companyProfile.avatarUrl ?? "",
+    });
+  }
+
   const {
     fetchCurrentUser,
     fetchStudyLevels,
@@ -134,33 +162,6 @@ const ProfilePage = () => {
     fetchMyGamificationSummary();
     fetchMyProjects();
   }, []);
-
-  useEffect(() => {
-    setDraft({
-      githubUsername: profile.githubUsername ?? "",
-      avatarUrl: profile.avatarUrl ?? "",
-      yearsOfExperience: profile.yearsOfExperience,
-      yearOfStudy: profile.yearOfStudy,
-      studyLevel: profile.studyLevel ?? 0,
-      bio: profile.bio ?? "",
-      location: profile.location ?? "",
-      skills: profile.skills ?? [],
-      goals: profile.goals ?? [],
-      teamworkRating: profile.teamworkRating ?? 0,
-    });
-  }, [profile]);
-
-  useEffect(() => {
-    if (!companyProfile) {
-      return;
-    }
-
-    setCompanyDraft({
-      name: companyProfile.name ?? "",
-      surname: companyProfile.surname ?? "",
-      avatarUrl: companyProfile.avatarUrl ?? "",
-    });
-  }, [companyProfile]);
 
   useEffect(() => {
     if (isCompanyTenant) {

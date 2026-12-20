@@ -17,7 +17,20 @@ export const TeamFeedback = ({ projectId }: { projectId: string }) => {
     try { setEligibility(await fetchProjectPeerReviews(projectId)); setFailure(""); }
     catch { setFailure("Peer feedback availability could not be loaded."); }
   };
-  useEffect(() => { void load(); }, [projectId]);
+  useEffect(() => {
+    let active = true;
+    fetchProjectPeerReviews(projectId)
+      .then(result => {
+        if (active) {
+          setEligibility(result);
+          setFailure("");
+        }
+      })
+      .catch(() => {
+        if (active) setFailure("Peer feedback availability could not be loaded.");
+      });
+    return () => { active = false; };
+  }, [projectId]);
   const request = async () => {
     if (busy) return;
     setBusy(true);

@@ -24,19 +24,18 @@ const EmailTemplatesPage = () => {
   const [emailSettings, setEmailSettings] = useState(
     getDefaultEmailTemplateSettings(),
   );
+  const [previousJobsPage, setPreviousJobsPage] = useState<typeof publicJobsPage | null>(null);
+
+  if (publicJobsPage && publicJobsPage !== previousJobsPage) {
+    setPreviousJobsPage(publicJobsPage);
+    setEmailSettings(parseEmailTemplateSettings(publicJobsPage.emailTemplateSettingsJson));
+  }
 
   useEffect(() => {
     if (tenancyName) {
       void getMyJobsPageSettings();
     }
   }, [tenancyName]);
-
-  useEffect(() => {
-    if (!publicJobsPage) {
-      return;
-    }
-    setEmailSettings(parseEmailTemplateSettings(publicJobsPage.emailTemplateSettingsJson));
-  }, [publicJobsPage?.emailTemplateSettingsJson]);
 
   const tokens = useMemo(
     () => [

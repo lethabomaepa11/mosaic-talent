@@ -205,7 +205,7 @@ const CreateProjectPage = () => {
       <div className={styles.footerRow}>
         <Button onClick={() => router.push("/app")}>Cancel</Button>
         <Button type="primary" loading={isCreating} onClick={() => void handleCreateProject()}
-          disabled={ai.isGeneratingSpec || Boolean(selectedGithubRepo)}>
+          disabled={ai.isGeneratingSpec || Boolean(selectedGithubRepo && (isRepoSafetyChecking || !repoSafetyResult || isRepoSafetyUnsafe(repoSafetyResult)))}>
           Create project
         </Button>
       </div>

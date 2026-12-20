@@ -19,7 +19,22 @@ export const JoinRequestInbox = ({ projectId, canApprove }: { projectId: string;
     try { setRequests(await loadJoinRequests(projectId)); setFailure(""); }
     catch (error) { setFailure(error instanceof Error ? error.message : "Could not load join requests."); }
   };
-  useEffect(() => { void load(); }, [projectId]);
+  useEffect(() => {
+    let active = true;
+    loadJoinRequests(projectId)
+      .then(items => {
+        if (active) {
+          setRequests(items);
+          setFailure("");
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setFailure(error instanceof Error ? error.message : "Could not load join requests.");
+        }
+      });
+    return () => { active = false; };
+  }, [projectId]);
   const decide = async () => {
     if (!decision || busy) return;
     setBusy(true); setFailure("");
