@@ -30,7 +30,7 @@ const PublicDeveloperProfilePage = () => {
 
   useEffect(() => {
     if (!username) {
-      setError("Developer username is missing.");
+      setError("Profile username is missing.");
       setIsLoading(false);
       return;
     }
@@ -42,7 +42,7 @@ const PublicDeveloperProfilePage = () => {
       try {
         const result = await getPublicProfile(username);
         if (!result) {
-          setError("Developer profile was not found.");
+          setError("Member profile was not found.");
           setProfile(undefined);
           return;
         }

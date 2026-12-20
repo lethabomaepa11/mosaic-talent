@@ -5,7 +5,7 @@ test("public pages are readable and navigable without JavaScript", async ({brows
   const page = await context.newPage();
   await page.goto("/");
   await expect(page).toHaveTitle("mosaic.talent");
-  await expect(page.getByRole("heading",{level:1})).toHaveText("Build a project with other developers.");
+  await expect(page.getByRole("heading",{level:1})).toHaveText("Practise the way real tech teams work.");
   await expect(page.getByRole("main")).toHaveCount(1);
   await expect(page.locator("html")).toHaveAttribute("lang","en");
   await expect(page.locator('a button,button a')).toHaveCount(0);
@@ -24,6 +24,7 @@ test("public pages are readable and navigable without JavaScript", async ({brows
 
 test("serves canonical metadata, a usable share image, sitemap and private-route noindex headers", async ({page,request}) => {
   await page.goto("/");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /business analysis, software development and quality assurance/);
   const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
   expect(new URL(canonical!).protocol).toBe("https:");
   expect(new URL(canonical!).pathname).toBe("/");

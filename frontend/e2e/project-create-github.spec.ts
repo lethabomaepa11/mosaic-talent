@@ -24,7 +24,7 @@ test("creates a private project with a required problem statement and no GitHub 
   await expect(page.getByText("GitHub is optional", { exact: true })).toBeVisible();
   await expect(page.getByText(/create this project without a repository/i)).toBeVisible();
   await expect(page.getByRole("main").getByRole("button", { name: "Create project", exact: true })).toBeEnabled();
-  const discoverToggle = page.getByRole("checkbox", { name: /Allow developers to find and join this project/ });
+  const discoverToggle = page.getByRole("checkbox", { name: /Allow people to find and join this project/ });
   await expect(discoverToggle).not.toBeChecked();
   await expect(page.getByText("Project type")).toHaveCount(0);
   await expect(page.getByText("Initial status")).toHaveCount(0);
@@ -38,7 +38,7 @@ test("creates a private project with a required problem statement and no GitHub 
   await page.getByLabel("Project Title").fill("Study Group");
   await page.getByRole("textbox", { name: "Problem statement" }).fill("Students need one private place to organize their group work.");
   await page.getByLabel("First milestone").fill("One useful prototype someone can try.");
-  await page.getByPlaceholder("Describe the solution and what your team will build.").fill("A repo-free project.");
+  await page.getByPlaceholder("Describe the proposed solution and what your team will plan, build or test.").fill("A repo-free project.");
   await page.getByRole("main").getByRole("button", { name: "Create project", exact: true }).click();
   await expect.poll(() => createPayload).toBeDefined();
   expect(createPayload?.githubRepo).toBe("");
@@ -118,7 +118,7 @@ test("creates project using selected GitHub repository", async ({ page }) => {
 
   await waitForWorkspaceReady(page);
   await expect(page.getByLabel("Project Title")).toHaveValue("");
-  await expect(page.getByPlaceholder("Describe the solution and what your team will build.")).toHaveValue("");
+  await expect(page.getByPlaceholder("Describe the proposed solution and what your team will plan, build or test.")).toHaveValue("");
   await page.getByRole("button", { name: "Link a GitHub repository (optional)" }).click();
   await page.getByRole("combobox", { name: /GitHub Repository/ }).fill("octocat/alpha");
   await expect(page.getByText("Repository passed safety checks")).toBeVisible();
@@ -126,7 +126,7 @@ test("creates project using selected GitHub repository", async ({ page }) => {
   await page.getByLabel("Project Title").fill("Alpha Delivery");
   await page.getByRole("textbox", { name: "Problem statement" }).fill("Teams need a clear way to coordinate project work.");
   await page.getByLabel("First milestone").fill("One useful prototype someone can try.");
-  await page.getByPlaceholder("Describe the solution and what your team will build.").fill("Project created from test");
+  await page.getByPlaceholder("Describe the proposed solution and what your team will plan, build or test.").fill("Project created from test");
   await page.getByRole("combobox", { name: /GitHub Repository/ }).fill("octocat/beta");
   await expect(page.getByText("Repository passed safety checks")).toBeVisible();
   await expect(page.getByLabel("Project Title")).toHaveValue("Alpha Delivery");
@@ -222,7 +222,7 @@ test("creates a new GitHub repository and auto-selects it for project creation",
   await page.getByLabel("Project Title").fill("Repo Build");
   await page.getByRole("textbox", { name: "Problem statement" }).fill("Teams need a clear way to coordinate project work.");
   await page.getByLabel("First milestone").fill("One useful prototype someone can try.");
-  await page.getByPlaceholder("Describe the solution and what your team will build.").fill("Project with created repo");
+  await page.getByPlaceholder("Describe the proposed solution and what your team will plan, build or test.").fill("Project with created repo");
   await expect(page.getByText("Repository passed safety checks")).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Create project", exact: true }).click();
 
@@ -246,7 +246,7 @@ test("the project brief works without opening GitHub or waiting for its API", as
   await page.getByLabel("Project Title").fill("Learning together");
   await page.getByLabel("Problem statement").fill("Solo learning lacks team experience.");
   await page.getByLabel("First milestone").fill("One useful prototype someone can try.");
-  await page.getByPlaceholder("Describe the solution and what your team will build.").fill("Build a small shared notes app.");
+  await page.getByPlaceholder("Describe the proposed solution and what your team will plan, build or test.").fill("Build a small shared notes app.");
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.getByRole("main").getByRole("button", { name: "Create project", exact: true })).toBeEnabled();

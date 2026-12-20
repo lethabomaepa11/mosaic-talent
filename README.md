@@ -1,6 +1,6 @@
 # mosaic.talent
 
-mosaic.talent helps developers learn by building real projects together, find teammates, and meet potential cofounders. Shared workspaces and peer feedback make collaboration and growth visible.
+mosaic.talent helps aspiring technology professionals practise how multidisciplinary teams work. Members explore business analysis, software development and quality assurance through shared projects, meaningful contributions and peer feedback.
 
 ## Design Links
 
@@ -226,6 +226,7 @@ mosaic.talent helps developers learn by building real projects together, find te
 - [AI Project and Repair Challenges](docs/feature/ai-project-challenges.md)
 - [Explore Projects](docs/feature/explore-projects.md)
 - [Industry Experience Roadmap](docs/feature/industry-experience-roadmap.md)
+- [Multidisciplinary Industry Practice](docs/feature/multidisciplinary-positioning.md)
 - [Restrict Landing On Subdomain](docs/feature/restrict-landing-on-subdomain.md)
 - [Company Email Template Types](docs/feature/company-email-template-types.md)
 - [Company Job Social Share + Copy Link](docs/feature/company-job-social-share.md)

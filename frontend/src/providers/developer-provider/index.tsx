@@ -122,7 +122,7 @@ export const DeveloperProvider = ({ children }: PropsWithChildren) => {
         error instanceof AxiosError
           ? (error.response?.data?.error?.message as string | undefined)
           : undefined;
-      throw new Error(message || "Failed to save developer profile.");
+      throw new Error(message || "Failed to save your profile.");
     }
   };
 
@@ -149,7 +149,7 @@ export const DeveloperProvider = ({ children }: PropsWithChildren) => {
         error instanceof AxiosError
           ? (error.response?.data?.error?.message as string | undefined)
           : undefined;
-      throw new Error(message || "Failed to search developers.");
+      throw new Error(message || "Failed to search members.");
     }
   };
 

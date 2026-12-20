@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "mosaic.talent",
     short_name: "mosaic.talent",
     description:
-      "Build projects with other developers, find teammates, and share your work.",
+      "Practise technology careers through team projects, shared work and feedback.",
     start_url: "/app",
     scope: "/app",
     display: "standalone",

@@ -34,7 +34,7 @@ export const TeamInvitations = ({ projectId }: { projectId: string }) => {
     setSearching(true);
     const timer = setTimeout(() => {
       void searchPublicDevelopers(query.trim()).then(items => { if (active) setResults(items); })
-        .catch(() => { if (active) { setResults([]); setFailure("Developer search is unavailable. Try again."); } })
+        .catch(() => { if (active) { setResults([]); setFailure("Member search is unavailable. Try again."); } })
         .finally(() => { if (active) setSearching(false); });
     }, 300);
     return () => { active = false; clearTimeout(timer); };
@@ -54,10 +54,10 @@ export const TeamInvitations = ({ projectId }: { projectId: string }) => {
     <div className={styles.stack}>
       <h3 className={styles.sectionTitle}>Invite a teammate</h3>
       <p className={styles.small}>Search by name or username. They’ll receive an invitation to review and accept.</p>
-      <label htmlFor="invite-developer">Developer</label>
-      <Select virtual={false} id="invite-developer" aria-label="Developer to invite" showSearch filterOption={false} allowClear value={chosen} searchValue={query}
+      <label htmlFor="invite-developer">Member</label>
+      <Select virtual={false} id="invite-developer" aria-label="Member to invite" showSearch filterOption={false} allowClear value={chosen} searchValue={query}
         onSearch={setQuery} onChange={setChosen} loading={searching} placeholder="Type at least 2 characters"
-        notFoundContent={searching ? "Searching…" : query.trim().length < 2 ? "Search for a developer" : "No developers found"}
+        notFoundContent={searching ? "Searching…" : query.trim().length < 2 ? "Search for a member" : "No members found"}
         options={results.map(person => ({ value: person.userName, label: `${person.displayName} (@${person.userName})` }))}/>
       <div><Button type="primary" disabled={!chosen || busy} loading={busy} onClick={() => void send()}>Send invitation</Button></div>
       {failure && <Alert type="error" title={failure}/>}

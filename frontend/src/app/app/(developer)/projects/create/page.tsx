@@ -150,13 +150,13 @@ const CreateProjectPage = () => {
           <Input placeholder="For example, Community skill-sharing app" maxLength={160} />
         </Form.Item>
         <Form.Item label="Problem statement" name="problemStatement"
-          rules={[{ required: true, whitespace: true, message: "Explain the problem your team will solve." }]}>
+          rules={[{ required: true, whitespace: true, message: "Explain the problem your team will investigate or solve." }]}>
           <Input.TextArea placeholder="Who has this problem, and why is it hard to solve?"
             autoSize={{ minRows: 3, maxRows: 7 }} maxLength={4000} showCount />
         </Form.Item>
         <Form.Item label="Description" name="description"
           rules={[{ required: true, whitespace: true, message: "Describe what your team will build." }]}>
-          <Input.TextArea placeholder="Describe the solution and what your team will build." autoSize={{minRows:3,maxRows:10}} maxLength={8000}/>
+          <Input.TextArea placeholder="Describe the proposed solution and what your team will plan, build or test." autoSize={{minRows:3,maxRows:10}} maxLength={8000}/>
         </Form.Item>
         <Form.Item label="First milestone" name="firstOutcome" extra="The first outcome your team plans to finish and review." rules={[{required:true,whitespace:true,message:"Choose one small outcome to work towards."}]}>
           <Input.TextArea placeholder="For example, a working signup flow that three classmates can try." autoSize={{minRows:2,maxRows:5}} maxLength={800}/>
@@ -164,14 +164,14 @@ const CreateProjectPage = () => {
         <Form.Item name="createStarterTask" valuePropName="checked" extra="Uses the milestone above as the task title and acceptance criteria. You can add more tasks in the workspace.">
           <Checkbox>Create a first task from this milestone</Checkbox>
         </Form.Item>
-        <Form.Item name="isPublic" valuePropName="checked" extra="Public projects appear in Find a project. Private projects are visible to your team and invited developers.">
-          <Checkbox>Allow developers to find and join this project</Checkbox>
+        <Form.Item name="isPublic" valuePropName="checked" extra="Public projects appear in Explore. Private projects are visible to your team and invited members.">
+          <Checkbox>Allow people to find and join this project</Checkbox>
         </Form.Item>
         <Form.Item label="Project goal" name="purpose" rules={[{ required: true }]}>
           <Select virtual={false} options={PURPOSES.map((label,value)=>({label,value}))}/>
         </Form.Item>
         <Form.Item label="Skills to use or learn" name="skills" extra="You can include skills you want to practice, even if you are still learning them.">
-          <Input placeholder="For example, React, TypeScript, teamwork" />
+          <Input placeholder="For example, requirements analysis, React, testing" />
         </Form.Item>
         <div className={styles.twoCol}>
           <Form.Item label="Experience level" name="difficulty" rules={[{ required: true }]}>

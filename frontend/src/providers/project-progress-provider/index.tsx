@@ -25,7 +25,7 @@ const normalizeEntry = (input: Partial<IProjectProgressEntry>): IProjectProgress
   id: String(input.id ?? ""),
   projectId: String(input.projectId ?? ""),
   developerId: String(input.developerId ?? ""),
-  authorName: input.authorName ?? "Developer",
+  authorName: input.authorName ?? "Member",
   title: input.title ?? "",
   summary: input.summary ?? "",
   evidenceUrl: input.evidenceUrl ?? "",
