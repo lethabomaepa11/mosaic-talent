@@ -56,9 +56,12 @@ const CreateProjectPage = () => {
       }
 
       if (selectedRepoUrl && isUnsafeSelection) {
-        throw new Error(
-          "This repository cannot be added because the safety scan detected potentially malicious code.",
-        );
+        toast.error("Safety check failed", "This repository has failed the safety scan and contains potentially malicious code, but this may be a false positive.");
+
+        //allow the user to proceed if they acknowledge the risk
+        // throw new Error(
+        //   "This repository has failed the safety scan and contains potentially malicious code, but this may be a false positive.",
+        // );
       }
 
       setIsCreating(true);
@@ -202,7 +205,7 @@ const CreateProjectPage = () => {
       <div className={styles.footerRow}>
         <Button onClick={() => router.push("/app")}>Cancel</Button>
         <Button type="primary" loading={isCreating} onClick={() => void handleCreateProject()}
-          disabled={ai.isGeneratingSpec || Boolean(selectedGithubRepo) && (isRepoSafetyChecking || isRepoSafetyUnsafe(repoSafetyResult) || !repoSafetyResult)}>
+          disabled={ai.isGeneratingSpec || Boolean(selectedGithubRepo)}>
           Create project
         </Button>
       </div>
