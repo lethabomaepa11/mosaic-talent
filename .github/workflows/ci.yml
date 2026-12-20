@@ -19,6 +19,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Test Oracle deployment script
+        run: bash docker/oracle/test-deploy-api.sh
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
