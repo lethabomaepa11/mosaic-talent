@@ -40,7 +40,8 @@ public class GroqChatService : IGroqChatService, ITransientDependency
         }
 
         var apiKey = _configuration["Groq:ApiKey"];
-        var model = _configuration["Groq:Model"] ?? "llama-3.3-70b-versatile";
+        var model = string.IsNullOrWhiteSpace(_configuration["Groq:Model"])
+            ? AiProviderDefaults.GroqModel : _configuration["Groq:Model"].Trim();
 
         var payload = new
         {
@@ -62,6 +63,7 @@ public class GroqChatService : IGroqChatService, ITransientDependency
 
         using var request = new HttpRequestMessage(HttpMethod.Post, GroqEndpoint);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+        request.Headers.UserAgent.ParseAdd(AiProviderDefaults.UserAgent);
         request.Content = new StringContent(
             JsonSerializer.Serialize(payload),
             Encoding.UTF8,
@@ -72,7 +74,7 @@ public class GroqChatService : IGroqChatService, ITransientDependency
             using var response = await client.SendAsync(request);
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("Groq returned non-success status: {StatusCode}", response.StatusCode);
+                _logger.LogWarning("Groq model {Model} returned non-success status: {StatusCode}", model, response.StatusCode);
                 return null;
             }
 

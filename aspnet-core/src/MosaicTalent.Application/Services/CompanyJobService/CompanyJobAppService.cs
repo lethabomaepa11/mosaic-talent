@@ -3043,7 +3043,8 @@ public partial class CompanyJobAppService : MosaicTalentAppServiceBase, ICompany
             };
         }
 
-        var model = (_configuration["Groq:Model"] ?? "llama-3.3-70b-versatile").Trim();
+        var model = string.IsNullOrWhiteSpace(_configuration["Groq:Model"])
+            ? AiProviderDefaults.GroqModel : _configuration["Groq:Model"].Trim();
         var systemPrompt =
             "You are a coding assistant for LeetPrompt assessments. " +
             "Provide concise guidance, pseudocode, and test-oriented reasoning. " +
@@ -3074,6 +3075,7 @@ public partial class CompanyJobAppService : MosaicTalentAppServiceBase, ICompany
             client.Timeout = TimeSpan.FromSeconds(20);
             using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.groq.com/openai/v1/chat/completions");
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+            request.Headers.UserAgent.ParseAdd(AiProviderDefaults.UserAgent);
             request.Content = new StringContent(JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json");
 
             using var response = await client.SendAsync(request);
