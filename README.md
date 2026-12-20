@@ -1,6 +1,6 @@
-# Mosaic Talent
+# mosaic.talent
 
-MosaicTalent is an AI-powered hiring intelligence and developer growth platform.
+mosaic.talent helps developers learn by building real projects together, find teammates, and meet potential cofounders. Shared workspaces and peer feedback make collaboration and growth visible.
 
 ## Design Links
 
@@ -72,11 +72,11 @@ MosaicTalent is an AI-powered hiring intelligence and developer growth platform.
   - developer points and levels for collaboration/growth actions
   - badge unlocks for review participation and project completion; previously earned simulation badges remain recorded
   - profile progression card and reward feedback within review workflows
-- Ask Moahi (AI assistant/operator):
-  - full-page command execution across routes/forms/workflows
-  - Groq-backed intent planning with deterministic local fallback
-  - chatbot + guided step-by-step mode for "how-to" questions
-  - manual voice mode (defaults off) with visual execution feedback
+- Human support through a shared `?` button and tawk.to:
+  - contact support or read the getting started guide
+  - separate website properties identify the originating site in the support dashboard
+  - optional build-time `NEXT_PUBLIC_TAWK_EMBED_URL` overrides the owner's mosaic.talent widget
+  - email notifications are configured in the tawk.to dashboard
 - AI peer reviews:
   - auto-generated after completed projects
   - teammate rating (1-10) and AI-generated review questions
@@ -105,7 +105,7 @@ MosaicTalent is an AI-powered hiring intelligence and developer growth platform.
   - installable PWA manifest + service worker for push click routing
   - mobile wrapper scaffold (Capacitor) and desktop wrapper scaffold (Electron)
 - GitHub project repo picker:
-  - project creation requires connected GitHub account
+  - GitHub is optional for project creation; connect an account when you want to link a repository
   - repositories are fetched from GitHub and selected from dropdown
   - inline repository creation when no suitable repo exists
   - repository creation failure now returns reconnect guidance when GitHub token permissions are insufficient
@@ -139,6 +139,19 @@ MosaicTalent is an AI-powered hiring intelligence and developer growth platform.
   - join flow warns on high workload/overlap and supports explicit override
 
 ## Documentation
+
+- [Original mosaic.talent logo and product naming](docs/feature/original-branding.md)
+- [Developer journeys, invitations, draft recovery, and everyday automation](docs/feature/developer-journeys.md)
+- [Public SEO, crawl discovery, share cards, and accessibility basics](docs/feature/public-seo.md)
+- [Human support, per-site tawk.to properties, and email notification setup](docs/feature/human-support.md)
+
+- [Desktop sidebar scrolling fix](docs/feature/desktop-sidebar-scroll.md)
+
+- [Practical developer UI: tasks, projects, plain labels, and mobile checks](docs/feature/practical-developer-ui.md)
+
+- [Build together redesign: research, developer journey, and local validation](docs/feature/build-together.md)
+
+- [Developer usability, local preview, and Render migration rollout](docs/feature/developer-usability-and-render-readiness.md)
 
 - [MVP 1 release queue](docs/feature/mvp1-release-queue.md)
 - [Developer landing page](docs/feature/developer-landing.md)
@@ -208,6 +221,11 @@ MosaicTalent is an AI-powered hiring intelligence and developer growth platform.
 - [Auth Route Group Guard](docs/feature/auth-route-group-guard.md)
 - [Login During Render Cold Starts](docs/feature/render-login-cold-start.md)
 - [AdSense on Public Pages](docs/feature/public-adsense.md)
+- [Oracle API Deployment](docs/feature/oracle-api-deployment.md)
+- [Oracle and Render API Failover](docs/feature/api-origin-failover.md)
+- [AI Project and Repair Challenges](docs/feature/ai-project-challenges.md)
+- [Explore Projects](docs/feature/explore-projects.md)
+- [Industry Experience Roadmap](docs/feature/industry-experience-roadmap.md)
 - [Restrict Landing On Subdomain](docs/feature/restrict-landing-on-subdomain.md)
 - [Company Email Template Types](docs/feature/company-email-template-types.md)
 - [Company Job Social Share + Copy Link](docs/feature/company-job-social-share.md)
@@ -334,7 +352,7 @@ These endpoints remain for historical records. `CreateScenario` and `StartSessio
 - `GET /api/services/app/SimulationVoice/GetVoiceModels`
 - `SignalR Hub /signalr-simulation` (realtime turns, bot text/audio events, interrupt support)
 
-### Ask Moahi
+### Legacy app operator (UI removed)
 
 - `POST /api/services/app/AppOperator/Plan`
 

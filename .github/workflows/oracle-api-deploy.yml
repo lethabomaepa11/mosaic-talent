@@ -1,0 +1,63 @@
+name: Deploy API to Oracle
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-api-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.ORACLE_API_DEPLOY_ENABLED == 'true' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Build API image
+        shell: bash
+        run: |
+          revision="$(git rev-parse HEAD)"
+          test "$revision" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          docker build --pull --platform linux/amd64 \
+            --label "org.opencontainers.image.revision=$revision" \
+            --label com.mosaictalent.oracle-api=true \
+            -t "mosaic-talent-api:$revision" \
+            -f aspnet-core/src/MosaicTalent.Web.Host/Dockerfile aspnet-core
+
+      - name: Deploy and verify on Oracle
+        env:
+          ORACLE_API_HOST: ${{ vars.ORACLE_API_HOST }}
+          ORACLE_API_SSH_KEY: ${{ secrets.ORACLE_API_SSH_KEY }}
+          ORACLE_API_KNOWN_HOSTS: ${{ secrets.ORACLE_API_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          : "${ORACLE_API_HOST:?}" "${ORACLE_API_SSH_KEY:?}" "${ORACLE_API_KNOWN_HOSTS:?}"
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          umask 077
+          printf '%s\n' "$ORACLE_API_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$ORACLE_API_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          revision="$(git rev-parse HEAD)"
+          test "$revision" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          docker image save "mosaic-talent-api:$revision" | gzip -1 |
+            ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+              "ubuntu@$ORACLE_API_HOST" deploy

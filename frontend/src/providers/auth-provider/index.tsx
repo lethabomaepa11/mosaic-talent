@@ -1,10 +1,13 @@
 "use client";
 
 import { PropsWithChildren, useContext, useEffect, useReducer, useRef } from "react";
+import { AxiosError } from "axios";
+import { ApiUnavailableError, getApiOrigin, isApiFailoverEnabled } from "@/utils/api-origin";
 import {
   fetchAccessTokenFromApi,
   getAuthToken,
   getAxiosInstance,
+  isApiTransportFailure,
   removeAuthToken,
   setAbpTenantId,
   setAuthToken,
@@ -27,7 +30,7 @@ import {
 } from "./context";
 import { AuthReducer } from "./reducer";
 import { useTenantResolutionState } from "@/providers/tenant-provider";
-import { AxiosError } from "axios";
+import { registrationErrorMessage } from "./registrationError";
 
 interface IAuthResponse {
   accessToken: string;
@@ -138,9 +141,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
             userId,
           }),
         );
-      } catch {
+      } catch (error) {
         if (cancelled) return;
-        removeAuthToken();
+        if (!isApiFailoverEnabled || !isApiTransportFailure(error)) removeAuthToken();
         dispatch(logoutSuccess());
       }
     };
@@ -169,7 +172,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       dispatch(loginSuccess(authUser));
     } catch (error) {
       removeAuthToken();
-      dispatch(loginError(error instanceof AxiosError && error.code === "ECONNABORTED"));
+      dispatch(loginError(error instanceof ApiUnavailableError ||
+        (error instanceof AxiosError && error.code === "ECONNABORTED")));
     }
   };
 
@@ -197,10 +201,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
     } catch (error) {
       removeAuthToken();
       dispatch(registerError());
-      throw new Error(error instanceof AxiosError
-        ? error.response?.data?.error?.message || "Unable to create your account. Check your details and try again."
-        : error instanceof Error ? error.message : "Unable to create your account.");
+      throw new Error(registrationErrorMessage(error));
     }
+  };
+
+  const getGithubLoginUrl = async () => {
+    const origin = await getApiOrigin();
+    return origin ? `${origin}/api/TokenAuth/GitHubAuth` : "";
   };
 
   const beginGithubConnection = async (returnPath: string) => {
@@ -214,6 +221,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   };
 
   const logout = async () => {
+    cancelSessionRestore.current();
     dispatch(logoutPending());
 
     try {
@@ -221,14 +229,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
     } catch {
       // Local session cleanup must still complete if the backend is unavailable.
     } finally {
-      removeAuthToken();
+      removeAuthToken(true);
       dispatch(logoutSuccess());
     }
   };
 
   return (
     <AuthStateContext.Provider value={state}>
-      <AuthActionContext.Provider value={{ login, register, logout, beginGithubConnection }}>
+      <AuthActionContext.Provider value={{ login, register, logout, getGithubLoginUrl, beginGithubConnection }}>
         {children}
       </AuthActionContext.Provider>
     </AuthStateContext.Provider>
