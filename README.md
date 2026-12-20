@@ -221,7 +221,7 @@ mosaic.talent helps developers learn by building real projects together, find te
 - [Auth Route Group Guard](docs/feature/auth-route-group-guard.md)
 - [Login During Render Cold Starts](docs/feature/render-login-cold-start.md)
 - [AdSense on Public Pages](docs/feature/public-adsense.md)
-- [Oracle API Deployment](docs/feature/oracle-api-deployment.md)
+- [Oracle API Deployment and Database Migrations](docs/feature/oracle-api-deployment.md)
 - [Oracle and Render API Failover](docs/feature/api-origin-failover.md)
 - [AI Project and Repair Challenges](docs/feature/ai-project-challenges.md)
 - [Explore Projects](docs/feature/explore-projects.md)
