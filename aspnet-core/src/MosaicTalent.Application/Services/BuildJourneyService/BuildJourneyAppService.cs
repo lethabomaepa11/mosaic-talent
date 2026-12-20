@@ -107,8 +107,10 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
                 IsMember = membership != null,
                 CanManage = project.OwnerDeveloperId == developerId || membership?.Role == MemberRole.Lead,
                 PendingInviteId = invites.FirstOrDefault(x => x.ProjectId == project.Id)?.Id,
+                IndustryScenario = GetIndustryScenarioProgress(project),
+                MemberOnboarding = MapMemberOnboarding(membership),
                 TaskDetails = tasks.Where(x => x.ProjectId == project.Id).Select(x => new BuildTaskDetailsDto
-                { Id = x.Id, IsStarterTask = x.IsStarterTask, AcceptanceCriteria = x.AcceptanceCriteria }).ToList()
+                { Id = x.Id, IsStarterTask = x.IsStarterTask, AcceptanceCriteria = x.AcceptanceCriteria, ProfessionalRole = x.ProfessionalRole }).ToList()
             };
         }).ToList();
     }

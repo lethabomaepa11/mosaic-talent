@@ -5,6 +5,8 @@ import type { BuildProject } from "@/providers/build-provider/context";
 import { purposeLabel } from "@/lib/buildJourney";
 import { useJourneyStyles } from "@/components/journey/styles";
 import { useStyles } from "./style";
+import { IndustryScenarioOverview } from "./IndustryScenarioOverview";
+import { ProjectRoleSummary } from "@/components/journey/ProjectRoleSummary";
 
 export const ProjectOverview = ({ project, openTasks }: { project: BuildProject; openTasks: () => void }) => {
   const { styles } = useStyles();
@@ -13,6 +15,8 @@ export const ProjectOverview = ({ project, openTasks }: { project: BuildProject;
 
   return <div className={styles.overview}>
     <div className={ui.stack}>
+      <ProjectRoleSummary slots={project.roleSlots} isPersonal={project.type === "personal"} detailed />
+      <IndustryScenarioOverview project={project} />
       <section className={styles.detailsSection}><h2>Problem</h2><p className={styles.prose}>{project.problemStatement || "No problem statement added."}</p></section>
       <section className={styles.detailsSection}><h2>What we’re building</h2><p className={styles.prose}>{project.description}</p></section>
       <section className={styles.detailsSection}><h2>First milestone</h2><p className={styles.prose}>{project.firstOutcome || "Not set. Agree on a first milestone with your team."}</p></section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext } from "react";
+import type { CareerAspiration } from "@/lib/careerRoles";
 
 export interface IStudyLevelOption {
   value: number;
@@ -10,6 +11,7 @@ export interface IStudyLevelOption {
 export interface IDeveloperProfile {
   userId?: number;
   collaborationIntent?: number;
+  careerAspiration?: CareerAspiration;
   weeklyHours?: number;
   timeZone?: string;
   fullName?: string;

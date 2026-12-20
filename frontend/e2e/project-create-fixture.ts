@@ -33,6 +33,7 @@ const setupCoreRoutes = async (page: Page) => {
         hasCompletedOnboarding: true,
         githubUsername: "octocat",
         studyLevel: 1,
+        careerAspiration: 2,
         teamworkRating: 8,
         skills: [],
         goals: [],

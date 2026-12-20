@@ -16,6 +16,8 @@ for (const width of [360, 768, 1280]) {
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page).toHaveURL(/\/onboarding$/);
     await expect(page.getByText("Jane Developer", { exact: true })).toBeVisible();
+    await page.getByRole("combobox", { name: "Career aspiration" }).click();
+    await page.getByRole("option", { name: "Business Analyst", exact: true }).click();
     await page.getByRole("button", { name: /Continue/ }).click();
     await page.getByRole("button", { name: "Skip GitHub" }).click();
     await page.getByRole("button", { name: /Continue/ }).click();
@@ -30,7 +32,7 @@ for (const width of [360, 768, 1280]) {
     await expect(page).toHaveURL(/\/app$/);
     expect(api.getProfile().hasCompletedOnboarding).toBe(true);
     expect(api.getProfile().githubUsername).toBe("");
-    expect(api.saves.at(-1)).toMatchObject({ completeOnboarding: true, skills: ["Python"], goals: [] });
+    expect(api.saves.at(-1)).toMatchObject({ completeOnboarding: true, skills: ["Python"], goals: [], careerAspiration: 1 });
     expect(api.saves.at(-1)?.weeklyHours).toBeUndefined();
   });
 }

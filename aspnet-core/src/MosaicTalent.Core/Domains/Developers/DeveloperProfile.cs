@@ -1,12 +1,15 @@
 using Abp.Domain.Entities.Auditing;
 using System;
 using System.ComponentModel.DataAnnotations;
+using MosaicTalent.Domains.Careers;
 
 namespace MosaicTalent.Domains.Developers;
 
 public class DeveloperProfile : FullAuditedEntity<Guid>
 {
     public Guid DeveloperId { get; set; }
+
+    public CareerRole CareerAspiration { get; set; }
 
     public CollaborationIntent CollaborationIntent { get; set; }
 

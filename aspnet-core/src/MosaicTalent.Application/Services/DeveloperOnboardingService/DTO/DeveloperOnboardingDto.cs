@@ -1,4 +1,5 @@
 using MosaicTalent.Domains.Developers;
+using MosaicTalent.Domains.Careers;
 using System.Collections.Generic;
 
 namespace MosaicTalent.Services.DeveloperOnboardingService.DTO;
@@ -6,6 +7,7 @@ namespace MosaicTalent.Services.DeveloperOnboardingService.DTO;
 public class DeveloperOnboardingDto
 {
     public long UserId { get; set; }
+    public CareerRole CareerAspiration { get; set; }
     public CollaborationIntent CollaborationIntent { get; set; }
     public int? WeeklyHours { get; set; }
     public string TimeZone { get; set; }

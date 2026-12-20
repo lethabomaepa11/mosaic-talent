@@ -4,6 +4,7 @@ export const setupOnboarding = async (page: Page, options: { authenticated?: boo
   let profile = {
     userId: 99, fullName: "Jane Developer", emailAddress: "jane@example.com",
     githubUsername: options.connected ? "jane-github" : "", studyLevel: 0,
+    careerAspiration: 0,
     skills: [] as string[], goals: [] as string[], hasCompletedOnboarding: false, onboardingStep: options.step ?? 0,
   };
   const saves: Record<string, unknown>[] = [];
@@ -29,7 +30,7 @@ export const setupOnboarding = async (page: Page, options: { authenticated?: boo
     if (path.endsWith("/UpsertMyProfile")) {
       const input = route.request().postDataJSON();
       saves.push(input);
-      profile = { ...profile, skills: input.skills, goals: input.goals, onboardingStep: input.onboardingStep,
+      profile = { ...profile, skills: input.skills, goals: input.goals, onboardingStep: input.onboardingStep, careerAspiration: input.careerAspiration ?? profile.careerAspiration,
         hasCompletedOnboarding: profile.hasCompletedOnboarding || input.completeOnboarding };
       return route.fulfill(ok(profile));
     }
@@ -40,7 +41,7 @@ export const setupOnboarding = async (page: Page, options: { authenticated?: boo
     if (path.endsWith("/GetGithubSkillSuggestions")) return route.fulfill(ok(["Python", "TypeScript"]));
     if (path.endsWith("/BuildJourney/GetHome")) return route.fulfill(ok({profile,developerId:"dev-99",myProjects:[],openProjects:[]}));
     if (path.endsWith("/GetStudyLevels")) return route.fulfill(ok([]));
-    if (path.endsWith("/GetMyProjects") || path.endsWith("/GetOpenProjects")) return route.fulfill(ok([]));
+    if (path.endsWith("/GetMyProjects") || path.endsWith("/GetOpenProjects") || path.endsWith("/GetMyJoinRequests")) return route.fulfill(ok([]));
     return route.fulfill(ok({ items: [], totalCount: 0 }));
   });
   await page.route("https://github.com/login/oauth/authorize**", async (route) => {

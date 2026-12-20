@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MosaicTalent.Domains.Projects;
 
 namespace MosaicTalent.Services.DeveloperProjectService.DTO;
 
@@ -10,7 +11,10 @@ public class DeveloperProjectDto
     public string Description { get; set; }
     public string ProblemStatement { get; set; }
     public bool IsPublic { get; set; }
+    public ProjectAdmissionPolicy AdmissionPolicy { get; set; }
+    public ProjectJoinRequestDto MyJoinRequest { get; set; }
     public int? MaxMembers { get; set; }
+    public List<ProjectRoleSlotDto> RoleSlots { get; set; } = new();
     public string Difficulty { get; set; }
     public int EstimatedHoursPerWeek { get; set; }
     public int WorkloadScore { get; set; }

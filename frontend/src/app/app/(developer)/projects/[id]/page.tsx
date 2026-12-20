@@ -53,7 +53,6 @@ import { useAppearanceState } from "@/providers/appearance-provider";
 import ProjectProgress from "@/components/project-progress/ProjectProgress";
 import { ProjectKnowledgeWorkspace } from "./ProjectKnowledgeWorkspace";
 import {
-  IProjectJoinLoadWarning,
   IProjectInvite,
   IProjectMeeting,
   IProjectTask,
@@ -156,8 +155,6 @@ const ProjectDetailPage = () => {
   const [isSubmittingComplaint, setIsSubmittingComplaint] = useState(false);
   const [roleUpdateMemberId, setRoleUpdateMemberId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("repo-safety");
-  const [joinWarning, setJoinWarning] = useState<IProjectJoinLoadWarning | null>(null);
-  const [isJoiningProject, setIsJoiningProject] = useState(false);
   const [isGeneratingTasks, setIsGeneratingTasks] = useState(false);
   const [reassigningTaskId, setReassigningTaskId] = useState<string | null>(null);
   const [meetings, setMeetings] = useState<IProjectMeeting[]>([]);
@@ -191,8 +188,6 @@ const ProjectDetailPage = () => {
   const {
     fetchProjectById,
     fetchMyProjects,
-    joinProject,
-    getJoinProjectLoadWarning,
     leaveProject,
     deleteProject,
     removeProjectMember,
@@ -207,7 +202,6 @@ const ProjectDetailPage = () => {
     updateProjectSkills,
     completeProject,
     getProjectInvites,
-    acceptProjectInvite,
     rejectProjectInvite,
     scanRepoSafety,
     scanRepoGuardian,
@@ -482,22 +476,7 @@ const ProjectDetailPage = () => {
   useEffect(() => {
     void loadProjectInvites();
   }, [projectId, currentUser?.userName]);
-  useEffect(() => {
-    if (!isJoiningProject) {
-      return;
-    }
 
-    const handler = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "Joining project";
-      return "Joining project";
-    };
-
-    window.addEventListener("beforeunload", handler);
-    return () => {
-      window.removeEventListener("beforeunload", handler);
-    };
-  }, [isJoiningProject]);
 
   const handleFillTeam = async () => {
     if (!projectId) return;
@@ -729,64 +708,8 @@ const ProjectDetailPage = () => {
     }
   };
 
-  const executeJoinProject = async (confirmHighWorkload = false) => {
-    if (!projectId) return;
-
-    setIsJoiningProject(true);
-    try {
-      await joinProject(projectId, confirmHighWorkload);
-      await Promise.all([fetchMyProjects(), fetchProjectById(projectId)]);
-      await loadMeetings();
-      toast.success("Joined project", "You are now a member of this project.");
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to join project.";
-      toast.error("Join failed", message);
-    } finally {
-      setIsJoiningProject(false);
-    }
-  };
-
-  const handleJoinProject = async () => {
-    if (!projectId) return;
-
-    setIsJoiningProject(true);
-    try {
-      const warning = await getJoinProjectLoadWarning(projectId);
-      if (warning?.shouldWarn) {
-        setIsJoiningProject(false);
-        setJoinWarning(warning);
-        return;
-      }
-
-      await executeJoinProject(false);
-    } catch (error) {
-      setIsJoiningProject(false);
-      const message =
-        error instanceof Error ? error.message : "Failed to evaluate workload.";
-      toast.error("Join blocked", message);
-    }
-  };
-
-  const handleAcceptInvite = async (inviteId: string) => {
-    if (!projectId) {
-      return;
-    }
-
-    setInviteActionTargetId(inviteId);
-    try {
-      await acceptProjectInvite(projectId, inviteId);
-      await Promise.all([fetchMyProjects(), fetchProjectById(projectId)]);
-      await loadProjectInvites();
-      toast.success("Invite accepted", "You have joined the project.");
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to accept invite.";
-      toast.error("Accept invite failed", message);
-    } finally {
-      setInviteActionTargetId(null);
-    }
-  };
+  const handleJoinProject = () => router.push(`/app/build/${projectId}?tab=overview`);
+  const handleAcceptInvite = () => router.push(`/app/build/${projectId}?tab=overview`);
 
   const handleRejectInvite = async (inviteId: string) => {
     if (!projectId) {
@@ -1169,7 +1092,7 @@ const ProjectDetailPage = () => {
                       <Button
                         type="primary"
                         loading={inviteActionTargetId === currentUserInvite.id}
-                        onClick={() => void handleAcceptInvite(currentUserInvite.id)}
+                        onClick={handleAcceptInvite}
                       >
                         Accept Invite
                       </Button>
@@ -1185,8 +1108,6 @@ const ProjectDetailPage = () => {
                     <Button
                       type="primary"
                       onClick={handleJoinProject}
-                      loading={isJoiningProject}
-                      disabled={isJoiningProject}
                       data-ai-action="join-project"
                     >
                       Join Project
@@ -1478,7 +1399,7 @@ const ProjectDetailPage = () => {
                                 size="small"
                                 type="primary"
                                 loading={inviteActionTargetId === invite.id}
-                                onClick={() => void handleAcceptInvite(invite.id)}
+                                onClick={handleAcceptInvite}
                               >
                                 Accept
                               </Button>
@@ -2075,49 +1996,6 @@ const ProjectDetailPage = () => {
             onChange={(event) => setComplaintInput(event.target.value)}
             placeholder="Describe what happened and what support you need."
           />
-        </div>
-      </Modal>
-
-      <Modal
-        open={Boolean(joinWarning)}
-        title="Workload Warning"
-        onCancel={() => setJoinWarning(null)}
-        footer={[
-          <Button key="cancel" type="primary" onClick={() => setJoinWarning(null)}>
-            Cancel
-          </Button>,
-          <Button
-            key="continue"
-            onClick={() => {
-              setJoinWarning(null);
-              void executeJoinProject(true);
-            }}
-          >
-            Continue Anyway
-          </Button>,
-        ]}
-      >
-        <Typography.Paragraph>{joinWarning?.message}</Typography.Paragraph>
-        <Typography.Text type="secondary">
-          Active projects: {joinWarning?.activeProjects ?? 0} /{" "}
-          {joinWarning?.recommendedProjectLimit ?? 0}
-        </Typography.Text>
-        <br />
-        <Typography.Text type="secondary">
-          Workload score if you join: {joinWarning?.proposedWorkloadScore ?? 0} /{" "}
-          {joinWarning?.recommendedWorkloadLimit ?? 0}
-        </Typography.Text>
-      </Modal>
-
-      <Modal open={isJoiningProject} footer={null} closable={false} maskClosable={false} keyboard={false}>
-        <div className={styles.joiningModalBody}>
-          <Spin size="large" />
-          <Typography.Title level={4} className={styles.joiningTitle}>
-            Joining project
-          </Typography.Title>
-          <Typography.Text type="secondary">
-            Please wait while we secure your project membership.
-          </Typography.Text>
         </div>
       </Modal>
 

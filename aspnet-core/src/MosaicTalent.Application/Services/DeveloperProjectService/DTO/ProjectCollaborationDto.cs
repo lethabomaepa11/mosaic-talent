@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using MosaicTalent.Domains.Careers;
 
 namespace MosaicTalent.Services.DeveloperProjectService.DTO;
 
@@ -44,6 +45,7 @@ public class ProjectStarterTaskDto
     [Required, MaxLength(160)] public string Title { get; set; }
     [Required, MaxLength(2000)] public string Description { get; set; }
     [Required, MaxLength(2000)] public string AcceptanceCriteria { get; set; }
+    [EnumDataType(typeof(CareerRole))] public CareerRole? ProfessionalRole { get; set; }
 }
 
 public class RepositoryReadmeInput

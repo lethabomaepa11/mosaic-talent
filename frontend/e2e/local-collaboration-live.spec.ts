@@ -72,7 +72,7 @@ test("real signup, onboarding, idea conversion, consent-based team joining, and 
   const invite = (await invitesResponse.json()).result.find((entry: { status: string }) => entry.status === "pending");
   expect(invite).toBeDefined();
   const accept = await request.post(`${apiBase}/api/services/app/DeveloperProject/AcceptProjectInvite`, {
-    headers: guestHeaders, data: { projectId, inviteId: invite.id },
+    headers: guestHeaders, data: { projectId, inviteId: invite.id, professionalRole: 1 },
   });
   expect(accept.ok()).toBe(true);
   const afterAccept = await request.get(`${apiBase}/api/services/app/DeveloperProject/GetMyProjects`, { headers: guestHeaders });

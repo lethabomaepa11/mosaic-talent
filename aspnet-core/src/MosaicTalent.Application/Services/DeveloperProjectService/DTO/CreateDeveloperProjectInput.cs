@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using MosaicTalent.Domains.Projects;
+using MosaicTalent.Domains.Careers;
 using System.Collections.Generic;
 
 namespace MosaicTalent.Services.DeveloperProjectService.DTO;
@@ -19,9 +20,13 @@ public class CreateDeveloperProjectInput
     public string ProblemStatement { get; set; }
 
     public bool IsPublic { get; set; }
+    [EnumDataType(typeof(ProjectAdmissionPolicy))] public ProjectAdmissionPolicy? AdmissionPolicy { get; set; }
 
     [Range(2, 8)]
     public int? MaxMembers { get; set; }
+
+    [EnumDataType(typeof(CareerRole))] public CareerRole? ProfessionalRole { get; set; }
+    public ProjectRolePlanDto RolePlan { get; set; }
 
     [MaxLength(256)]
     public string GithubRepo { get; set; }

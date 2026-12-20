@@ -7,6 +7,8 @@ export const teamBuilds=[
 export const setupBuildJourney=async(page:Page)=>{
   await setupProjectCreation({page});
   await page.route("**/api/services/app/BuildJourney/GetMyInvitations",route=>route.fulfill(jsonOk([])));
+  await page.route("**/api/services/app/DeveloperProject/GetMyJoinRequests",route=>route.fulfill(jsonOk([])));
+  await page.route("**/api/services/app/DeveloperProject/GetJoinRequests?*",route=>route.fulfill(jsonOk([])));
   const profile={userId:99,hasCompletedOnboarding:true,githubUsername:"",studyLevel:1,skills:["React"],goals:[],weeklyHours:4,collaborationIntent:0,timeZone:"Africa/Johannesburg"};
   await page.route("**/api/services/app/BuildJourney/GetHome",route=>route.fulfill(jsonOk({profile,developerId:"dev-99",myProjects:[],openProjects:teamBuilds})));
 };
