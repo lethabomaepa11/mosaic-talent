@@ -19,8 +19,21 @@ const BuildProfilePage=()=>{
   const {fetchMyProfile,upsertMyProfile}=useDeveloperAction();
   const fetchRef=useRef(fetchMyProfile);
   useEffect(()=>{fetchRef.current=fetchMyProfile;},[fetchMyProfile]);
-  const load=useCallback(async()=>{try{setError("");const profile=await fetchRef.current();if(!profile)throw new Error("Your profile could not be loaded. Please try again.");setDraft({...profile,collaborationIntent:profile.collaborationIntent??0});}catch(error){setError(error instanceof Error?error.message:"Please try again.");}},[]);
-  useEffect(()=>{void load();},[load]);
+  const load=useCallback(async()=>{try{const profile=await fetchRef.current();if(!profile)throw new Error("Your profile could not be loaded. Please try again.");setError("");setDraft({...profile,collaborationIntent:profile.collaborationIntent??0});}catch(error){setError(error instanceof Error?error.message:"Please try again.");}},[]);
+  useEffect(()=>{
+    let active=true;
+    fetchRef.current()
+      .then(profile=>{
+        if(!active)return;
+        if(!profile){setError("Your profile could not be loaded. Please try again.");return;}
+        setError("");
+        setDraft({...profile,collaborationIntent:profile.collaborationIntent??0});
+      })
+      .catch(error=>{
+        if(active)setError(error instanceof Error?error.message:"Please try again.");
+      });
+    return()=>{active=false;};
+  },[]);
   const patch=(value:Partial<IDeveloperProfile>)=>setDraft(current=>current?{...current,...value}:current);
   const save=async()=>{if(!draft||saving)return;setSaving(true);try{setError("");setDraft(await upsertMyProfile(draft));toast.success("Preferences saved","Your team suggestions will use your updated preferences.");}catch(error){setError(error instanceof Error?error.message:"Your changes were not saved. Please try again.");}finally{setSaving(false);}};
   return <div className={styles.page}>

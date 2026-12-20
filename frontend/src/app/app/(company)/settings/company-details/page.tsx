@@ -25,25 +25,23 @@ const CompanyDetailsPage = () => {
     website: "",
     email: "",
   });
+  const [previousCompany, setPreviousCompany] = useState<typeof company | null>(null);
 
-  useEffect(() => {
-    if (tenancyName) {
-      void fetchMyCompany();
-    }
-  }, [tenancyName]);
-
-  useEffect(() => {
-    if (!company) {
-      return;
-    }
-
+  if (company && company !== previousCompany) {
+    setPreviousCompany(company);
     setDraft({
       name: company.name ?? "",
       logoStoredFileId: company.logoStoredFileId ?? "",
       website: company.website ?? "",
       email: company.email ?? "",
     });
-  }, [company]);
+  }
+
+  useEffect(() => {
+    if (tenancyName) {
+      void fetchMyCompany();
+    }
+  }, [tenancyName]);
 
   const handleSave = async () => {
     if (!draft.name.trim() || !draft.email.trim()) {

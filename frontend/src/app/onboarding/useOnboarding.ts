@@ -27,16 +27,24 @@ export const useOnboarding = () => {
     if (!isAuthenticated) { router.replace("/login"); return; }
     if (tenancyName) { router.replace("/app"); return; }
     let cancelled = false;
-    setLoading(true);
-    setError("");
     const load = async () => {
-      const loaded = await fetchMyProfile();
+      let loaded: IDeveloperProfile | undefined;
+      try {
+        loaded = await fetchMyProfile();
+      } catch {
+        if (!cancelled) {
+          setError("Unable to load your profile. Please try again.");
+          setLoading(false);
+        }
+        return;
+      }
       if (cancelled) return;
       if (!loaded || loaded.userId !== user?.userId) {
         setError("Unable to load your profile. Please try again.");
         setLoading(false);
         return;
       }
+      setError("");
       if (loaded.hasCompletedOnboarding) { clearDraft(loaded.userId!); router.replace("/app"); return; }
       const cached = readDraft(loaded.userId!);
         const profile = { ...loaded, collaborationIntent: loaded.collaborationIntent ?? 0, weeklyHours: loaded.weeklyHours,
@@ -112,5 +120,5 @@ export const useOnboarding = () => {
   return { draft, step, loading, busy, importing, error, notice, changeValues, changePreferences, connectGithub,
     next: () => save(step + 1), finish: (skipGoals = false) => save(3, true, skipGoals),
     back: () => { setError(""); setStep((current) => Math.max(0, current - 1)); },
-    retry: () => setReload((current) => current + 1) };
+    retry: () => { setError(""); setLoading(true); setReload((current) => current + 1); } };
 };

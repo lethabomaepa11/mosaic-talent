@@ -14,15 +14,13 @@ export const useProjectRepository = (form: FormInstance, enabled: boolean) => {
     getRepositoryReadme, scanRepoSafetyByGithubUrl } = useProjectAction();
   const selectedGithubRepo = Form.useWatch("githubRepo", form);
   const [isLoadingReadme, setIsLoadingReadme] = useState(false);
-  const [isGithubLoading, setIsGithubLoading] = useState(false);
-  const [isGithubStatusLoading, setIsGithubStatusLoading] = useState(false);
+  const [githubContextLoaded, setGithubContextLoaded] = useState(false);
+  const [githubStatusLoaded, setGithubStatusLoaded] = useState(false);
   const [isRepoCreateOpen, setIsRepoCreateOpen] = useState(false);
   const [isRepoCreating, setIsRepoCreating] = useState(false);
-  const [isRepoSafetyChecking, setIsRepoSafetyChecking] = useState(false);
-  const [repoSafetyError, setRepoSafetyError] = useState("");
-  const [repoSafetyResult, setRepoSafetyResult] = useState<IRepoSafetyResult | undefined>(
-    undefined,
-  );
+  const [repoSafetyResolvedUrl, setRepoSafetyResolvedUrl] = useState<string>();
+  const [repoSafetyResultValue, setRepoSafetyResultValue] = useState<IRepoSafetyResult>();
+  const [repoSafetyErrorValue, setRepoSafetyErrorValue] = useState("");
   const [githubConnection, setGithubConnection] = useState({
     isConnected: false,
     githubUsername: "",
@@ -46,6 +44,8 @@ export const useProjectRepository = (form: FormInstance, enabled: boolean) => {
       }),
     [githubRepos],
   );
+  const isGithubLoading = enabled && !githubContextLoaded;
+  const isGithubStatusLoading = enabled && !githubStatusLoaded;
 
   const resolveSelectedRepoUrl = useCallback(
     (value: string) => {
@@ -62,47 +62,89 @@ export const useProjectRepository = (form: FormInstance, enabled: boolean) => {
     },
     [githubRepos],
   );
+  const selectedRepoUrl = selectedGithubRepo
+    ? resolveSelectedRepoUrl(String(selectedGithubRepo))
+    : "";
+  const repoSafetyResolved = Boolean(selectedRepoUrl) && repoSafetyResolvedUrl === selectedRepoUrl;
+  const repoSafetyResult = repoSafetyResolved ? repoSafetyResultValue : undefined;
+  const repoSafetyError = !githubConnection.isConnected || !selectedGithubRepo
+    ? ""
+    : !selectedRepoUrl
+      ? "Select a repository from the list to run safety checks."
+      : repoSafetyResolved
+        ? repoSafetyErrorValue
+        : "";
+  const isRepoSafetyChecking =
+    Boolean(githubConnection.isConnected && selectedRepoUrl) && !repoSafetyResolved;
 
-  const loadGithubContext = async () => {
-    setIsGithubLoading(true);
-    setIsGithubStatusLoading(true);
+  const fetchGithubContext = useCallback(async () => {
+    const status = await getGithubConnectionStatus();
+    const repositories = status.isConnected ? await getMyGithubRepositories() : [];
+    return { status, repositories };
+  }, [getGithubConnectionStatus, getMyGithubRepositories]);
 
-    try {
-      const status = await getGithubConnectionStatus();
+  const applyGithubContext = useCallback(
+    ({ status, repositories }: Awaited<ReturnType<typeof fetchGithubContext>>) => {
       setGithubConnection(status);
-      setIsGithubStatusLoading(false);
-
-      if (!status.isConnected) {
-        setGithubRepos([]);
-        form.setFieldValue("githubRepo", undefined);
-        setRepoSafetyResult(undefined);
-        setRepoSafetyError("");
-        return;
-      }
-
-      const repositories = await getMyGithubRepositories();
+      setGithubStatusLoaded(true);
       setGithubRepos(repositories);
+      if (!status.isConnected) {
+        form.setFieldValue("githubRepo", undefined);
+      }
+    },
+    [form],
+  );
+
+  const reportGithubContextError = useCallback((error: unknown) => {
+    setGithubStatusLoaded(true);
+    const message =
+      error instanceof Error ? error.message : "Failed to load GitHub context.";
+    toast.error("GitHub unavailable", message);
+  }, []);
+
+  const loadGithubContext = useCallback(async () => {
+    try {
+      applyGithubContext(await fetchGithubContext());
     } catch (error) {
-      setIsGithubStatusLoading(false);
-      const message =
-        error instanceof Error ? error.message : "Failed to load GitHub context.";
-      toast.error("GitHub unavailable", message);
+      reportGithubContextError(error);
     } finally {
-      setIsGithubLoading(false);
+      setGithubContextLoaded(true);
     }
-  };
+  }, [applyGithubContext, fetchGithubContext, reportGithubContextError]);
 
   useEffect(() => {
-    if (enabled) void loadGithubContext();
-  }, [enabled]);
+    if (!enabled) return;
+    let active = true;
+    fetchGithubContext()
+      .then((context) => {
+        if (active) applyGithubContext(context);
+      })
+      .catch((error) => {
+        if (active) reportGithubContextError(error);
+      })
+      .finally(() => {
+        if (active) setGithubContextLoaded(true);
+      });
+    return () => { active = false; };
+  }, [enabled, fetchGithubContext, applyGithubContext, reportGithubContextError]);
 
   useEffect(() => {
+    let active = true;
     const params = new URLSearchParams(window.location.search);
     const isGithubConnected = params.get("githubConnected");
     const githubConnectError = params.get("githubConnectError");
     if (isGithubConnected === "1") {
       toast.success("GitHub connected", "Your GitHub account is now connected.");
-      void loadGithubContext();
+      fetchGithubContext()
+        .then((context) => {
+          if (active) applyGithubContext(context);
+        })
+        .catch((error) => {
+          if (active) reportGithubContextError(error);
+        })
+        .finally(() => {
+          if (active) setGithubContextLoaded(true);
+        });
     }
     if (isGithubConnected === "0" && githubConnectError) {
       toast.error("GitHub connect failed", githubConnectError);
@@ -117,7 +159,8 @@ export const useProjectRepository = (form: FormInstance, enabled: boolean) => {
         : window.location.pathname;
       window.history.replaceState({}, "", nextUrl);
     }
-  }, []);
+    return () => { active = false; };
+  }, [fetchGithubContext, applyGithubContext, reportGithubContextError]);
 
   useEffect(() => {
     const selectedRepo = githubRepos.find((repo) => (repo.fullName || repo.name) === selectedGithubRepo);
@@ -134,53 +177,37 @@ export const useProjectRepository = (form: FormInstance, enabled: boolean) => {
   }, [selectedGithubRepo, githubRepos, form]);
 
   useEffect(() => {
-    if (!githubConnection.isConnected || !selectedGithubRepo) {
-      setRepoSafetyResult(undefined);
-      setRepoSafetyError("");
-      setIsRepoSafetyChecking(false);
-      return;
-    }
-
-    const selectedUrl = resolveSelectedRepoUrl(String(selectedGithubRepo));
-    if (!selectedUrl) {
-      setRepoSafetyResult(undefined);
-      setRepoSafetyError("Select a repository from the list to run safety checks.");
+    if (!githubConnection.isConnected || !selectedGithubRepo || !selectedRepoUrl) {
       return;
     }
 
     let isActive = true;
-    setIsRepoSafetyChecking(true);
-    setRepoSafetyError("");
-    setRepoSafetyResult(undefined);
-
-    scanRepoSafetyByGithubUrl(selectedUrl)
+    scanRepoSafetyByGithubUrl(selectedRepoUrl)
       .then((scan) => {
         if (!isActive) {
           return;
         }
 
-        setRepoSafetyResult(scan?.result);
+        setRepoSafetyResultValue(scan?.result);
+        setRepoSafetyErrorValue("");
+        setRepoSafetyResolvedUrl(selectedRepoUrl);
       })
       .catch((error) => {
         if (!isActive) {
           return;
         }
 
-        setRepoSafetyResult(undefined);
-        setRepoSafetyError(
+        setRepoSafetyResultValue(undefined);
+        setRepoSafetyErrorValue(
           error instanceof Error ? error.message : "Repository safety scan failed.",
         );
-      })
-      .finally(() => {
-        if (isActive) {
-          setIsRepoSafetyChecking(false);
-        }
+        setRepoSafetyResolvedUrl(selectedRepoUrl);
       });
 
     return () => {
       isActive = false;
     };
-  }, [selectedGithubRepo, githubConnection.isConnected]);
+  }, [selectedGithubRepo, selectedRepoUrl, githubConnection.isConnected, scanRepoSafetyByGithubUrl]);
 
   const handleConnectGithub = async () => {
     try {
@@ -201,6 +228,8 @@ export const useProjectRepository = (form: FormInstance, enabled: boolean) => {
         isPrivate: Boolean(values.isPrivate),
       });
 
+      setGithubContextLoaded(false);
+      setGithubStatusLoaded(false);
       await loadGithubContext();
       if (created) {
         form.setFieldValue("githubRepo", created.fullName || created.name);
