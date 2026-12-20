@@ -74,7 +74,7 @@ const JobApplyPage = () => {
 
   const selectedJob = useMemo(() => jobs.find((job) => job.id === jobId), [jobs, jobId]);
 
-  const applicationFields = useMemo(() => {
+  const applicationFields = (() => {
     if (!publicJobsPage?.applicationFormJson) {
       return [] as IApplicationField[];
     }
@@ -87,7 +87,7 @@ const JobApplyPage = () => {
     } catch {
       return [] as IApplicationField[];
     }
-  }, [publicJobsPage?.applicationFormJson]);
+  })();
 
   const customFields = useMemo(() => {
     return applicationFields.filter((field) => !isCoreField(field));

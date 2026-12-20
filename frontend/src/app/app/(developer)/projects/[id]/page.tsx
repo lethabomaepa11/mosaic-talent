@@ -130,16 +130,20 @@ const ProjectDetailPage = () => {
   const [activeColumn, setActiveColumn] = useState<
     "todo" | "in-progress" | "done" | null
   >(null);
-  const [repoSafetyScan, setRepoSafetyScan] = useState<IRepoSafetyScan | undefined>(
+  const [repoSafetyScanValue, setRepoSafetyScanValue] = useState<IRepoSafetyScan | undefined>(
     undefined,
   );
-  const [repoSafetyPending, setRepoSafetyPending] = useState(false);
-  const [repoSafetyError, setRepoSafetyError] = useState<string | null>(null);
-  const [repoGuardianScan, setRepoGuardianScan] = useState<IRepoGuardianScan | undefined>(
+  const [repoSafetyForProjectId, setRepoSafetyForProjectId] = useState<string>();
+  const [repoSafetyResolvedProjectId, setRepoSafetyResolvedProjectId] = useState<string>();
+  const [repoSafetyErrorValue, setRepoSafetyErrorValue] = useState<string | null>(null);
+  const [repoSafetyErrorProjectId, setRepoSafetyErrorProjectId] = useState<string>();
+  const [repoGuardianScanValue, setRepoGuardianScanValue] = useState<IRepoGuardianScan | undefined>(
     undefined,
   );
-  const [repoGuardianPending, setRepoGuardianPending] = useState(false);
-  const [repoGuardianError, setRepoGuardianError] = useState<string | null>(null);
+  const [repoGuardianResultUrl, setRepoGuardianResultUrl] = useState<string>();
+  const [repoGuardianResolvedUrl, setRepoGuardianResolvedUrl] = useState<string>();
+  const [repoGuardianErrorValue, setRepoGuardianErrorValue] = useState<string | null>(null);
+  const [repoGuardianErrorUrl, setRepoGuardianErrorUrl] = useState<string>();
   const [isLeaveOpen, setIsLeaveOpen] = useState(false);
   const [leaveReason, setLeaveReason] = useState("");
   const [isLeaving, setIsLeaving] = useState(false);
@@ -157,9 +161,10 @@ const ProjectDetailPage = () => {
   const [activeTab, setActiveTab] = useState("repo-safety");
   const [isGeneratingTasks, setIsGeneratingTasks] = useState(false);
   const [reassigningTaskId, setReassigningTaskId] = useState<string | null>(null);
-  const [meetings, setMeetings] = useState<IProjectMeeting[]>([]);
-  const [isMeetingsLoading, setIsMeetingsLoading] = useState(false);
-  const [meetingReminderDraft, setMeetingReminderDraft] = useState<
+  const [meetingsValue, setMeetingsValue] = useState<IProjectMeeting[]>([]);
+  const [meetingsForKey, setMeetingsForKey] = useState<string>();
+  const [isMeetingsRefreshing, setIsMeetingsRefreshing] = useState(false);
+  const [meetingReminderDraftValue, setMeetingReminderDraftValue] = useState<
     Record<string, { minutesBefore: number; enabled: boolean }>
   >({});
   const [isRequestMeetingOpen, setIsRequestMeetingOpen] = useState(false);
@@ -175,15 +180,26 @@ const ProjectDetailPage = () => {
   const [scheduleMeetingStart, setScheduleMeetingStart] = useState("");
   const [scheduleMeetingEnd, setScheduleMeetingEnd] = useState("");
   const [scheduleMeetingRoom, setScheduleMeetingRoom] = useState("");
-  const [projectInvites, setProjectInvites] = useState<IProjectInvite[]>([]);
-  const [isInvitesLoading, setIsInvitesLoading] = useState(false);
+  const [projectInvitesValue, setProjectInvitesValue] = useState<IProjectInvite[]>([]);
+  const [invitesForProjectId, setInvitesForProjectId] = useState<string>();
+  const [isInvitesRefreshing, setIsInvitesRefreshing] = useState(false);
   const [inviteActionTargetId, setInviteActionTargetId] = useState<string | null>(null);
-  const [isProjectLoading, setIsProjectLoading] = useState(true);
+  const [loadedProjectId, setLoadedProjectId] = useState<string>();
 
   const { styles } = useStyles();
   const { mode } = useAppearanceState();
   const { currentUser } = useDeveloperState();
   const { selectedProject: project, myProjects, lastMatch } = useProjectState();
+  const isProjectLoading = Boolean(projectId) && loadedProjectId !== projectId;
+  const repoSafetyScan = repoSafetyForProjectId === projectId ? repoSafetyScanValue : undefined;
+  const repoSafetyPending = Boolean(project?.githubRepo) && repoSafetyResolvedProjectId !== projectId;
+  const repoSafetyError = repoSafetyErrorProjectId === projectId ? repoSafetyErrorValue : null;
+  const githubRepoUrl = project?.githubRepo;
+  const repoGuardianScan = repoGuardianResultUrl === githubRepoUrl ? repoGuardianScanValue : undefined;
+  const repoGuardianPending = Boolean(githubRepoUrl?.includes("github.com"))
+    && repoGuardianResolvedUrl !== githubRepoUrl
+    && repoGuardianErrorUrl !== githubRepoUrl;
+  const repoGuardianError = repoGuardianErrorUrl === githubRepoUrl ? repoGuardianErrorValue : null;
   const { fetchCurrentUser } = useDeveloperAction();
   const {
     fetchProjectById,
@@ -213,26 +229,18 @@ const ProjectDetailPage = () => {
   } = useProjectAction();
 
   useEffect(() => {
-    if (!projectId) {
-      setIsProjectLoading(false);
-      return;
-    }
+    if (!projectId) return;
 
     let isActive = true;
-    setIsProjectLoading(true);
     fetchCurrentUser();
     void fetchMyProjects();
     fetchProjectById(projectId)
       .catch(() => undefined)
       .finally(() => {
         if (isActive) {
-          setIsProjectLoading(false);
+          setLoadedProjectId(projectId);
         }
       });
-    setRepoSafetyScan(undefined);
-    setRepoSafetyError(null);
-    setRepoGuardianScan(undefined);
-    setRepoGuardianError(null);
 
     return () => {
       isActive = false;
@@ -244,23 +252,26 @@ const ProjectDetailPage = () => {
     const githubUrl = project.githubRepo;
     if (!githubUrl.includes("github.com")) return;
 
-    setRepoGuardianPending(true);
-    setRepoGuardianScan(undefined);
-    setRepoGuardianError(null);
-
+    let isActive = true;
     scanRepoGuardian(githubUrl)
       .then((result) => {
-        setRepoGuardianScan(result);
+        if (!isActive) return;
+        setRepoGuardianScanValue(result);
+        setRepoGuardianResultUrl(githubUrl);
+        setRepoGuardianErrorValue(null);
+        setRepoGuardianErrorUrl(githubUrl);
+        setRepoGuardianResolvedUrl(githubUrl);
       })
       .catch((error) => {
-        setRepoGuardianError(
+        if (!isActive) return;
+        setRepoGuardianErrorValue(
           error instanceof Error ? error.message : "Failed to scan repository",
         );
-      })
-      .finally(() => {
-        setRepoGuardianPending(false);
+        setRepoGuardianErrorUrl(githubUrl);
+        setRepoGuardianResolvedUrl(githubUrl);
       });
-  }, [project?.githubRepo]);
+    return () => { isActive = false; };
+  }, [project?.githubRepo, scanRepoGuardian]);
 
   useEffect(() => {
     if (!projectId || !project?.githubRepo) {
@@ -268,36 +279,46 @@ const ProjectDetailPage = () => {
     }
 
     let isActive = true;
-    setRepoSafetyPending(true);
-    setRepoSafetyError(null);
-
     scanRepoSafety(projectId)
       .then((result) => {
         if (isActive) {
-          setRepoSafetyScan(result);
+          setRepoSafetyScanValue(result);
+          setRepoSafetyForProjectId(projectId);
+          setRepoSafetyErrorValue(null);
+          setRepoSafetyErrorProjectId(projectId);
+          setRepoSafetyResolvedProjectId(projectId);
         }
       })
       .catch((error) => {
         if (isActive) {
-          setRepoSafetyError(
+          setRepoSafetyErrorValue(
             error instanceof Error ? error.message : "Failed to scan repository.",
           );
-        }
-      })
-      .finally(() => {
-        if (isActive) {
-          setRepoSafetyPending(false);
+          setRepoSafetyErrorProjectId(projectId);
+          setRepoSafetyResolvedProjectId(projectId);
         }
       });
 
     return () => {
       isActive = false;
     };
-  }, [projectId, project?.githubRepo]);
+  }, [projectId, project?.githubRepo, scanRepoSafety]);
 
   const isMember = useMemo(() => {
     return myProjects.some((item) => item.id === projectId);
   }, [myProjects, projectId]);
+  const meetingKey = `${projectId}:${isMember}`;
+  const meetings = meetingsForKey === meetingKey ? meetingsValue : [];
+  const meetingReminderDraft =
+    meetingsForKey === meetingKey ? meetingReminderDraftValue : {};
+  const isMeetingsLoading =
+    isMeetingsRefreshing || (isMember && meetingsForKey !== meetingKey);
+  const projectInvites = useMemo(
+    () => (invitesForProjectId === projectId ? projectInvitesValue : []),
+    [invitesForProjectId, projectId, projectInvitesValue],
+  );
+  const isInvitesLoading =
+    isInvitesRefreshing || (Boolean(projectId) && invitesForProjectId !== projectId);
   const currentMember = useMemo(() => {
     if (!project || !currentUser?.userName) {
       return undefined;
@@ -307,7 +328,7 @@ const ProjectDetailPage = () => {
     return project.members.find(
       (member) => (member.userName ?? "").toLowerCase() === normalizedUserName,
     );
-  }, [project, currentUser?.userName]);
+  }, [project, currentUser]);
   const canManageMemberRoles = currentMember?.role === "lead";
   const canManageMeetings = canManageMemberRoles;
   const canDeleteProject =
@@ -420,36 +441,38 @@ const ProjectDetailPage = () => {
     }
 
     return lines.join("\n").trim();
-  }, [repoSafetyResult, repoGuardianScan?.result]);
+  }, [repoSafetyResult, repoGuardianScan]);
 
   const loadProjectInvites = async () => {
     if (!projectId) {
-      setProjectInvites([]);
+      setProjectInvitesValue([]);
       return;
     }
 
-    setIsInvitesLoading(true);
+    setIsInvitesRefreshing(true);
     try {
       const invites = await getProjectInvites(projectId);
-      setProjectInvites(invites);
+      setProjectInvitesValue(invites);
+      setInvitesForProjectId(projectId);
     } catch {
-      setProjectInvites([]);
+      setProjectInvitesValue([]);
+      setInvitesForProjectId(projectId);
     } finally {
-      setIsInvitesLoading(false);
+      setIsInvitesRefreshing(false);
     }
   };
 
   const loadMeetings = async () => {
     if (!projectId || !isMember) {
-      setMeetings([]);
       return;
     }
 
-    setIsMeetingsLoading(true);
+    setIsMeetingsRefreshing(true);
     try {
       const list = await getProjectMeetings(projectId);
-      setMeetings(list);
-      setMeetingReminderDraft(
+      setMeetingsValue(list);
+      setMeetingsForKey(meetingKey);
+      setMeetingReminderDraftValue(
         list.reduce<Record<string, { minutesBefore: number; enabled: boolean }>>(
           (acc, meeting) => {
             acc[meeting.id] = {
@@ -466,16 +489,62 @@ const ProjectDetailPage = () => {
         error instanceof Error ? error.message : "Failed to load project meetings.";
       toast.error("Meeting load failed", message);
     } finally {
-      setIsMeetingsLoading(false);
+      setIsMeetingsRefreshing(false);
     }
   };
 
   useEffect(() => {
-    void loadMeetings();
-  }, [projectId, isMember]);
+    if (!projectId || !isMember) return;
+    let active = true;
+    const key = `${projectId}:${isMember}`;
+    getProjectMeetings(projectId)
+      .then((list) => {
+        if (!active) return;
+        setMeetingsValue(list);
+        setMeetingReminderDraftValue(
+          list.reduce<Record<string, { minutesBefore: number; enabled: boolean }>>(
+            (acc, meeting) => {
+              acc[meeting.id] = {
+                minutesBefore: meeting.reminderMinutesBefore,
+                enabled: meeting.reminderEnabled,
+              };
+              return acc;
+            },
+            {},
+          ),
+        );
+      })
+      .catch((error) => {
+        if (!active) return;
+        setMeetingsValue([]);
+        setMeetingReminderDraftValue({});
+        const message =
+          error instanceof Error ? error.message : "Failed to load project meetings.";
+        toast.error("Meeting load failed", message);
+      })
+      .finally(() => {
+        if (active) setMeetingsForKey(key);
+      });
+    return () => { active = false; };
+  }, [projectId, isMember, getProjectMeetings]);
   useEffect(() => {
-    void loadProjectInvites();
-  }, [projectId, currentUser?.userName]);
+    if (!projectId) return;
+    let active = true;
+    getProjectInvites(projectId)
+      .then((invites) => {
+        if (active) {
+          setProjectInvitesValue(invites);
+          setInvitesForProjectId(projectId);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setProjectInvitesValue([]);
+          setInvitesForProjectId(projectId);
+        }
+      });
+    return () => { active = false; };
+  }, [projectId, currentUser?.userName, getProjectInvites]);
 
 
   const handleFillTeam = async () => {
@@ -1840,7 +1909,7 @@ const ProjectDetailPage = () => {
                           { value: 60, label: "60 min" },
                         ]}
                         onChange={(value) => {
-                          setMeetingReminderDraft((prev) => ({
+                          setMeetingReminderDraftValue((prev) => ({
                             ...prev,
                             [meeting.id]: {
                               ...reminderDraft,
@@ -1853,7 +1922,7 @@ const ProjectDetailPage = () => {
                         size="small"
                         checked={Boolean(reminderDraft.enabled)}
                         onChange={(checked) => {
-                          setMeetingReminderDraft((prev) => ({
+                          setMeetingReminderDraftValue((prev) => ({
                             ...prev,
                             [meeting.id]: {
                               ...reminderDraft,

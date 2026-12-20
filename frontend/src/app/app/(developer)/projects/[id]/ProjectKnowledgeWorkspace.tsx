@@ -13,7 +13,7 @@ interface Props { projectId: string; canEdit: boolean; }
 export const ProjectKnowledgeWorkspace = ({ projectId, canEdit }: Props) => {
   const [pages, setPages] = useState<IProjectWikiPage[]>([]);
   const [resources, setResources] = useState<IProjectResource[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loadedProjectId, setLoadedProjectId] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
   const [editingId, setEditingId] = useState<string>();
   const [title, setTitle] = useState("");
@@ -26,11 +26,11 @@ export const ProjectKnowledgeWorkspace = ({ projectId, canEdit }: Props) => {
   const actions = useProjectAction();
   const actionsRef = useRef(actions);
   const [activePageId, setActivePageId] = useState<string>();
+  const isLoading = loadedProjectId !== projectId;
 
   useEffect(() => { actionsRef.current = actions; }, [actions]);
   useEffect(() => {
     let isActive = true;
-    setIsLoading(true);
     Promise.all([actionsRef.current.getProjectWikiPages(projectId), actionsRef.current.getProjectResources(projectId)])
       .then(([wikiPages, projectResources]) => {
         if (!isActive) return;
@@ -39,7 +39,7 @@ export const ProjectKnowledgeWorkspace = ({ projectId, canEdit }: Props) => {
         setActivePageId(wikiPages[0]?.id);
       })
       .catch(() => { if (isActive) toast.error("Workspace could not load", "Try refreshing this project."); })
-      .finally(() => { if (isActive) setIsLoading(false); });
+      .finally(() => { if (isActive) setLoadedProjectId(projectId); });
     return () => { isActive = false; };
   }, [projectId]);
 

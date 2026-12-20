@@ -29,7 +29,8 @@ const ProjectReviewsPage = () => {
   const [draftAnswers, setDraftAnswers] = useState<Record<string, string>>({});
   const [loadError, setLoadError] = useState("");
   const [isRequestingPeerReview, setIsRequestingPeerReview] = useState(false);
-  const [projectLoading, setProjectLoading] = useState(false);
+  const [loadedProjectId, setLoadedProjectId] = useState<string>();
+  const projectLoading = Boolean(projectId) && loadedProjectId !== projectId;
   const [ratingLoadingByReview, setRatingLoadingByReview] = useState<Record<string, boolean>>({});
   const [answerLoadingByQuestion, setAnswerLoadingByQuestion] = useState<Record<string, boolean>>({});
   const { styles } = useStyles();
@@ -47,9 +48,16 @@ const ProjectReviewsPage = () => {
       return;
     }
 
-    setProjectLoading(true);
-    void fetchProjectPeerReviews(projectId).catch(() => setLoadError("Peer feedback could not be loaded. Try again.")).finally(() => setProjectLoading(false));
-  }, [projectId]);
+    let active = true;
+    fetchProjectPeerReviews(projectId)
+      .catch(() => {
+        if (active) setLoadError("Peer feedback could not be loaded. Try again.");
+      })
+      .finally(() => {
+        if (active) setLoadedProjectId(projectId);
+      });
+    return () => { active = false; };
+  }, [fetchProjectPeerReviews, projectId]);
 
   const activeProjectReview = useMemo(() => {
     if (
@@ -163,7 +171,7 @@ const ProjectReviewsPage = () => {
 
       {projectLoading ? <Spin /> : null}
 
-      {loadError && <Alert type="error" title={loadError} action={<Button onClick={() => { setProjectLoading(true); void fetchProjectPeerReviews(projectId).then(() => setLoadError("")).catch(() => setLoadError("Peer feedback could not be loaded. Try again.")).finally(() => setProjectLoading(false)); }}>Try again</Button>}/>}
+      {loadError && <Alert type="error" title={loadError} action={<Button onClick={() => { setLoadedProjectId(undefined); void fetchProjectPeerReviews(projectId).then(() => setLoadError("")).catch(() => setLoadError("Peer feedback could not be loaded. Try again.")).finally(() => setLoadedProjectId(projectId)); }}>Try again</Button>}/>}
       {!projectLoading && !activeProjectReview && !loadError ? (
         <Empty description="Project reviews not found." />
       ) : null}

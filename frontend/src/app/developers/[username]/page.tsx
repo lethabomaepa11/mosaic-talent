@@ -27,11 +27,10 @@ const PublicDeveloperProfilePage = () => {
   const [profile, setProfile] = useState<IPublicDeveloperProfile>();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const displayError = username ? error : "Profile username is missing.";
 
   useEffect(() => {
     if (!username) {
-      setError("Profile username is missing.");
-      setIsLoading(false);
       return;
     }
 
@@ -59,7 +58,7 @@ const PublicDeveloperProfilePage = () => {
     void loadProfile();
   }, [getPublicProfile, username]);
 
-  if (isLoading) {
+  if (username && isLoading) {
     return (
       <div className={styles.loadingWrap}>
         <Spin />
@@ -67,12 +66,12 @@ const PublicDeveloperProfilePage = () => {
     );
   }
 
-  if (!profile || error) {
+  if (!profile || displayError) {
     return (
       <div className={styles.loadingWrap}>
         <Space direction="vertical" size="middle" align="center">
           <Typography.Title level={4}>Profile unavailable</Typography.Title>
-          <Typography.Text type="secondary">{error || "Profile unavailable."}</Typography.Text>
+          <Typography.Text type="secondary">{displayError || "Profile unavailable."}</Typography.Text>
           <Link href="/">
             <Button type="primary">Back to Home</Button>
           </Link>

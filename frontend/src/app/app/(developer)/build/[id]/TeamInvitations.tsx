@@ -27,18 +27,23 @@ export const TeamInvitations = ({ projectId }: { projectId: string }) => {
     let active = true;
     void getProjectInvites(projectId).then(items => { if (active) setInvites(items); }).catch(() => { if (active) setFailure("Pending invitations could not be loaded."); });
     return () => { active = false; };
-  }, [projectId]);
+  }, [getProjectInvites, projectId]);
   useEffect(() => {
     let active = true;
-    if (query.trim().length < 2) { setResults([]); setSearching(false); return; }
-    setSearching(true);
+    if (query.trim().length < 2) return () => { active = false; };
     const timer = setTimeout(() => {
+      setSearching(true);
       void searchPublicDevelopers(query.trim()).then(items => { if (active) setResults(items); })
         .catch(() => { if (active) { setResults([]); setFailure("Member search is unavailable. Try again."); } })
         .finally(() => { if (active) setSearching(false); });
     }, 300);
     return () => { active = false; clearTimeout(timer); };
-  }, [query]);
+  }, [query, searchPublicDevelopers]);
+  const visibleResults = query.trim().length < 2 ? [] : results;
+  const handleSearch = (value: string) => {
+    setQuery(value);
+    setSearching(value.trim().length >= 2);
+  };
   const send = async () => {
     if (!chosen || lock.current) return;
     lock.current = true; setBusy(true); setFailure("");
@@ -56,9 +61,9 @@ export const TeamInvitations = ({ projectId }: { projectId: string }) => {
       <p className={styles.small}>Search by name or username. They’ll receive an invitation to review and accept.</p>
       <label htmlFor="invite-developer">Member</label>
       <Select virtual={false} id="invite-developer" aria-label="Member to invite" showSearch filterOption={false} allowClear value={chosen} searchValue={query}
-        onSearch={setQuery} onChange={setChosen} loading={searching} placeholder="Type at least 2 characters"
+        onSearch={handleSearch} onChange={setChosen} loading={searching} placeholder="Type at least 2 characters"
         notFoundContent={searching ? "Searching…" : query.trim().length < 2 ? "Search for a member" : "No members found"}
-        options={results.map(person => ({ value: person.userName, label: `${person.displayName} (@${person.userName})` }))}/>
+        options={visibleResults.map(person => ({ value: person.userName, label: `${person.displayName} (@${person.userName})` }))}/>
       <div><Button type="primary" disabled={!chosen || busy} loading={busy} onClick={() => void send()}>Send invitation</Button></div>
       {failure && <Alert type="error" title={failure}/>}
       {invites.filter(invite => invite.status === "pending").map(invite => <p className={styles.small} key={invite.id}>{invite.developerName} · Invitation pending</p>)}
