@@ -17,7 +17,7 @@ namespace MosaicTalent.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.5")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -102,7 +102,7 @@ namespace MosaicTalent.Migrations
 
                     b.ToTable("AbpFeatures");
 
-                    b.HasDiscriminator().HasValue("FeatureSetting");
+                    b.HasDiscriminator<string>("Discriminator").HasValue("FeatureSetting");
 
                     b.UseTphMappingStrategy();
                 });
@@ -219,7 +219,7 @@ namespace MosaicTalent.Migrations
 
                     b.ToTable("AbpPermissions");
 
-                    b.HasDiscriminator().HasValue("PermissionSetting");
+                    b.HasDiscriminator<string>("Discriminator").HasValue("PermissionSetting");
 
                     b.UseTphMappingStrategy();
                 });
@@ -2169,6 +2169,9 @@ namespace MosaicTalent.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<int>("CareerAspiration")
+                        .HasColumnType("integer");
+
                     b.Property<int>("CollaborationIntent")
                         .HasColumnType("integer");
 
@@ -2713,6 +2716,12 @@ namespace MosaicTalent.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("AdmissionPolicy")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("BusinessAnalystSlots")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("timestamp with time zone");
 
@@ -2789,6 +2798,27 @@ namespace MosaicTalent.Migrations
                     b.Property<int>("Purpose")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("QualityAssuranceSlots")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RoleRosterVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ScenarioKey")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int?>("ScenarioPhase")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("ScenarioPlanningOnly")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("SoftwareDeveloperSlots")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
@@ -2816,6 +2846,77 @@ namespace MosaicTalent.Migrations
                     b.HasIndex("TenantId", "Status");
 
                     b.ToTable("Projects");
+                });
+
+            modelBuilder.Entity("MosaicTalent.Domains.Projects.ProjectJoinRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("ConfirmedWorkloadScore")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DecidedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DecidedByDeveloperId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DecisionReason")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DeveloperId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("ProfessionalRole")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("RequestedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "DeveloperId", "Status");
+
+                    b.HasIndex("TenantId", "ProjectId", "DeveloperId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "ProjectId", "Status");
+
+                    b.ToTable("ProjectJoinRequests");
                 });
 
             modelBuilder.Entity("MosaicTalent.Domains.Projects.ProjectMeeting", b =>
@@ -2951,6 +3052,9 @@ namespace MosaicTalent.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("AcceptedProfessionalRole")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("timestamp with time zone");
 
@@ -2978,8 +3082,31 @@ namespace MosaicTalent.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTime?>("OnboardedAtUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("OnboardingFirstTaskId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("OnboardingRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("ProfessionalRole")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("ProjectId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("ReviewedProjectBrief")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReviewedResources")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReviewedTeam")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("Role")
                         .HasColumnType("integer");
@@ -3258,6 +3385,9 @@ namespace MosaicTalent.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("ProfessionalRole")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("ProjectId")
                         .HasColumnType("uuid");
