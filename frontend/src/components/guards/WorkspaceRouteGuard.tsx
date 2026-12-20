@@ -15,7 +15,7 @@ interface IWorkspaceRouteGuardProps extends PropsWithChildren {
 }
 
 const deniedRedirectByAudience: Record<WorkspaceAudience, string> = {
-  company: "/app/projects/open",
+  company: "/app/explore",
   developer: "/app",
 };
 

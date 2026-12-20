@@ -917,7 +917,7 @@ const ProfilePage = () => {
               </Typography.Text>
             </div>
             <div className={styles.tabActions}>
-              <Link href="/app/projects/open"><Button>Browse projects</Button></Link>
+              <Link href="/app/explore"><Button>Browse projects</Button></Link>
               <Link href="/app/projects/create"><Button type="primary">New project</Button></Link>
             </div>
           </div>

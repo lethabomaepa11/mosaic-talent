@@ -7,7 +7,7 @@ import { useStyles } from "./style";
 
 const steps = [
   { title: "Set up your profile", text: "Complete your profile with the skills you have and the goals you want to grow into.", href: "/app/build-profile", action: "Open my profile", icon: UsersRound },
-  { title: "Find a project", text: "Browse teams by purpose, skills, and weekly commitment. Read the fit explanations and agree on a realistic pace.", href: "/app/projects/open", action: "Discover projects", icon: Compass },
+  { title: "Find a project", text: "Browse teams by purpose, skills, and weekly commitment. Read the fit explanations and agree on a realistic pace.", href: "/app/explore", action: "Discover projects", icon: Compass },
   { title: "Create a project", text: "Use a project brief to explain the problem, then invite teammates who want to help solve it.", href: "/app/projects/create", action: "Create project", icon: Lightbulb },
   { title: "Choose a task", text: "Pick up a starter task, agree what done looks like, share evidence, and ask for feedback. Tools and integrations stay available in each workspace.", href: "/app/work", action: "My projects", icon: NotebookTabs },
   { title: "Get feedback", text: "Request peer feedback, record what you contributed, and use the results to improve your next project.", href: "/app/reviews", action: "View peer reviews", icon: MessageSquareHeart },
@@ -22,7 +22,7 @@ const HowToPage = () => {
         <Typography.Text className={styles.eyebrow}>mosaic.talent</Typography.Text>
         <Typography.Title level={1} className={styles.title}>Getting started</Typography.Title>
         <Typography.Paragraph className={styles.subtitle}>Create a profile, join a project, and work on a task with your team.</Typography.Paragraph>
-        <Link href="/app/projects/open"><Button type="primary" size="large" icon={<Compass size={16} />}>Find a project</Button></Link>
+        <Link href="/app/explore"><Button type="primary" size="large" icon={<Compass size={16} />}>Find a project</Button></Link>
       </header>
 
       <section className={styles.steps} aria-label="How to use mosaic.talent">

@@ -6,7 +6,7 @@ export const APP_ROUTE_REGISTRY: Record<string, IRouteDefinition> = {
   dashboard: { key: "dashboard", path: "/app", label: "Dashboard", roles: ["all"] },
   profile: { key: "profile", path: "/app/profile", label: "Profile", roles: ["all"] },
   projectsMy: { key: "projectsMy", path: "/app/projects/my", label: "My Projects", roles: ["developer"] },
-  projectsOpen: { key: "projectsOpen", path: "/app/projects/open", label: "Open Projects", roles: ["developer"] },
+  projectsOpen: { key: "projectsOpen", path: "/app/explore", label: "Open Projects", roles: ["developer"] },
   reviews: { key: "reviews", path: "/app/reviews", label: "Peer Reviews", roles: ["developer"] },
   jobs: { key: "jobs", path: "/app/jobs", label: "Job Postings", roles: ["company"] },
   settings: { key: "settings", path: "/app/settings", label: "Settings", roles: ["company"] },

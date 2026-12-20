@@ -8,7 +8,7 @@ import { Brand } from "@/components/journey/Brand";
 import { useStyles } from "./styles";
 const navigation = [
   {href:"/app",label:"Home",icon:Home},
-  {href:"/app/projects/open",label:"Find a project",icon:Compass},
+  {href:"/app/explore",label:"Explore",icon:Compass},
   {href:"/app/ideator",label:"Ideas",icon:Lightbulb},
   {href:"/app/work",label:"My projects",icon:BriefcaseBusiness},
   {href:"/app/build-profile",label:"Profile",icon:UserRound},

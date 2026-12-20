@@ -1,7 +1,7 @@
 "use client";
 import { createContext } from "react";
 import type { IDeveloperProfile } from "../developer-provider/context";
-import type { IProject, IProjectTask, IProjectJoinLoadWarning } from "../project-provider/context";
+import type { IProject, IProjectTask, IProjectJoinLoadWarning, ProjectStarterTask } from "../project-provider/context";
 
 export interface BuildTask extends IProjectTask { isStarterTask: boolean; acceptanceCriteria: string; }
 export interface BuildProject extends Omit<IProject, "tasks"> {
@@ -23,6 +23,7 @@ export interface CreateBuild {
   purpose?: number; teamTimeZone?: string; estimatedHoursPerWeek: number; difficulty: number;
   isPublic: boolean; skills: string[]; githubRepo?: string;
   createStarterTask?: boolean;
+  starterTasks?: ProjectStarterTask[];
 }
 export interface CreateBuildTask { projectId: string; title: string; description?: string; acceptanceCriteria?: string; isStarterTask: boolean; }
 export interface BuildActions {

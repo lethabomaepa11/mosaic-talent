@@ -57,7 +57,7 @@ const MyProjectsPage = () => {
           </Typography.Paragraph>
         </div>
         <div className={styles.actionRow}>
-          <Link href="/app/projects/open"><Button>Browse Open Projects</Button></Link>
+          <Link href="/app/explore"><Button>Browse Open Projects</Button></Link>
           <Link href="/app/projects/create">
             <Button type="primary" icon={<Plus size={14} />} data-ai-action="open-create-project-page">New Project</Button>
           </Link>

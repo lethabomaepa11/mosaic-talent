@@ -3,23 +3,26 @@ import { useState } from "react";
 import { Form, type FormInstance } from "antd";
 import { toast } from "@/components/providers";
 import { useProjectAction } from "@/providers/project-provider";
-import { buildFullDraftPrompt, buildMarkdownFromTitlePrompt, buildMarkdownPolishPrompt,
+import type { AiProjectMode } from "@/providers/project-provider/context";
+import { buildMarkdownFromTitlePrompt, buildMarkdownPolishPrompt,
   buildSkillsFromContextPrompt, buildSkillsPolishPrompt, normalizeSkills, skillsToFieldValue } from "./aiPromptHelpers";
 import { DIFFICULTY_OPTIONS } from "./projectOptions";
 
-export const useProjectAi = (form: FormInstance) => {
+export const useProjectAi = (form: FormInstance, saveDraft: () => void) => {
   const [isGeneratingSpec, setIsGeneratingSpec] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
+  const [mode, setMode] = useState<AiProjectMode>("solo");
   const { aiGenerateProjectSpec } = useProjectAction();
   const descriptionValue = Form.useWatch("description", form);
   const titleValue = Form.useWatch("title", form);
   const skillsValue = Form.useWatch("skills", form);
-  const runAiSpec = async (prompt: string) => {
+  const runAiSpec = async (prompt: string, draftMode?: AiProjectMode) => {
     setIsGeneratingSpec(true);
     try {
       const suggestion = await aiGenerateProjectSpec(
-        prompt,
+        prompt.slice(0, 400),
         String(form.getFieldValue("githubRepo") ?? ""),
+        draftMode,
       );
 
       if (!suggestion) {
@@ -37,29 +40,46 @@ export const useProjectAi = (form: FormInstance) => {
   };
 
   const handleGenerateProject = async () => {
-    const prompt = buildFullDraftPrompt(
-      aiPrompt,
-      String(titleValue ?? ""),
-      String(descriptionValue ?? ""),
-      String(skillsValue ?? ""),
-    );
-    const suggestion = await runAiSpec(prompt);
+    const usesStarter = mode === "repair" && !form.getFieldValue("githubRepo");
+    const difficulty = DIFFICULTY_OPTIONS.find(option => option.value === form.getFieldValue("difficulty"))?.label;
+    const prompt = [
+      aiPrompt.trim(),
+      `Skills or stack: ${String(skillsValue ?? "").slice(0, 60)}`,
+      `Level: ${difficulty ?? "beginner"}`,
+      `Title: ${String(titleValue ?? "").slice(0, 40)}`,
+    ].filter(Boolean).join("\n");
+    const suggestion = await runAiSpec(prompt, mode);
     if (!suggestion) {
-      return;
+      return false;
+    }
+    if (!suggestion.problemStatement || !suggestion.firstOutcome ||
+      suggestion.starterTasks.length < (mode === "group" ? 2 : 1)) {
+      toast.error("Incomplete AI draft", "Try generating again. Your existing draft has been retained.");
+      return false;
     }
 
     const difficultyValue = DIFFICULTY_OPTIONS.find(
       (item) => item.label.toLowerCase() === suggestion.difficulty,
     )?.value;
 
+    const starterReference = usesStarter
+      ? "\n\n## Starter repository\nDownload [filter.mjs](/project-starters/saved-filter/filter.mjs) and [acceptance.mjs](/project-starters/saved-filter/acceptance.mjs) into the same folder. Run `node --test acceptance.mjs`."
+      : "";
     form.setFieldsValue({
       title: suggestion.title,
-      description: suggestion.descriptionMarkdown,
+      description: suggestion.descriptionMarkdown.slice(0, 8000 - starterReference.length) + starterReference,
+      problemStatement: suggestion.problemStatement,
+      firstOutcome: suggestion.firstOutcome,
+      starterTasks: suggestion.starterTasks,
+      createStarterTask: false,
+      isPublic: mode === "solo" ? false : form.getFieldValue("isPublic"),
       skills: skillsToFieldValue(suggestion.skills),
       difficulty: difficultyValue ?? 1,
       estimatedHoursPerWeek: suggestion.estimatedHoursPerWeek,
     });
-    toast.success("Draft updated", "AI updated title, markdown, and skills.");
+    saveDraft();
+    toast.success("Draft updated", "Review the project brief, tasks and acceptance tests.");
+    return true;
   };
 
   const handleUseAiForMarkdown = async () => {
@@ -106,6 +126,6 @@ export const useProjectAi = (form: FormInstance) => {
     toast.success("Skills updated", "Skills were updated using AI.");
   };
 
-  return { aiPrompt, setAiPrompt, isGeneratingSpec, handleGenerateProject,
+  return { aiPrompt, setAiPrompt, mode, setMode, isGeneratingSpec, handleGenerateProject,
     handleUseAiForMarkdown, handleUseAiForSkills };
 };

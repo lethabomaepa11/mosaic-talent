@@ -37,6 +37,7 @@ public class BuildHomeDto
 
 public class CreateBuildInput : CreateDeveloperProjectInput
 {
+    [MaxLength(5)] public List<ProjectStarterTaskDto> StarterTasks { get; set; } = new();
     public bool CreateStarterTask { get; set; }
     [EnumDataType(typeof(BuildPurpose))]
     public BuildPurpose Purpose { get; set; }

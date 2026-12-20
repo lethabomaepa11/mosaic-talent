@@ -35,11 +35,11 @@ describe("AppSidebar", () => {
   });
 
   it("renders developer navigation by default", () => {
-    mocks.usePathname.mockReturnValue("/app/projects/open");
+    mocks.usePathname.mockReturnValue("/app/explore");
 
     render(<AppSidebar />);
 
-    expect(screen.getByText("Find a project")).toBeInTheDocument();
+    expect(screen.getByText("Explore")).toBeInTheDocument();
     expect(screen.queryByText("My Projects")).not.toBeInTheDocument();
     expect(screen.getByText("My projects")).toBeInTheDocument();
     expect(screen.getByText("Getting started")).toBeInTheDocument();
@@ -60,20 +60,20 @@ describe("AppSidebar", () => {
   });
 
   it("shows icon-only navigation and an accessible expand control when collapsed", () => {
-    mocks.usePathname.mockReturnValue("/app/projects/open");
+    mocks.usePathname.mockReturnValue("/app/explore");
     const onCollapseToggle = vi.fn();
 
     render(<AppSidebar collapsed onCollapseToggle={onCollapseToggle} />);
 
-    expect(screen.queryByText("Find a project")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Find a project" })).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByText("Explore")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explore" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Create project" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
     expect(onCollapseToggle).toHaveBeenCalledOnce();
   });
 
   it("calls logout and redirects when sign out is clicked", async () => {
-    mocks.usePathname.mockReturnValue("/app/projects/open");
+    mocks.usePathname.mockReturnValue("/app/explore");
     mocks.logout.mockResolvedValue(undefined);
 
     render(<AppSidebar />);

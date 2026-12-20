@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Checkbox, Collapse, Form, Input, InputNumber, Select, Typography } from "antd";
+import { Button, Checkbox, Collapse, Form, Input, InputNumber, Modal, Select, Typography } from "antd";
 import { ArrowLeft, Wand2 } from "lucide-react";
 import { toast } from "@/components/providers";
 import { useBuildActions } from "@/providers/build-provider";
@@ -15,17 +15,19 @@ import { useProjectRepository } from "./useProjectRepository";
 import { ProjectRepositoryFields } from "./ProjectRepositoryFields";
 import { useStyles } from "./style";
 import { useProjectDraft } from "./useProjectDraft";
+import { ProjectStarterTasks } from "./ProjectStarterTasks";
 
 const CreateProjectPage = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [repositoryEnabled, setRepositoryEnabled] = useState(false);
+  const [aiModalOpen, setAiModalOpen] = useState(false);
   const [form] = Form.useForm();
   const submitInFlight = useRef(false);
   const router = useRouter();
   const { styles } = useStyles();
   const { createBuild } = useBuildActions();
   const draft = useProjectDraft(form);
-  const ai = useProjectAi(form);
+  const ai = useProjectAi(form, draft.save);
   const repository = useProjectRepository(form, repositoryEnabled);
   const { selectedGithubRepo, resolveSelectedRepoUrl, repoSafetyResult, isRepoSafetyChecking } = repository;
   const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : ["Africa/Johannesburg", "Europe/London", "America/New_York", "Asia/Kolkata"];
@@ -64,6 +66,7 @@ const CreateProjectPage = () => {
         purpose: Number(values.purpose),
         firstOutcome: values.firstOutcome,
         createStarterTask: Boolean(values.createStarterTask),
+        starterTasks: values.starterTasks,
         teamTimeZone: values.teamTimeZone,
         isPublic: Boolean(values.isPublic),
         githubRepo: selectedRepoUrl ? values.githubRepo : "",
@@ -105,7 +108,44 @@ const CreateProjectPage = () => {
     {(draft.restored || draft.saved) && <Typography.Paragraph type="secondary">{draft.restored ? "Your unfinished project was restored." : "Draft saved in this browser tab."}</Typography.Paragraph>}
     <Form form={form} layout="vertical" className={styles.formGrid} onValuesChange={draft.save}
       initialValues={{ isPublic: false, createStarterTask: true, purpose: 0, difficulty: 1, estimatedHoursPerWeek: 4, teamTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }}>
+      <section className={styles.aiCard} aria-label="AI project generation">
+        <div className={styles.actionRow}>
+          <Button type="primary" icon={<Wand2 size={16} />} onClick={() => setAiModalOpen(true)}>Generate with AI</Button>
+        </div>
+        <Modal title="Generate a project with AI" open={aiModalOpen}
+          onCancel={() => setAiModalOpen(false)} footer={null}
+          closable={!ai.isGeneratingSpec} maskClosable={!ai.isGeneratingSpec}
+          keyboard={!ai.isGeneratingSpec}
+          width={640}>
+          <div className={styles.sectionField}>
+          <Typography.Paragraph className={styles.aiDescription}>Describe what you want to build or fix. AI drafts the project and acceptance tests for you to review.</Typography.Paragraph>
+          <label htmlFor="project-ai-mode">Project format</label>
+          <Select id="project-ai-mode" value={ai.mode} onChange={ai.setMode} virtual={false}
+            disabled={ai.isGeneratingSpec} options={[
+              { value: "solo", label: "Solo project" },
+              { value: "group", label: "Group project" },
+              { value: "repair", label: "Repository repair challenge" },
+            ]} />
+          {ai.mode === "repair" && <Typography.Paragraph>
+            Link a repository below and describe the bug and affected files, or use the{" "}
+            <a href="/project-starters/saved-filter/README.txt" target="_blank" rel="noreferrer">saved-filter starter</a>.
+          </Typography.Paragraph>}
+          <Input.TextArea rows={3} value={ai.aiPrompt} onChange={(event) => ai.setAiPrompt(event.target.value)}
+            maxLength={240} aria-label="Context for AI draft" placeholder={ai.mode === "repair"
+              ? "Describe the broken behavior, how to reproduce it, and what should happen."
+              : "For example, plan a beginner-friendly React app to share study notes."} />
+          <div className={styles.actionRow}>
+            <Button type="primary" icon={<Wand2 size={14} />} loading={ai.isGeneratingSpec} onClick={async () => {
+              if (await ai.handleGenerateProject()) setAiModalOpen(false);
+            }} data-ai-action="generate-project-spec">Generate Project</Button>
+            <Button disabled={ai.isGeneratingSpec} onClick={() => void ai.handleUseAiForMarkdown()}>Improve overview</Button>
+            <Button disabled={ai.isGeneratingSpec} onClick={() => void ai.handleUseAiForSkills()}>Suggest skills</Button>
+          </div>
+          </div>
+        </Modal>
+      </section>
       <section className={styles.card} aria-label="Project details">
+        <Typography.Title level={4} className={styles.aiTitle}>Review project details</Typography.Title>
         <Form.Item label="Project Title" name="title" rules={[{ required: true, whitespace: true, message: "Give your project a title." }]}>
           <Input placeholder="For example, Community skill-sharing app" maxLength={160} />
         </Form.Item>
@@ -146,23 +186,14 @@ const CreateProjectPage = () => {
         </Form.Item>
       </section>
       <Collapse className={styles.optionalSections} onChange={(keys) => setRepositoryEnabled(keys.includes("github"))} items={[
-        { key: "ai", label: "Draft with AI (optional)", children: <section className={styles.sectionField}>
-          <Typography.Paragraph>Describe your idea or ask for help improving the brief. Review the draft before creating your project.</Typography.Paragraph>
-          <Input.TextArea rows={3} value={ai.aiPrompt} onChange={(event) => ai.setAiPrompt(event.target.value)}
-            aria-label="Context for AI draft" placeholder="For example, Help us plan a beginner-friendly app to share study notes." />
-          <div className={styles.actionRow}>
-            <Button icon={<Wand2 size={14} />} loading={ai.isGeneratingSpec} onClick={() => void ai.handleGenerateProject()} data-ai-action="generate-project-spec">Generate Project</Button>
-            <Button disabled={ai.isGeneratingSpec} onClick={() => void ai.handleUseAiForMarkdown()}>Improve overview</Button>
-            <Button disabled={ai.isGeneratingSpec} onClick={() => void ai.handleUseAiForSkills()}>Suggest skills</Button>
-          </div>
-        </section> },
         { key: "github", label: "Link a GitHub repository (optional)", forceRender: true,
           children: <ProjectRepositoryFields repository={repository} /> },
       ]} />
+      <ProjectStarterTasks />
       <div className={styles.footerRow}>
         <Button onClick={() => router.push("/app")}>Cancel</Button>
         <Button type="primary" loading={isCreating} onClick={() => void handleCreateProject()}
-          disabled={Boolean(selectedGithubRepo) && (isRepoSafetyChecking || isRepoSafetyUnsafe(repoSafetyResult) || !repoSafetyResult)}>
+          disabled={ai.isGeneratingSpec || Boolean(selectedGithubRepo) && (isRepoSafetyChecking || isRepoSafetyUnsafe(repoSafetyResult) || !repoSafetyResult)}>
           Create project
         </Button>
       </div>

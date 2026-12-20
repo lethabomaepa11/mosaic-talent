@@ -52,12 +52,12 @@ export const DeveloperHome = () => {
     </> : !error && !isPending && <section className={ui.empty}>
       <h2>You haven’t joined a project yet.</h2>
       <p>Explore projects by skills and weekly commitment. You can read the project and meet the team before joining.</p>
-      <div className={ui.row}><Link href="/app/projects/open"><Button type="primary">Find a project</Button></Link><Link href="/app/projects/create"><Button>Create project</Button></Link></div>
+      <div className={ui.row}><Link href="/app/explore"><Button type="primary">Find a project</Button></Link><Link href="/app/projects/create"><Button>Create project</Button></Link></div>
       <Link className={ui.link} href="/app/ideator">Have an idea? Post it for discussion</Link>
     </section>}
 
     <section className={ui.stack} aria-labelledby="open-projects-heading">
-      <div className={ui.sectionHeader}><h2 id="open-projects-heading" className={ui.sectionTitle}>Projects looking for teammates</h2><Link className={ui.link} href="/app/projects/open">Browse projects</Link></div>
+      <div className={ui.sectionHeader}><h2 id="open-projects-heading" className={ui.sectionTitle}>Projects looking for teammates</h2><Link className={ui.link} href="/app/explore">Browse projects</Link></div>
       {teams.length ? <div className={ui.projectList}>{teams.slice(0, 3).map(project => <BuildCard key={project.id} project={project} profile={profile}/>)}</div> : !isPending && <p className={ui.muted}>No public projects are recruiting right now. <Link className={ui.link} href="/app/ideator">Discuss an idea</Link> or <Link className={ui.link} href="/app/projects/create">create a project</Link>.</p>}
     </section>
   </div>;

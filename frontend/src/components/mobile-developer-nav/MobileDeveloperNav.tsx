@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BriefcaseBusiness, Compass, Home, Lightbulb } from "lucide-react";
 import { useStyles } from "./styles";
-const items=[{href:"/app",label:"Home",icon:Home},{href:"/app/projects/open",label:"Explore",icon:Compass},{href:"/app/ideator",label:"Ideas",icon:Lightbulb},{href:"/app/work",label:"Projects",icon:BriefcaseBusiness}];
+const items=[{href:"/app",label:"Home",icon:Home},{href:"/app/explore",label:"Explore",icon:Compass},{href:"/app/ideator",label:"Ideas",icon:Lightbulb},{href:"/app/work",label:"Projects",icon:BriefcaseBusiness}];
 export const MobileDeveloperNav=()=>{
   const pathname=usePathname()??"";
   const {styles,cx}=useStyles();

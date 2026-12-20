@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace MosaicTalent.Services.DeveloperProjectService;
@@ -93,26 +94,42 @@ public partial class DeveloperProjectAppService
     {
         var prompt = (input?.Prompt ?? string.Empty).Trim();
         var repoHint = (input?.RepoNameHint ?? string.Empty).Trim();
+        var mode = input?.Mode;
         var fallback = BuildFallbackProjectSpec(prompt, repoHint);
 
         if (!_groqChatService.IsConfigured())
         {
-            return fallback;
+            return ProjectSpecUnavailable(mode, fallback);
         }
 
         var response = await _groqChatService.TryCompleteAsync(
-            BuildProjectSpecSystemPrompt(),
+            BuildProjectSpecSystemPrompt(mode, string.IsNullOrEmpty(repoHint)),
             BuildProjectSpecPromptPayload(prompt, repoHint));
         if (string.IsNullOrWhiteSpace(response))
         {
-            return fallback;
+            return ProjectSpecUnavailable(mode, fallback);
         }
 
         try
         {
-            return ParseAiProjectSpecResponse(response, prompt, repoHint, fallback);
+            var spec = ParseAiProjectSpecResponse(response, prompt, repoHint, fallback);
+            if (mode == "repair" && string.IsNullOrEmpty(repoHint) && spec.StarterTasks.Count > 0)
+            {
+                spec.StarterTasks[0].Title = "Restore the saved status filter";
+                spec.StarterTasks[0].Description = "Reproduce the reset with acceptance.mjs and repair readFilter in filter.mjs without modifying the supplied tests.";
+                spec.StarterTasks[0].AcceptanceCriteria = Limit(
+                    "Run node --test acceptance.mjs. The open and closed filters persist; missing, invalid and unavailable storage default to all.\n" +
+                    spec.StarterTasks[0].AcceptanceCriteria, 2000);
+            }
+            return !string.IsNullOrEmpty(mode) && (spec.StarterTasks.Count < (mode == "group" ? 2 : 1) ||
+                string.IsNullOrWhiteSpace(spec.ProblemStatement) || string.IsNullOrWhiteSpace(spec.FirstOutcome))
+                ? ProjectSpecUnavailable(mode, fallback) : spec;
         }
-        catch
+        catch (JsonException)
+        {
+            return ProjectSpecUnavailable(mode, fallback);
+        }
+        catch (Exception) when (string.IsNullOrEmpty(mode))
         {
             return fallback;
         }
