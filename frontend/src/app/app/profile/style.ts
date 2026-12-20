@@ -290,4 +290,52 @@ export const useStyles = createStyles(({ token, css }) => ({
     border: 1px solid ${token.colorBorderSecondary};
     border-radius: ${token.borderRadiusLG}px;
   `,
+  roadmapHeader: css`
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: ${token.marginSM}px;
+  `,
+  roadmapStages: css`
+    display: grid;
+    gap: ${token.marginXS}px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  `,
+  roadmapStage: css`
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: ${token.marginSM}px;
+    padding: ${token.paddingSM}px;
+    border-radius: ${token.borderRadius}px;
+    border: 1px solid ${token.colorBorderSecondary};
+    &[aria-current="step"] { border-color: ${token.colorPrimary}; }
+    @media (max-width: 480px) {
+      grid-template-columns: auto minmax(0, 1fr);
+      > :last-child { grid-column: 2; justify-self: start; }
+    }
+  `,
+  roadmapIcon: css`
+    color: ${token.colorPrimary};
+    align-self: start;
+  `,
+  roadmapDescription: css`
+    display: grid;
+    gap: ${token.marginXXS}px;
+    min-width: 0;
+  `,
+  roadmapRequirements: css`
+    display: grid;
+    gap: ${token.marginSM}px;
+    border-top: 1px solid ${token.colorBorderSecondary};
+    padding-top: ${token.paddingMD}px;
+  `,
+  roadmapRequirement: css`
+    display: grid;
+    gap: ${token.marginXXS}px;
+    min-width: 0;
+  `,
 }));

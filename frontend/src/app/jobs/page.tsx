@@ -34,7 +34,7 @@ const JobsPage = () => {
     return tenancyName;
   }, [tenancyName]);
 
-  const layoutComponents = useMemo(() => {
+  const layoutComponents = (() => {
     if (!publicJobsPage?.layoutJson) {
       return ["hero", "job-list", "cta"];
     }
@@ -57,9 +57,9 @@ const JobsPage = () => {
     }
 
     return ["hero", "job-list", "cta"];
-  }, [publicJobsPage?.layoutJson]);
+  })();
 
-  const parsedBlocks = useMemo(() => {
+  const parsedBlocks = (() => {
     if (!publicJobsPage?.layoutJson) {
       return [] as IBuilderBlock[];
     }
@@ -71,9 +71,9 @@ const JobsPage = () => {
     } catch {
       return [] as IBuilderBlock[];
     }
-  }, [publicJobsPage?.layoutJson]);
+  })();
 
-  const renderedBlocks = useMemo(() => {
+  const renderedBlocks = (() => {
     if (parsedBlocks.length > 0) {
       return parsedBlocks;
     }
@@ -82,9 +82,9 @@ const JobsPage = () => {
       type,
       props: {},
     })) as IBuilderBlock[];
-  }, [parsedBlocks, layoutComponents]);
+  })();
 
-  const bannerImageUrl = useMemo(() => {
+  const bannerImageUrl = (() => {
     if (!publicJobsPage?.layoutJson) {
       return publicJobsPage?.heroImageUrl || "";
     }
@@ -97,7 +97,7 @@ const JobsPage = () => {
     } catch {
       return publicJobsPage?.heroImageUrl || "";
     }
-  }, [publicJobsPage?.layoutJson, publicJobsPage?.heroImageUrl]);
+  })();
 
   if (isPageLoading) {
     return (

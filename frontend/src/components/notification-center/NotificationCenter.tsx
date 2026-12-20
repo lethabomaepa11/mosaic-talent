@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Badge, Button, Divider, Drawer, Typography } from "antd";
 import { Bell, CheckCheck, Download } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { toast } from "@/components/providers/antd-toast";
 import { useAuthState } from "@/providers/auth-provider";
 import {
@@ -26,6 +27,24 @@ type INotificationCenterProps = {
   buttonAriaLabel: string;
 };
 
+const subscribeToAppInstallation = (onChange: () => void) => {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+  window.addEventListener("appinstalled", onChange);
+  return () => window.removeEventListener("appinstalled", onChange);
+};
+
+const getStandaloneSnapshot = () =>
+  typeof window !== "undefined" && detectStandalone();
+
+const getIosSnapshot = () =>
+  typeof window !== "undefined" &&
+  /iPad|iPhone|iPod/i.test(window.navigator.userAgent ?? "");
+
+const getServerSnapshot = () => false;
+const subscribeToNothing = () => () => {};
+
 export const NotificationCenter = ({ buttonAriaLabel }: INotificationCenterProps) => {
   const router = useRouter();
   const { styles } = useStyles();
@@ -43,8 +62,16 @@ export const NotificationCenter = ({ buttonAriaLabel }: INotificationCenterProps
   const [open, setOpen] = useState(false);
   const [isPushBusy, setIsPushBusy] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<DeferredPromptEvent | null>(null);
-  const [isStandalone, setIsStandalone] = useState(false);
-  const [isIos, setIsIos] = useState(false);
+  const isStandalone = useSyncExternalStore(
+    subscribeToAppInstallation,
+    getStandaloneSnapshot,
+    getServerSnapshot,
+  );
+  const isIos = useSyncExternalStore(
+    subscribeToNothing,
+    getIosSnapshot,
+    getServerSnapshot,
+  );
 
   const unread = state.unreadCount;
   const canInstall = Boolean(deferredPrompt) && !isStandalone;
@@ -64,11 +91,6 @@ export const NotificationCenter = ({ buttonAriaLabel }: INotificationCenterProps
       return;
     }
 
-    setIsStandalone(detectStandalone());
-
-    const ua = window.navigator.userAgent ?? "";
-    setIsIos(/iPad|iPhone|iPod/i.test(ua));
-
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       setDeferredPrompt(event as DeferredPromptEvent);
@@ -76,7 +98,6 @@ export const NotificationCenter = ({ buttonAriaLabel }: INotificationCenterProps
 
     const handleAppInstalled = () => {
       setDeferredPrompt(null);
-      setIsStandalone(true);
       toast.success("App installed", "mosaic.talent is now installed on this device.");
     };
 

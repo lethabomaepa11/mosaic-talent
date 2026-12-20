@@ -121,6 +121,29 @@ export interface IGamificationSummary {
   progressPercent: number;
   badges: IGamificationBadge[];
   recentEvents: IGamificationEvent[];
+  careerProgression?: ICareerProgression;
+}
+
+export interface ICareerRequirement {
+  label: string;
+  current: number;
+  target: number;
+}
+
+export interface ICareerMilestone {
+  code: string;
+  name: string;
+  responsibility: string;
+  nextAction: string;
+  earned: boolean;
+  requirements: ICareerRequirement[];
+}
+
+export interface ICareerProgression {
+  currentStage: string;
+  nextStage?: string | null;
+  mentorEligible: boolean;
+  milestones: ICareerMilestone[];
 }
 
 export interface ICurrentUserSummary {

@@ -18,7 +18,20 @@ export const HomeJoinRequests = () => {
     try { setRequests(await loadMyJoinRequests()); setFailure(""); }
     catch { setFailure("Join requests could not be loaded."); }
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    loadMyJoinRequests()
+      .then(items => {
+        if (active) {
+          setRequests(items);
+          setFailure("");
+        }
+      })
+      .catch(() => {
+        if (active) setFailure("Join requests could not be loaded.");
+      });
+    return () => { active = false; };
+  }, []);
   const withdraw = async (request: ProjectJoinRequest) => {
     if (busy) return;
     setBusy(request.id);

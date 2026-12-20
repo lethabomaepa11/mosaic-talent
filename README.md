@@ -140,6 +140,8 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 
 ## Documentation
 
+- [Dynamic enterprise industry scenarios](docs/feature/industry-scenarios.md)
+- [Frontend ESLint cleanup](docs/feature/frontend-lint-cleanup.md)
 - [Original mosaic.talent logo and product naming](docs/feature/original-branding.md)
 - [Developer journeys, invitations, draft recovery, and everyday automation](docs/feature/developer-journeys.md)
 - [Public SEO, crawl discovery, share cards, and accessibility basics](docs/feature/public-seo.md)
@@ -193,6 +195,7 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 - [Project Member Moderation And Complaints](docs/feature/project-member-moderation-and-complaints.md)
 - [AI Learning Path Recommendations](docs/feature/ai-learning-path-recommendations.md)
 - [Gamification: Badges, Points, and Levels](docs/feature/gamification-badges-points-levels.md)
+- [Career Progression and Mentor Eligibility](docs/feature/career-progression.md)
 - [Tenant Resolution for mosaictalent.co.za](docs/feature/tenant-resolution-mosaictalent-domain.md)
 - [Company Signup Tenant Redirect Fix](docs/feature/company-signup-tenant-redirect-fix.md)
 - [Agent Issue Template Workflow](docs/feature/agent-issue-template-workflow.md)

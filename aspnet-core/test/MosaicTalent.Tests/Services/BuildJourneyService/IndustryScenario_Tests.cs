@@ -20,9 +20,41 @@ namespace MosaicTalent.Tests.Services.BuildJourneyService;
 
 public class IndustryScenario_Tests : MosaicTalentTestBase
 {
-    private void RegisterIntegrationDependencies() => LocalIocManager.IocContainer.Register(
-        Component.For<IConfiguration>().Instance(new ConfigurationBuilder().Build()),
-        Component.For<IHttpClientFactory>().Instance(Substitute.For<IHttpClientFactory>()));
+    private static IndustryScenarioDto TestScenario() => new()
+    {
+        Key = "ai-test-scenario",
+        Title = "Enterprise service rollout",
+        Brief = "Teams need to coordinate a complex service rollout across different operating regions.",
+        StakeholderFacts = new()
+        {
+            "Operations requires uninterrupted service.",
+            "Finance needs auditable changes.",
+            "Support needs a clear escalation path."
+        },
+        ExpectedOutcomes = new()
+        {
+            "Document rollout risks and ownership.",
+            "Define measurable readiness criteria.",
+            "Test and document the recovery process."
+        },
+        RoleSlots = new() { "Business Analyst", "Software Developer", "QA Tester" },
+        StarterTasks = new()
+        {
+            new() { Title = "Map rollout needs", Description = "Document constraints and owners.", AcceptanceCriteria = "Risks and owners are reviewed.", ProfessionalRole = CareerRole.BusinessAnalyst },
+            new() { Title = "Implement rollout controls", Description = "Build the approved release safeguards.", AcceptanceCriteria = "The release can be paused and resumed.", ProfessionalRole = CareerRole.SoftwareDeveloper },
+            new() { Title = "Verify recovery behavior", Description = "Test rollback and recovery paths.", AcceptanceCriteria = "Recovery checks pass and are documented.", ProfessionalRole = CareerRole.QualityAssurance }
+        }
+    };
+
+    private void RegisterIntegrationDependencies()
+    {
+        var generator = Substitute.For<IIndustryScenarioGenerator>();
+        generator.GenerateAsync().Returns(TestScenario());
+        LocalIocManager.IocContainer.Register(
+            Component.For<IConfiguration>().Instance(new ConfigurationBuilder().Build()),
+            Component.For<IHttpClientFactory>().Instance(Substitute.For<IHttpClientFactory>()),
+            Component.For<IIndustryScenarioGenerator>().Instance(generator).IsDefault());
+    }
 
     [Theory]
     [InlineData(true, true, ScenarioPhase.Review)]
@@ -39,9 +71,11 @@ public class IndustryScenario_Tests : MosaicTalentTestBase
         var service = Resolve<IBuildJourneyAppService>();
         var catalog = await service.GetIndustryScenarios();
         catalog.Single().RoleSlots.Count.ShouldBe(3);
+        catalog.Single().Key.ShouldStartWith("ai-");
         var started = await service.StartIndustryScenario(new StartIndustryScenarioInput
         {
-            ScenarioKey = catalog.Single().Key, Solo = solo, PlanningOnly = planningOnly, IsPublic = true, ProfessionalRole = CareerRole.BusinessAnalyst
+            ScenarioKey = catalog.Single().Key, Scenario = catalog.Single(),
+            Solo = solo, PlanningOnly = planningOnly, IsPublic = true, ProfessionalRole = CareerRole.BusinessAnalyst
         });
         started.Project.IsPublic.ShouldBe(!solo);
         started.IndustryScenario.Phase.ShouldBe(ScenarioPhase.Brief);
@@ -69,6 +103,36 @@ public class IndustryScenario_Tests : MosaicTalentTestBase
         var completed = await service.AdvanceIndustryScenario(new AdvanceIndustryScenarioInput { ProjectId = id, ExpectedPhase = ScenarioPhase.Review });
         completed.IndustryScenario.Phase.ShouldBe(ScenarioPhase.Completed);
         completed.Project.Status.ShouldBe("completed");
+    }
+
+    [Fact]
+    public async Task Scenario_definition_is_saved_with_project_and_survives_reload()
+    {
+        RegisterIntegrationDependencies();
+        await UsingDbContextAsync(async db =>
+        {
+            db.Developers.Add(new Developer { Id = Guid.NewGuid(), UserId = AbpSession.UserId.Value });
+            await db.SaveChangesAsync();
+        });
+
+        var service = Resolve<IBuildJourneyAppService>();
+        var scenario = (await service.GetIndustryScenarios()).Single();
+        var started = await service.StartIndustryScenario(new StartIndustryScenarioInput
+        {
+            ScenarioKey = scenario.Key,
+            Scenario = scenario,
+            Solo = true,
+            PlanningOnly = true,
+            ProfessionalRole = CareerRole.BusinessAnalyst
+        });
+
+        var reloaded = await service.GetBuild(new GetDeveloperProjectInput { ProjectId = started.Project.Id });
+        reloaded.IndustryScenario.Scenario.Title.ShouldBe(scenario.Title);
+        reloaded.IndustryScenario.Scenario.StakeholderFacts.ShouldBe(scenario.StakeholderFacts);
+        reloaded.IndustryScenario.Scenario.ExpectedOutcomes.ShouldBe(scenario.ExpectedOutcomes);
+        reloaded.IndustryScenario.Scenario.StarterTasks.Select(task => task.Title)
+            .ShouldBe(scenario.StarterTasks.Select(task => task.Title));
+        reloaded.TaskDetails.Count.ShouldBe(3);
     }
 
     [Fact]

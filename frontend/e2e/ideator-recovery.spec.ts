@@ -34,6 +34,7 @@ test("retries a failed feed, keeps failed drafts, and shows a confirmed save whe
   await page.getByRole("button", { name: "Post idea", exact: true }).click();
   await expect(page.getByText("Could not share idea", { exact: true })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Idea title", exact: true })).toHaveValue(idea.title);
+  await page.getByRole("alert").filter({ hasText: "Could not share idea" }).getByRole("button", { name: "Close" }).click();
   writeFails = false; feedFails = true;
   await page.getByRole("button", { name: "Post idea", exact: true }).click();
   await expect(page.getByRole("button", { name: /Post idea/ })).toBeDisabled();

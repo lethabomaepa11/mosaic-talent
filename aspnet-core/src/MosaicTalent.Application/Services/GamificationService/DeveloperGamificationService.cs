@@ -15,15 +15,18 @@ public class DeveloperGamificationService : IDeveloperGamificationService, ITran
     private readonly IRepository<DeveloperEngagementProfile, Guid> _profileRepository;
     private readonly IRepository<DeveloperEngagementBadge, Guid> _badgeRepository;
     private readonly IRepository<DeveloperEngagementEvent, Guid> _eventRepository;
+    private readonly CareerProgressionEvidence _careerProgressionEvidence;
 
     public DeveloperGamificationService(
         IRepository<DeveloperEngagementProfile, Guid> profileRepository,
         IRepository<DeveloperEngagementBadge, Guid> badgeRepository,
-        IRepository<DeveloperEngagementEvent, Guid> eventRepository)
+        IRepository<DeveloperEngagementEvent, Guid> eventRepository,
+        CareerProgressionEvidence careerProgressionEvidence)
     {
         _profileRepository = profileRepository;
         _badgeRepository = badgeRepository;
         _eventRepository = eventRepository;
+        _careerProgressionEvidence = careerProgressionEvidence;
     }
 
     public async Task<GamificationRewardDto> AwardAsync(int tenantId, Guid developerId, string eventType, string eventKey, string metadata = "")
@@ -98,7 +101,7 @@ public class DeveloperGamificationService : IDeveloperGamificationService, ITran
     {
         if (tenantId <= 0 || developerId == Guid.Empty)
         {
-            return new DeveloperGamificationSummaryDto();
+            return new DeveloperGamificationSummaryDto { CareerProgression = CareerProgression.Evaluate(0, 0, 0, 0, 0) };
         }
 
         var profile = await _profileRepository.GetAll()
@@ -128,6 +131,7 @@ public class DeveloperGamificationService : IDeveloperGamificationService, ITran
             Level = level,
             NextLevelPoints = nextLevelPoints,
             ProgressPercent = progress,
+            CareerProgression = await _careerProgressionEvidence.CalculateAsync(tenantId, developerId, totalPoints),
             Badges = badges.Select(x => new DeveloperBadgeDto
             {
                 Code = x.BadgeCode,

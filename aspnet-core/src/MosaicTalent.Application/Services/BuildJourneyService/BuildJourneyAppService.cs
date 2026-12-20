@@ -10,6 +10,7 @@ using MosaicTalent.Services.DeveloperProjectService;
 using MosaicTalent.Services.DeveloperProjectService.DTO;
 using MosaicTalent.Authorization.Users;
 using MosaicTalent.Services.NotificationChannelService;
+using MosaicTalent.Services.AiService;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,18 +32,21 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
     private readonly IDeveloperOnboardingAppService _profileService;
     private readonly IRepository<User, long> _users;
     private readonly IProjectJoinNotificationDispatcher _inviteNotifications;
+    private readonly IIndustryScenarioGenerator _industryScenarioGenerator;
 
     public BuildJourneyAppService(IRepository<Developer, Guid> developers,
         IRepository<Project, Guid> projects, IRepository<ProjectTask, Guid> tasks,
         IRepository<ProjectMember, Guid> members, IRepository<ProjectTeamInvite, Guid> invites,
         IRepository<ProjectProgressEntry, Guid> entries, IRepository<ProjectProgressReview, Guid> reviews,
         IDeveloperProjectAppService projectService, IDeveloperOnboardingAppService profileService,
-        IRepository<User, long> users, IProjectJoinNotificationDispatcher inviteNotifications)
+        IRepository<User, long> users, IProjectJoinNotificationDispatcher inviteNotifications,
+        IIndustryScenarioGenerator industryScenarioGenerator)
     {
         _developers = developers; _projects = projects; _tasks = tasks; _members = members;
         _invites = invites; _entries = entries; _reviews = reviews;
         _projectService = projectService; _profileService = profileService;
         _users = users; _inviteNotifications = inviteNotifications;
+        _industryScenarioGenerator = industryScenarioGenerator;
     }
 
     public async Task<BuildHomeDto> GetHome()

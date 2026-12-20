@@ -39,6 +39,12 @@ public partial class DeveloperProjectAppService
         var targetMembership = await _projectMemberRepository.GetAll()
             .FirstOrDefaultAsync(x => x.ProjectId == project.Id && x.DeveloperId == input.MemberId)
             ?? throw new UserFriendlyException("Selected member is not part of this project.");
+        if (input.IsMentor && !targetMembership.IsMentor)
+        {
+            var progression = await _developerGamificationService.GetSummaryAsync(project.TenantId, input.MemberId);
+            if (progression.CareerProgression?.MentorEligible != true)
+                throw new UserFriendlyException("This member has not yet earned the Mentor career milestone. They can see the required experience in their Learning Path.");
+        }
         targetMembership.IsMentor = input.IsMentor;
         await _projectMemberRepository.UpdateAsync(targetMembership);
         await CurrentUnitOfWork.SaveChangesAsync();

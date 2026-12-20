@@ -4,13 +4,23 @@ import { jsonOk } from "./project-create-fixture";
 
 test("launches a private planning scenario and advances its persisted lifecycle", async ({ page }) => {
   await setupBuildJourney(page);
-  const scenario = { key: "retail-inventory-v1", title: "Retail inventory management", brief: "Stores disagree about stock.", stakeholderFacts: ["Finance needs an audit trail."], expectedOutcomes: ["Design a stock model."], roleSlots: ["Business Analyst", "Software Developer", "QA Tester"] };
+  const scenario = {
+    key: "ai-scenario-1", title: "Enterprise service rollout", brief: "Teams need to coordinate a complex service rollout.",
+    stakeholderFacts: ["Operations requires uninterrupted service.", "Finance needs auditable changes.", "Support needs a clear escalation path."],
+    expectedOutcomes: ["Document rollout risks and ownership.", "Define measurable readiness criteria.", "Test the recovery process."],
+    roleSlots: ["Business Analyst", "Software Developer", "QA Tester"],
+    starterTasks: [
+      { title: "Map rollout needs", description: "Document constraints and owners.", acceptanceCriteria: "Risks and owners are reviewed.", professionalRole: 1 },
+      { title: "Implement rollout controls", description: "Build the approved release safeguards.", acceptanceCriteria: "The release can be paused and resumed.", professionalRole: 2 },
+      { title: "Verify recovery behavior", description: "Test rollback and recovery paths.", acceptanceCriteria: "Recovery checks pass and are documented.", professionalRole: 3 },
+    ],
+  };
   const project = { ...teamBuilds[0].project, id: "inventory", title: scenario.title, isPublic: false, members: [{ id: "dev-99", name: "Owner", role: "lead" }], tasks: [] };
   let phase = 0;
   const envelope = () => ({ ...teamBuilds[0], project, isMember: true, canManage: true, currentDeveloperId: "dev-99", industryScenario: { scenario, planningOnly: true, phase } });
   await page.route("**/api/services/app/BuildJourney/GetIndustryScenarios", route => route.fulfill(jsonOk([scenario])));
   await page.route("**/api/services/app/BuildJourney/StartIndustryScenario", route => {
-    expect(route.request().postDataJSON()).toEqual({ scenarioKey: scenario.key, solo: true, planningOnly: true, isPublic: false, professionalRole: 1, admissionPolicy: 2 });
+    expect(route.request().postDataJSON()).toEqual({ scenarioKey: scenario.key, scenario, solo: true, planningOnly: true, isPublic: false, professionalRole: 1, admissionPolicy: 2 });
     return route.fulfill(jsonOk(envelope()));
   });
   await page.route("**/api/services/app/BuildJourney/GetBuild?*", route => route.fulfill(jsonOk(envelope())));
@@ -33,7 +43,7 @@ test("launches a private planning scenario and advances its persisted lifecycle"
   await dialog.getByRole("button", { name: "Launch scenario" }).click();
   await expect(page).toHaveURL(/\/app\/build\/inventory\?tab=overview/);
   const progress = page.getByRole("region", { name: "Industry scenario progress" });
-  await expect(progress.getByText("Finance needs an audit trail.")).toBeVisible();
+  await expect(progress.getByText("Finance needs auditable changes.")).toBeVisible();
   await expect(progress.getByText("Delivery", { exact: true })).toHaveCount(0);
   await progress.getByRole("button", { name: "Advance to planning" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "OK" }).click();

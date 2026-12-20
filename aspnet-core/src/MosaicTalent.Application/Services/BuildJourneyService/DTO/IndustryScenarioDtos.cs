@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using MosaicTalent.Domains.Projects;
 using MosaicTalent.Domains.Careers;
+using MosaicTalent.Services.DeveloperProjectService.DTO;
 
 namespace MosaicTalent.Services.BuildJourneyService.DTO;
 
@@ -14,11 +15,13 @@ public class IndustryScenarioDto
     public List<string> StakeholderFacts { get; set; } = new();
     public List<string> ExpectedOutcomes { get; set; } = new();
     public List<string> RoleSlots { get; set; } = new();
+    public List<ProjectStarterTaskDto> StarterTasks { get; set; } = new();
 }
 
 public class StartIndustryScenarioInput
 {
     [Required, MaxLength(80)] public string ScenarioKey { get; set; }
+    [Required] public IndustryScenarioDto Scenario { get; set; }
     public bool Solo { get; set; }
     public bool PlanningOnly { get; set; }
     public bool IsPublic { get; set; }
