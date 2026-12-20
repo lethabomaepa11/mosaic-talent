@@ -12,7 +12,7 @@ test("desktop navigation stays in the viewport while a long page scrolls", async
     profile: { skills: [], goals: [] }, developerId: "dev-99", myProjects: [], openProjects: projects,
   })));
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/app/projects/open");
+  await page.goto("/app/explore");
   await expect(page.getByTestId("build-card")).toHaveCount(16);
 
   const sidebar = page.getByRole("complementary", { name: "Workspace navigation" });
@@ -41,7 +41,7 @@ test("desktop navigation stays in the viewport while a long page scrolls", async
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(sidebar).toBeHidden();
-    await expect(page.getByRole("navigation", { name: "Developer mobile navigation" })).toBeInViewport();
+    await expect(page.getByRole("navigation", { name: "Workspace mobile navigation" })).toBeInViewport();
     await expect(page.getByRole("textbox", { name: "Search projects" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

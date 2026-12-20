@@ -62,7 +62,7 @@ describe("WorkspaceRouteGuard", () => {
     );
 
     await waitFor(() => {
-      expect(mocks.replace).toHaveBeenCalledWith("/app/projects/open");
+      expect(mocks.replace).toHaveBeenCalledWith("/app/explore");
     });
   });
 

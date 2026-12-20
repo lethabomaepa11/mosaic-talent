@@ -51,7 +51,7 @@ const BuildWorkspacePage = () => {
   if (!project) return error ? <Alert type="error" showIcon title={error} action={<Button onClick={() => void loadBuild(id).catch(() => undefined)}>Try again</Button>}/> : <Skeleton active paragraph={{ rows: 8 }}/>;
 
   return <div className={styles.page} data-ai-page="build-workspace">
-    <Link href={project.isMember ? "/app/work" : "/app/projects/open"} className={styles.back}><ArrowLeft size={15}/>{project.isMember ? "My projects" : "Find a project"}</Link>
+    <Link href={project.isMember ? "/app/work" : "/app/explore"} className={styles.back}><ArrowLeft size={15}/>{project.isMember ? "My projects" : "Find a project"}</Link>
     {error && <Alert type="error" title={error} showIcon/>}
     <header className={styles.header}>
       <div><h1 className={styles.heading}>{project.title}</h1><div className={styles.meta}><span>{project.isPublic ? "Public" : "Private"}</span><span>{project.estimatedHoursPerWeek}h / week</span><span>{project.members.length} {project.members.length === 1 ? "member" : "members"}</span><span>{complete(project.status) ? "Completed" : "Active"}</span></div></div>

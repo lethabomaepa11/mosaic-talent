@@ -22,6 +22,9 @@ public class AiGenerateProjectSpecInput
 
     [MaxLength(140)]
     public string RepoNameHint { get; set; }
+
+    [RegularExpression("solo|group|repair")]
+    public string Mode { get; set; }
 }
 
 public class AiGeneratedProjectSpecDto
@@ -31,6 +34,16 @@ public class AiGeneratedProjectSpecDto
     public List<string> Skills { get; set; } = new();
     public string Difficulty { get; set; }
     public int EstimatedHoursPerWeek { get; set; }
+    public string ProblemStatement { get; set; }
+    public string FirstOutcome { get; set; }
+    public List<ProjectStarterTaskDto> StarterTasks { get; set; } = new();
+}
+
+public class ProjectStarterTaskDto
+{
+    [Required, MaxLength(160)] public string Title { get; set; }
+    [Required, MaxLength(2000)] public string Description { get; set; }
+    [Required, MaxLength(2000)] public string AcceptanceCriteria { get; set; }
 }
 
 public class RepositoryReadmeInput

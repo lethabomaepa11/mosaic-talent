@@ -45,7 +45,7 @@ export const APP_ACTION_REGISTRY: Record<string, IActionDefinition> = {
   create_project: {
     id: "create_project",
     name: "Create Project",
-    description: "Create a developer project.",
+    description: "Create a project.",
     routeKey: "projectsMy",
     roles: ["developer"],
     requiredInputs: ["title", "description"],

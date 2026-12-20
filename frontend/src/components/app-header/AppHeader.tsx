@@ -19,11 +19,11 @@ export const AppHeader=()=>{
   const path=usePathname()??"";
   const name=[currentUser?.name,currentUser?.surname].filter(Boolean).join(" ");
   const initials=name.split(" ").filter(Boolean).slice(0,2).map(value=>value[0]).join("")||"You";
-  const label=path==="/app"?"Home":path.includes("/ideator")?"Ideas":path.includes("/work")?"My projects":path.includes("/build-profile")?"Profile":path.includes("/projects/open")?"Find a project":"Projects";
+  const label=path==="/app"?"Home":path.includes("/ideator")?"Ideas":path.includes("/work")?"My projects":path.includes("/build-profile")?"Profile":path.includes("/explore")?"Explore":"Projects";
   return <header className={styles.header}>
     <div className={styles.mobileBrand}><Brand/></div><span className={styles.context}>{label}</span>
     <div className={styles.actions}>
-      <Link href="/app/projects/open" className={styles.findLink}><Compass size={17}/> Find a project</Link>
+      <Link href="/app/explore" className={styles.findLink}><Compass size={17}/> Find a project</Link>
       <NotificationCenter buttonAriaLabel="Notifications"/>
       <Button type="text" icon={mode==="dark"?<Sun size={19}/>:<Moon size={19}/>} aria-label={mode==="dark"?"Switch to light mode":"Switch to dark mode"} onClick={toggleMode}/>
       <Dropdown trigger={["click"]} menu={{items:[

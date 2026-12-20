@@ -196,12 +196,23 @@ export interface IProjectJoinLoadWarning {
   message: string;
 }
 
+export type AiProjectMode = "solo" | "group" | "repair";
+
+export interface ProjectStarterTask {
+  title: string;
+  description: string;
+  acceptanceCriteria: string;
+}
+
 export interface IAiGeneratedProjectSpec {
   title: string;
   descriptionMarkdown: string;
   skills: string[];
   difficulty: "beginner" | "intermediate" | "advanced" | "expert";
   estimatedHoursPerWeek: number;
+  problemStatement: string;
+  firstOutcome: string;
+  starterTasks: ProjectStarterTask[];
 }
 
 export interface IRepositoryReadme {
@@ -261,6 +272,7 @@ export interface IProjectActionContext {
   aiGenerateProjectSpec: (
     prompt: string,
     repoNameHint?: string,
+    mode?: AiProjectMode,
   ) => Promise<IAiGeneratedProjectSpec | undefined>;
   createProject: (input: ICreateProjectInput) => Promise<IProject | undefined>;
   getProjectWikiPages: (projectId: string) => Promise<IProjectWikiPage[]>;

@@ -6,6 +6,7 @@ using MosaicTalent.Domains.Projects;
 using MosaicTalent.Services.BuildJourneyService.DTO;
 using MosaicTalent.Services.DeveloperProjectService.DTO;
 using System;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -16,15 +17,27 @@ public partial class BuildJourneyAppService
     public async Task<BuildProjectDto> CreateBuild(CreateBuildInput input)
     {
         if (input == null || !Enum.IsDefined(input.Purpose)) throw new UserFriendlyException("Choose a reason for this build.");
+        var starterTasks = input.StarterTasks ?? new();
+        if (starterTasks.Count > 5 || starterTasks.Any(task => task == null ||
+            !Validator.TryValidateObject(task, new ValidationContext(task), null, true)))
+            throw new UserFriendlyException("Review the title, description and acceptance tests for each starter task.");
         var created = await _projectService.CreateProject(input);
         var project = await _projects.GetAsync(created.Id);
         project.Purpose = input.Purpose;
         project.FirstOutcome = input.FirstOutcome?.Trim();
         project.TeamTimeZone = input.TeamTimeZone?.Trim();
         await CurrentUnitOfWork.SaveChangesAsync();
-        if (input.CreateStarterTask && !string.IsNullOrWhiteSpace(project.FirstOutcome))
+        foreach (var starter in starterTasks)
         {
-            await CreateTask(new CreateBuildTaskInput
+            await SaveTask(new CreateBuildTaskInput
+            {
+                ProjectId = project.Id, Title = starter.Title, Description = starter.Description,
+                AcceptanceCriteria = starter.AcceptanceCriteria, IsStarterTask = true
+            });
+        }
+        if (starterTasks.Count == 0 && input.CreateStarterTask && !string.IsNullOrWhiteSpace(project.FirstOutcome))
+        {
+            await SaveTask(new CreateBuildTaskInput
             {
                 ProjectId = project.Id, Title = project.FirstOutcome.Length > 160 ? project.FirstOutcome[..160] : project.FirstOutcome,
                 Description = "Deliver the first milestone agreed in the project brief.",
@@ -38,12 +51,17 @@ public partial class BuildJourneyAppService
     {
         var developer = await CurrentDeveloper();
         await EnsureActiveMember(input.ProjectId, developer.Id);
+        await SaveTask(input);
+        return await GetBuild(new GetDeveloperProjectInput { ProjectId = input.ProjectId });
+    }
+
+    private async Task SaveTask(CreateBuildTaskInput input)
+    {
         var created = await _projectService.AddProjectTask(input);
         var task = await _tasks.GetAsync(Guid.Parse(created.Id));
         task.AcceptanceCriteria = input.AcceptanceCriteria?.Trim();
         task.IsStarterTask = input.IsStarterTask;
         await CurrentUnitOfWork.SaveChangesAsync();
-        return await GetBuild(new GetDeveloperProjectInput { ProjectId = input.ProjectId });
     }
 
     public async Task<BuildProjectDto> ClaimTask(ClaimBuildTaskInput input)

@@ -22,7 +22,7 @@ const OnboardingPage = () => {
       <div className={styles.shell}>
         <header className={styles.heading}>
           <h1 className={styles.title}>Set up your profile</h1>
-          <p className={styles.subtitle}>Add your skills to get started. GitHub and learning goals are optional.</p>
+          <p className={styles.subtitle}>Add your skills to get started with technology projects. GitHub and learning goals are optional.</p>
         </header>
         <main className={styles.content}>
           {loading ? <p role="status">Loading your profile...</p> : !draft ? (
@@ -66,7 +66,7 @@ const OnboardingPage = () => {
                     <p id="skills-hint" className={styles.fieldHint}>Add at least one skill. Type a skill and press Enter; use the remove button to edit suggestions.</p>
                     <Select id="skills" mode="tags" value={draft.skills} onChange={(values) => flow.changeValues("skills", values)}
                       open={skillsOpen} onOpenChange={setSkillsOpen} onSelect={() => setSkillsOpen(false)}
-                      placeholder="For example, Python or teamwork" aria-describedby="skills-hint" size="large" className={styles.fullWidth}
+                      placeholder="For example, requirements analysis, Python or testing" aria-describedby="skills-hint" size="large" className={styles.fullWidth}
                       tokenSeparators={[","]} maxTagTextLength={30} disabled={busy} />
                     {flow.importing && <p role="status">Loading GitHub skills...</p>}
                   </div>
@@ -77,7 +77,7 @@ const OnboardingPage = () => {
                     <p className={styles.fieldHint}>Choose skills to learn or aspects of your career to develop. You can change these later.</p>
                     <Select id="goals" mode="tags" value={draft.goals} onChange={(values) => flow.changeValues("goals", values)}
                       open={goalsOpen} onOpenChange={setGoalsOpen} onSelect={() => setGoalsOpen(false)}
-                      placeholder="For example, learn C# or lead a team" size="large" className={styles.fullWidth} tokenSeparators={[","]} maxTagTextLength={30} disabled={busy} />
+                      placeholder="For example, business analysis, test design or team leadership" size="large" className={styles.fullWidth} tokenSeparators={[","]} maxTagTextLength={30} disabled={busy} />
                   </div>
                 )}
                 {notice && <Alert title={notice} type="info" showIcon />}

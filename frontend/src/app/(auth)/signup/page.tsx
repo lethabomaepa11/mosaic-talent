@@ -64,7 +64,7 @@ const SignupPage = () => {
         </div>
         <div className={styles.heading}>
           <h1 className={styles.title}>Create account</h1>
-          <p className={styles.subtitle}>Find a team, build real projects, and grow your skills.</p>
+          <p className={styles.subtitle}>Meet teammates, practise technology projects, and grow towards the career you want.</p>
         </div>
         <form onSubmit={handleSubmit} className={styles.form}>
             <div className={styles.field}>
@@ -89,7 +89,7 @@ const SignupPage = () => {
               <div className={styles.helper}>Already have an account? <Link href="/login">Sign in</Link></div>
             </div>
         </form>
-        <p className={styles.helper}>Next, choose your skills and goals. Connecting GitHub is optional.</p>
+        <p className={styles.helper}>Next, share your skills and career goals. Connecting GitHub is optional.</p>
       </div>
     </div>
   );

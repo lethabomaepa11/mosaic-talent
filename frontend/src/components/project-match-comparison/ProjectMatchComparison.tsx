@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Empty, Modal, Space, Spin, Tag, Typography } from "antd";
 import { Sparkles } from "lucide-react";
 import { toast } from "@/components/providers";
@@ -14,11 +14,12 @@ interface IJoinWarningState {
   warning: IProjectJoinLoadWarning;
 }
 
-export const ProjectMatchComparison = () => {
+export const ProjectMatchComparison = ({ reviewBeforeJoin = false }: { reviewBeforeJoin?: boolean }) => {
   const [matches, setMatches] = useState<IProject[]>([]);
   const [isMatching, setIsMatching] = useState(false);
   const [joiningProjectId, setJoiningProjectId] = useState<string>();
   const [joinWarning, setJoinWarning] = useState<IJoinWarningState | null>(null);
+  const initialMatch = useRef(false);
   const { styles } = useStyles();
   const {
     fetchOpenProjects,
@@ -49,6 +50,13 @@ export const ProjectMatchComparison = () => {
       setIsMatching(false);
     }
   };
+
+  useEffect(() => {
+    if (reviewBeforeJoin && !initialMatch.current) {
+      initialMatch.current = true;
+      void findMatches();
+    }
+  }, [reviewBeforeJoin]);
 
   const join = async (projectId: string, confirmHighWorkload = false) => {
     setJoiningProjectId(projectId);
@@ -97,7 +105,7 @@ export const ProjectMatchComparison = () => {
           onClick={() => void findMatches()}
           data-ai-action="ai-match-project"
         >
-          AI Match Me
+          {reviewBeforeJoin ? "Find my matches" : "AI Match Me"}
         </Button>
       </div>
 
@@ -139,15 +147,15 @@ export const ProjectMatchComparison = () => {
                   {project.maxMembers == null ? `${project.members.length} members` : `${project.members.length}/${project.maxMembers} members`} · {project.estimatedHoursPerWeek} hrs/week · {project.difficulty}
                 </Typography.Text>
                 <Space className={styles.actions} wrap>
-                  <Link href={`/app/projects/${project.id}`}><Button>Compare details</Button></Link>
-                  <Button
+                  <Link href={reviewBeforeJoin ? `/app/build/${project.id}?tab=overview` : `/app/projects/${project.id}`}><Button type={reviewBeforeJoin ? "primary" : "default"}>Compare details</Button></Link>
+                  {!reviewBeforeJoin && <Button
                     type="primary"
                     disabled={isFull}
                     loading={joiningProjectId === project.id}
                     onClick={() => void requestJoin(project.id)}
                   >
                     {isFull ? "Team full" : "Join project"}
-                  </Button>
+                  </Button>}
                 </Space>
               </article>
             );

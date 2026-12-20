@@ -6,7 +6,7 @@ test("uses the original logo and mosaic.talent name across themes, navigation an
   await setupBuildJourney(page);
   await page.route("**/api/services/app/NotificationChannel/GetMyNotifications*", route => route.fulfill(jsonOk({ items: [], totalCount: 0, unreadCount: 0 })));
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/app/projects/open");
+  await page.goto("/app/explore");
   await expect(page).toHaveTitle("mosaic.talent");
   const sidebar = page.getByRole("complementary", { name: "Workspace navigation" });
   const logo = sidebar.getByRole("img", { name: "mosaic.talent", exact: true });

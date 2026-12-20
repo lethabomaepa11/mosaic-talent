@@ -27,7 +27,7 @@ test("real build creation, collaboration preferences, atomic task claims, and co
   await page.getByLabel("Description").fill("Build a shared notebook for developer teams.");
   await page.getByLabel("First milestone").fill("A working note editor that a teammate can try.");
   await page.getByLabel("Project goal").click();await page.getByRole("option",{name:"Explore a cofounder",exact:true}).click();
-  await page.getByRole("checkbox",{name:/Allow developers to find and join this project/}).check();
+  await page.getByRole("checkbox",{name:/Allow people to find and join this project/}).check();
   await page.getByRole("button",{name:"Create project",exact:true}).click();
   await expect(page).toHaveURL(/\/app\/build\/[\w-]+$/);await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();
   const projectId=new URL(page.url()).pathname.split("/").pop()!;
@@ -54,7 +54,7 @@ test("real build creation, collaboration preferences, atomic task claims, and co
   const contributions=await request.get(`${endpoint}/GetMyContributions`,{headers:winner.headers});expect((await contributions.json()).result.some((entry:{projectId:string})=>entry.projectId===projectId)).toBe(true);
   const otherContributions=await request.get(`${endpoint}/GetMyContributions`,{headers:loser.headers});expect((await otherContributions.json()).result.some((entry:{projectId:string})=>entry.projectId===projectId)).toBe(false);
   const legacySave=await request.post(`${api}/api/services/app/DeveloperOnboarding/UpsertMyProfile`,{headers:owner.headers,data:{skills:["TypeScript"],goals:[],studyLevel:1}});expect(legacySave.ok()).toBe(true);expect((await legacySave.json()).result).toMatchObject({collaborationIntent:2,weeklyHours:4,timeZone:"Africa/Johannesburg"});
-  for(const path of ["/", "/app", "/app/projects/open",`/app/build/${projectId}`,`/app/build/${projectId}?tab=board`,"/app/work","/app/build-profile","/app/ideator"]){
+  for(const path of ["/", "/app", "/app/explore",`/app/build/${projectId}`,`/app/build/${projectId}?tab=board`,"/app/work","/app/build-profile","/app/ideator"]){
     await page.goto(path);await page.waitForLoadState("networkidle");
     for(const width of [360,768,1280]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${path} at ${width}`).toBe(true);if(width!==768)await page.screenshot({path:testInfo.outputPath(`${path.replace(/[^a-z0-9]/gi,"-")||"landing"}-${width}.png`),fullPage:true});}
   }

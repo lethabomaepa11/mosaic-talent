@@ -32,9 +32,9 @@ const YourWorkPage = () => {
         <div className={ui.sectionHeader}>{mine.some(project => project.id === entry.projectId) ? <Link className={ui.link} href={`/app/build/${entry.projectId}?tab=work`}>{entry.projectTitle}</Link> : <span>{entry.projectTitle}</span>}<time className={ui.small} dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleDateString()}</time></div>
         <h2 className={ui.sectionTitle}>{entry.title}</h2><p className={styles.summary}>{entry.summary}</p>
         <div className={ui.row}><span className={ui.small}>{entry.reviewCount} {entry.reviewCount === 1 ? "review" : "reviews"}</span>{/^https?:\/\//i.test(entry.evidenceUrl) && <a className={ui.link} href={entry.evidenceUrl} target="_blank" rel="noopener noreferrer">View work <ArrowUpRight size={14}/></a>}</div>
-      </article>) : <div className={ui.empty}><h2>No contributions shared yet.</h2><p>Open a project and choose “Share work” to add a link and describe your contribution.</p><Link href="/app/projects/open"><Button>Find a project</Button></Link></div>}
+      </article>) : <div className={ui.empty}><h2>No contributions shared yet.</h2><p>Open a project and choose “Share work” to add a link and describe your contribution.</p><Link href="/app/explore"><Button>Find a project</Button></Link></div>}
     </section> : projects.length ? <section className={ui.projectList}>{projects.map(project => <BuildCard project={project} key={project.id}/>)}</section> : <div className={ui.empty}>
-      <h2>{tab === "active" ? "No active projects." : "No completed projects."}</h2><p>{tab === "active" ? "Find a project to join or create one of your own." : "Projects marked complete by the team will appear here."}</p><Link href="/app/projects/open"><Button type="primary">Find a project</Button></Link>
+      <h2>{tab === "active" ? "No active projects." : "No completed projects."}</h2><p>{tab === "active" ? "Find a project to join or create one of your own." : "Projects marked complete by the team will appear here."}</p><Link href="/app/explore"><Button type="primary">Find a project</Button></Link>
     </div>}
   </div>;
 };

@@ -259,7 +259,7 @@ const ProfilePage = () => {
 
     const fullName =
       `${currentUser?.name ?? ""} ${currentUser?.surname ?? ""}`.trim();
-    return fullName || currentUser?.userName || "Developer";
+    return fullName || currentUser?.userName || "Member";
   }, [
     companyDraft.name,
     companyDraft.surname,
@@ -377,7 +377,7 @@ const ProfilePage = () => {
       await fetchMyGamificationSummary();
       toast.success(
         "Profile saved",
-        "Your developer profile has been updated.",
+        "Your profile has been updated.",
       );
     } catch (error) {
       const message =
@@ -495,7 +495,7 @@ const ProfilePage = () => {
                         <Badge count="Company Employee" color="blue" />
                       ) : (
                         <>
-                          <Badge count="Developer" color="gold" />
+                          <Badge count="Member" color="gold" />
                           <Badge
                             count={`${currentSkills.length} skills`}
                             color="blue"
@@ -566,7 +566,7 @@ const ProfilePage = () => {
                   <Card
                     title={
                       <Space>
-                        <User size={16} /> Developer Details
+                        <User size={16} /> Profile Details
                       </Space>
                     }
                   >
@@ -917,7 +917,7 @@ const ProfilePage = () => {
               </Typography.Text>
             </div>
             <div className={styles.tabActions}>
-              <Link href="/app/projects/open"><Button>Browse projects</Button></Link>
+              <Link href="/app/explore"><Button>Browse projects</Button></Link>
               <Link href="/app/projects/create"><Button type="primary">New project</Button></Link>
             </div>
           </div>

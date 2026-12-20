@@ -55,6 +55,7 @@ import {
 } from "./actions";
 import {
   IAiGeneratedProjectSpec,
+  AiProjectMode,
   ICreateGithubRepositoryInput,
   ICreateProjectInput,
   IGithubConnectionStatus,
@@ -144,7 +145,7 @@ const normalizeProject = (input: Partial<IProject>): IProject => ({
   learningOutcomes: input.learningOutcomes ?? [],
   members: (input.members ?? []).map((member) => ({
     id: String(member.id ?? ""),
-    name: member.name ?? "Developer",
+    name: member.name ?? "Member",
     userName: member.userName ?? "",
     avatar: member.avatar ?? "",
     role: normalizeMemberRole(member.role),
@@ -300,6 +301,9 @@ const normalizeProjectSpec = (
   skills: input.skills ?? [],
   difficulty: normalizeDifficulty(input.difficulty),
   estimatedHoursPerWeek: Number(input.estimatedHoursPerWeek ?? 6),
+  problemStatement: input.problemStatement ?? "",
+  firstOutcome: input.firstOutcome ?? "",
+  starterTasks: input.starterTasks ?? [],
 });
 
 const normalizeRepositoryReadme = (
@@ -469,11 +473,12 @@ export const ProjectProvider = ({ children }: PropsWithChildren) => {
     }
   };
 
-  const aiGenerateProjectSpec = async (prompt: string, repoNameHint?: string) => {
+  const aiGenerateProjectSpec = async (prompt: string, repoNameHint?: string, mode?: AiProjectMode) => {
     try {
       const res = await instance.post(`${ENDPOINT}/AiGenerateProjectSpec`, {
         prompt,
         repoNameHint,
+        mode,
       });
       return normalizeProjectSpec(
         (res.data?.result ?? {}) as Partial<IAiGeneratedProjectSpec>,

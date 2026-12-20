@@ -32,12 +32,15 @@ export const metadata: Metadata = {
     shortcut: "/logo.svg",
   },
   keywords: [
-    "developer collaboration",
-    "learn by building",
+    "technology teamwork",
+    "industry experience",
     "cofounders",
     "team projects",
     "peer reviews",
-    "developer growth",
+    "career readiness",
+    "business analysis",
+    "software development",
+    "quality assurance",
   ],
 };
 

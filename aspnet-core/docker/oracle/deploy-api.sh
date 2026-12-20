@@ -43,6 +43,17 @@ trap cleanup EXIT
 loaded_image=$(docker load)
 [[ "$loaded_image" =~ ^Loaded\ image:\ (mosaic-talent-api:[0-9a-f]{40})$ ]]
 image=${BASH_REMATCH[1]}
+
+# Apply committed migrations before replacing the candidate or changing the upstream.
+# A fixed name also prevents overlapping migration containers after an interrupted SSH session.
+echo "Applying database migrations for $image"
+if ! docker run --rm --name mosaic-talent-api-migrations \
+  --memory 384m --memory-swap 768m \
+  --env-file "$api_env" --entrypoint /app/run-migrations.sh "$image"; then
+  echo "Database migrations failed; the current API remains in service" >&2
+  exit 1
+fi
+
 docker rm -f "$candidate" >/dev/null 2>&1 || true
 candidate_replaced=true
 docker run -d --name "$candidate" --restart unless-stopped \
