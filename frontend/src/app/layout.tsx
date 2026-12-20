@@ -3,6 +3,12 @@ import { Syne, DM_Sans, DM_Mono } from "next/font/google";
 import { AppProviders } from "@/components/providers";
 import "./globals.css";
 import { siteDescription, siteOrigin } from "@/lib/seo";
+import { Suspense } from "react";
+
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
 
 const syne = Syne({
   subsets: ["latin"],
@@ -58,7 +64,13 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="light">
       <body className={`${syne.variable} ${dmSans.variable} ${dmMono.variable}`}>
-        <AppProviders>{children}</AppProviders>
+        
+          <Suspense fallback={null}>
+            <AppProviders>
+              {children}
+              </AppProviders>
+              </Suspense>
+        
       </body>
     </html>
   );
