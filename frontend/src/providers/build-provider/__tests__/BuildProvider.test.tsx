@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BuildProvider, useBuildActions, useBuildState } from "..";
+import type { IndustryScenario } from "../context";
 import { normalizeBuild } from "../normalizers";
 const api=vi.hoisted(()=>({get:vi.fn(),post:vi.fn()}));
 vi.mock("@/utils/axiosInstance",()=>({getAxiosInstance:()=>api}));
@@ -55,7 +56,13 @@ describe("Build journey provider",()=>{
     api.post.mockRejectedValue(new Error("expired"));await act(async()=>{await expect(result.current.actions.acceptInvite("build-1","invite-1")).rejects.toThrow("expired");});
   });
   it("loads the scenario catalog and persists launch and phase updates through the backend", async () => {
-    const scenario = { key: "retail-inventory-v1", title: "Inventory", brief: "Stock discrepancies", roleSlots: [], stakeholderFacts: [], expectedOutcomes: [] };
+    const scenario: IndustryScenario = {
+      key: "ai-scenario-1", title: "Enterprise rollout", brief: "Teams need to coordinate a complex service rollout.",
+      roleSlots: ["Business Analyst", "Software Developer", "QA Tester"],
+      stakeholderFacts: ["Operations requires uninterrupted service.", "Finance needs auditable changes.", "Support needs a clear escalation path."],
+      expectedOutcomes: ["Document rollout risks and ownership.", "Define measurable readiness criteria.", "Test the recovery process."],
+      starterTasks: [{ title: "Map rollout needs", description: "Document constraints and owners.", acceptanceCriteria: "Risks and owners are reviewed.", professionalRole: 1 }],
+    };
     api.get.mockResolvedValueOnce(ok([scenario]));
     const progress = { scenario, planningOnly: true, phase: 0 };
     api.post.mockResolvedValueOnce(ok({ ...envelope, industryScenario: progress }));
@@ -63,7 +70,7 @@ describe("Build journey provider",()=>{
     const { result } = setup();
     await act(async () => { expect(await result.current.actions.loadIndustryScenarios()).toEqual([scenario]); });
     expect(api.get).toHaveBeenCalledWith("/api/services/app/BuildJourney/GetIndustryScenarios");
-    const input = { scenarioKey: scenario.key, solo: true, planningOnly: true, isPublic: false, professionalRole: 1 as const };
+    const input = { scenarioKey: scenario.key, scenario, solo: true, planningOnly: true, isPublic: false, professionalRole: 1 as const };
     await act(async () => { await result.current.actions.startIndustryScenario(input); });
     expect(api.post).toHaveBeenCalledWith("/api/services/app/BuildJourney/StartIndustryScenario", input);
     expect(result.current.state.selected?.industryScenario?.phase).toBe(0);

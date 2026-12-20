@@ -13,13 +13,13 @@ export interface MemberOnboarding {
 export interface SaveMemberOnboarding extends Omit<MemberOnboarding, "completedAtUtc"> { projectId: string; complete: boolean; }
 export interface IndustryScenario {
   key: string; title: string; brief: string; stakeholderFacts: string[];
-  expectedOutcomes: string[]; roleSlots: string[];
+  expectedOutcomes: string[]; roleSlots: string[]; starterTasks: ProjectStarterTask[];
 }
 export interface IndustryScenarioProgress {
   scenario: IndustryScenario; planningOnly: boolean; phase: number;
 }
 export interface StartIndustryScenario {
-  scenarioKey: string; solo: boolean; planningOnly: boolean; isPublic: boolean;
+  scenarioKey: string; scenario: IndustryScenario; solo: boolean; planningOnly: boolean; isPublic: boolean;
   professionalRole: ProfessionalRole;
   admissionPolicy?: AdmissionPolicy;
 }

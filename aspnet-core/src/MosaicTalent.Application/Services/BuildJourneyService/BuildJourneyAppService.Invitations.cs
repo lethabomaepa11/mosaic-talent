@@ -49,9 +49,10 @@ public partial class BuildJourneyAppService
         if (await _members.GetAll().AnyAsync(x => x.ProjectId == project.Id && x.DeveloperId == recipient.Id))
             throw new UserFriendlyException("This developer is already on the team.");
 
-        // Serialize manual invitation writes through the repository entity update.
+        // Flush a project update before counting invitations so the transaction holds the row lock.
         project.LastModificationTime = DateTime.UtcNow;
         await _projects.UpdateAsync(project);
+        await CurrentUnitOfWork.SaveChangesAsync();
         if (await _invites.GetAll().AnyAsync(x => x.ProjectId == project.Id && x.DeveloperId == recipient.Id
             && x.Status == ProjectTeamInviteStatus.Pending)) return;
         var memberCount = await _members.GetAll().CountAsync(x => x.ProjectId == project.Id);

@@ -140,6 +140,7 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 
 ## Documentation
 
+- [Dynamic enterprise industry scenarios](docs/feature/industry-scenarios.md)
 - [Frontend ESLint cleanup](docs/feature/frontend-lint-cleanup.md)
 - [Original mosaic.talent logo and product naming](docs/feature/original-branding.md)
 - [Developer journeys, invitations, draft recovery, and everyday automation](docs/feature/developer-journeys.md)

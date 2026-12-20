@@ -1,6 +1,7 @@
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Abp.UI;
+using Microsoft.EntityFrameworkCore;
 using MosaicTalent.Authorization.Users;
 using MosaicTalent.Domains.Developers;
 using MosaicTalent.Domains.Projects;
@@ -25,7 +26,12 @@ public class BuildInvitation_Tests : MosaicTalentTestBase
         Resolve<IRepository<ProjectTeamInvite, Guid>>(), Resolve<IRepository<ProjectProgressEntry, Guid>>(),
         Resolve<IRepository<ProjectProgressReview, Guid>>(), Substitute.For<IDeveloperProjectAppService>(),
         Substitute.For<IDeveloperOnboardingAppService>(), Resolve<IRepository<User, long>>(),
-        Substitute.For<IProjectJoinNotificationDispatcher>()) { AbpSession = AbpSession };
+        Substitute.For<IProjectJoinNotificationDispatcher>(),
+        Substitute.For<IIndustryScenarioGenerator>())
+    {
+        AbpSession = AbpSession,
+        UnitOfWorkManager = Resolve<IUnitOfWorkManager>()
+    };
 
     [Fact]
     public async Task Inbox_only_returns_current_developers_pending_open_project_invitations()
@@ -63,5 +69,47 @@ public class BuildInvitation_Tests : MosaicTalentTestBase
         using var uow = Resolve<IUnitOfWorkManager>().Begin();
         var error = await Should.ThrowAsync<UserFriendlyException>(() => Service().InviteMember(new InviteBuildMemberInput { ProjectId = project, UserName = "teammate" }));
         error.Message.ShouldContain("Only project leads");
+    }
+
+    [Fact]
+    public async Task A_project_lead_can_invite_an_existing_developer()
+    {
+        var me = Guid.NewGuid(); var recipient = Guid.NewGuid(); var project = Guid.NewGuid();
+        await UsingDbContextAsync(async db =>
+        {
+            db.Users.Add(new User
+            {
+                Id = 987654, TenantId = 1, UserName = "teammate", Name = "Team", Surname = "Member",
+                NormalizedUserName = "TEAMMATE", EmailAddress = "teammate@example.test",
+                NormalizedEmailAddress = "TEAMMATE@EXAMPLE.TEST", Password = "test-only", IsActive = true
+            });
+            db.Developers.AddRange(
+                new Developer { Id = me, UserId = AbpSession.UserId.Value },
+                new Developer { Id = recipient, UserId = 987654 });
+            db.Projects.Add(new Project
+            {
+                Id = project, TenantId = 1, Title = "Team", Description = "Work",
+                ProblemStatement = "Work together", Status = ProjectStatus.Open, OwnerDeveloperId = me
+            });
+            db.ProjectMembers.Add(new ProjectMember
+            {
+                Id = Guid.NewGuid(), TenantId = 1, ProjectId = project,
+                DeveloperId = me, Role = MemberRole.Lead
+            });
+            await db.SaveChangesAsync();
+        });
+
+        using (var uow = Resolve<IUnitOfWorkManager>().Begin())
+        {
+            await Service().InviteMember(new InviteBuildMemberInput { ProjectId = project, UserName = "teammate" });
+            await uow.CompleteAsync();
+        }
+
+        await UsingDbContextAsync(async db =>
+        {
+            var invitation = await db.ProjectTeamInvites.SingleAsync(x =>
+                x.ProjectId == project && x.DeveloperId == recipient);
+            invitation.Status.ShouldBe(ProjectTeamInviteStatus.Pending);
+        });
     }
 }
