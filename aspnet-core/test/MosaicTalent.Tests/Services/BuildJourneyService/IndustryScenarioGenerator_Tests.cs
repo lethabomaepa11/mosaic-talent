@@ -97,6 +97,33 @@ public class IndustryScenarioGenerator_Tests
         error.Message.ShouldContain("not configured");
     }
 
+    [Fact]
+    public async Task Groq_generates_when_Gemini_is_unavailable_but_a_valid_draft_survives_review_failure()
+    {
+        var gemini = Substitute.For<IGeminiChatService>();
+        var groq = Substitute.For<IGroqChatService>();
+        gemini.IsConfigured().Returns(true);
+        groq.IsConfigured().Returns(true);
+        gemini.TryCompleteAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(Task.FromResult<string>(null), Task.FromResult(ScenarioJson("Gemini draft")));
+        groq.TryCompleteAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(Task.FromResult(ScenarioJson("Groq fallback")), Task.FromResult<string>(null));
+        var generator = CreateGenerator(gemini, groq);
+        (await generator.GenerateAsync()).Title.ShouldBe("Groq fallback");
+        (await generator.GenerateAsync()).Title.ShouldBe("Gemini draft");
+    }
+
+    [Fact]
+    public async Task Both_providers_unavailable_returns_actionable_error()
+    {
+        var gemini = Substitute.For<IGeminiChatService>();
+        var groq = Substitute.For<IGroqChatService>();
+        gemini.IsConfigured().Returns(true);
+        groq.IsConfigured().Returns(true);
+        gemini.TryCompleteAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(Task.FromResult<string>(null));
+        groq.TryCompleteAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(Task.FromResult<string>(null));
+        var error = await Should.ThrowAsync<UserFriendlyException>(() => CreateGenerator(gemini, groq).GenerateAsync());
+        error.Message.ShouldContain("try again");
+    }
+
     private static IndustryScenarioGenerator CreateGenerator(
         IGeminiChatService gemini,
         IGroqChatService groq) =>
