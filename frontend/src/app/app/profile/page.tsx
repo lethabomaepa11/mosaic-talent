@@ -46,6 +46,7 @@ import {
 import { useTenantResolutionState } from "@/providers/tenant-provider";
 import { useProjectAction, useProjectState } from "@/providers/project-provider";
 import { uploadFile } from "@/utils/fileUpload";
+import { CareerRoadmap } from "./CareerRoadmap";
 import { useStyles } from "./style";
 import { splitProjectsByStatus } from "./projectSections";
 import { GithubOutlined } from "@ant-design/icons";
@@ -827,6 +828,7 @@ const ProfilePage = () => {
                       Next level at{" "}
                       {gamificationSummary?.nextLevelPoints ?? 100} pts
                     </Typography.Text>
+                    {gamificationSummary?.careerProgression && <Button onClick={() => setActiveTab("learning")}>View career roadmap</Button>}
 
                     {gamificationSummary?.badges?.length ? (
                       <div className={styles.badgeGrid}>
@@ -972,6 +974,7 @@ const ProfilePage = () => {
             <Typography.Title level={3} className={styles.tabTitle}>Learning Path</Typography.Title>
             <Typography.Text type="secondary">Your next steps, progress, and earned badges.</Typography.Text>
           </div>
+          {gamificationSummary?.careerProgression && <CareerRoadmap progression={gamificationSummary.careerProgression} />}
           <div className={styles.learningLayout}>
             <div className={styles.learningPanel} data-ai-section="gamification">
               <Typography.Title level={4}>Progress & Badges</Typography.Title>

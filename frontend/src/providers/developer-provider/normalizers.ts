@@ -62,6 +62,20 @@ export const normalizeGamificationSummary = (
   level: Number(input.level ?? 1),
   nextLevelPoints: Number(input.nextLevelPoints ?? 100),
   progressPercent: Number(input.progressPercent ?? 0),
+  careerProgression: input.careerProgression ? {
+    currentStage: input.careerProgression.currentStage,
+    nextStage: input.careerProgression.nextStage,
+    mentorEligible: input.careerProgression.mentorEligible === true,
+    milestones: (input.careerProgression.milestones ?? []).map(milestone => ({
+      ...milestone,
+      earned: milestone.earned === true,
+      requirements: (milestone.requirements ?? []).map(requirement => ({
+        label: requirement.label,
+        current: Number(requirement.current ?? 0),
+        target: Number(requirement.target ?? 0),
+      })),
+    })),
+  } : undefined,
   badges: (input.badges ?? []).map((badge) => ({
     code: badge.code ?? "",
     name: badge.name ?? "",

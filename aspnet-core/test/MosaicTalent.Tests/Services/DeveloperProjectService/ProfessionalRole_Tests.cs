@@ -3,6 +3,8 @@ using Castle.MicroKernel.Registration;
 using Microsoft.Extensions.Configuration;
 using MosaicTalent.Domains.Careers;
 using MosaicTalent.Domains.Developers;
+using MosaicTalent.Domains.Gamification;
+using MosaicTalent.Domains.Reviews;
 using MosaicTalent.Services.DeveloperOnboardingService;
 using MosaicTalent.Services.DeveloperOnboardingService.DTO;
 using MosaicTalent.Services.DeveloperProjectService;
@@ -76,5 +78,38 @@ public class ProfessionalRole_Tests : MosaicTalentTestBase
             changed.RoleSlots.Single(slot => slot.Role == CareerRole.QualityAssurance).Assigned.ShouldBe(0);
         }
         finally { AbpSession.UserId = ownerUserId; }
+        var mentorUnavailable = await Should.ThrowAsync<UserFriendlyException>(() => projects.SetProjectMemberMentor(new SetProjectMemberMentorInput
+        {
+            ProjectId = created.Id, MemberId = applicant, IsMentor = true,
+        }));
+        mentorUnavailable.Message.ShouldContain("Mentor career milestone");
+        await UsingDbContextAsync(async db =>
+        {
+            var tenantId = AbpSession.TenantId.Value;
+            db.DeveloperEngagementProfiles.Add(new DeveloperEngagementProfile { TenantId = tenantId, DeveloperId = applicant, TotalPoints = 1000, Level = 11 });
+            void AddEvent(string type, string key) => db.DeveloperEngagementEvents.Add(new DeveloperEngagementEvent
+            {
+                TenantId = tenantId, DeveloperId = applicant, EventType = type, EventKey = key, OccurredAt = DateTime.UtcNow,
+            });
+            for (var i = 0; i < 5; i++)
+            {
+                var completedProject = Guid.NewGuid();
+                AddEvent(i < 2 ? "project_completed_lead" : "project_completed_member", $"project-completed:{completedProject}");
+                var received = new PeerReview { Id = Guid.NewGuid(), TenantId = tenantId, ProjectId = completedProject, ReviewerDeveloperId = owner, RevieweeDeveloperId = applicant, Rating = 9 };
+                db.PeerReviews.Add(received);
+                AddEvent("peer_review_received", $"peer-review-received:{received.Id}");
+                for (var j = 0; j < 2; j++)
+                {
+                    var given = new PeerReview { Id = Guid.NewGuid(), TenantId = tenantId, ProjectId = completedProject, ReviewerDeveloperId = applicant, RevieweeDeveloperId = Guid.NewGuid(), Rating = 8 };
+                    db.PeerReviews.Add(given);
+                    AddEvent("peer_review_completed", $"peer-review-completed:{given.Id}");
+                }
+            }
+            await db.SaveChangesAsync();
+        });
+        var mentored = await projects.SetProjectMemberMentor(new SetProjectMemberMentorInput { ProjectId = created.Id, MemberId = applicant, IsMentor = true });
+        mentored.Members.Single(member => member.Id == applicant).IsMentor.ShouldBeTrue();
+        var removed = await projects.SetProjectMemberMentor(new SetProjectMemberMentorInput { ProjectId = created.Id, MemberId = applicant, IsMentor = false });
+        removed.Members.Single(member => member.Id == applicant).IsMentor.ShouldBeFalse();
     }
 }

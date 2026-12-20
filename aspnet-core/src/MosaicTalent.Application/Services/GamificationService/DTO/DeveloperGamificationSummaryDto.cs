@@ -9,6 +9,7 @@ public class DeveloperGamificationSummaryDto
     public int Level { get; set; } = 1;
     public int NextLevelPoints { get; set; } = 100;
     public double ProgressPercent { get; set; }
+    public CareerProgressionDto CareerProgression { get; set; }
     public List<DeveloperBadgeDto> Badges { get; set; } = new();
     public List<DeveloperGamificationEventDto> RecentEvents { get; set; } = new();
 }
