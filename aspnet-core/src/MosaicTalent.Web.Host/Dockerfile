@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["src/MosaicTalent.Web.Host/MosaicTalent.Web.Host.csproj", "src/MosaicTalent.Web.Host/"]
 COPY ["src/MosaicTalent.Web.Core/MosaicTalent.Web.Core.csproj", "src/MosaicTalent.Web.Core/"]
@@ -20,7 +20,7 @@ WORKDIR "/src/src/MosaicTalent.Web.Host"
 RUN dotnet publish -c Release -o /publish --no-restore
 RUN dotnet publish ../MosaicTalent.Migrator/MosaicTalent.Migrator.csproj -c Release -o /migrator --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /publish .
 COPY --from=build /migrator ./migrator

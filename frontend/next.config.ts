@@ -4,6 +4,7 @@ import { privatePaths } from "./src/lib/seo";
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   reactCompiler: true,
+  cacheComponents: true,
   async redirects() {
     return [{ source: "/app/projects/:id([0-9a-fA-F-]{36})", destination: "/app/build/:id", permanent: false,
       missing: [{ type: "query", key: "tools" }] }];
