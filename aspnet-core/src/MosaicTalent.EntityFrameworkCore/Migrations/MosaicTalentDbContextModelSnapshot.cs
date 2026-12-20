@@ -2753,6 +2753,10 @@ namespace MosaicTalent.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<string>("IndustryScenarioJson")
+                        .HasMaxLength(24000)
+                        .HasColumnType("character varying(24000)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 

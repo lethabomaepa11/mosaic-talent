@@ -40,7 +40,7 @@ export const IndustryScenarioLaunch = () => {
     if (!scenario || !professionalRole || inFlight.current) return;
     inFlight.current = true; setStarting(true); setFailure("");
     try {
-      const project = await startIndustryScenario({ scenarioKey: scenario.key, solo, planningOnly, isPublic: !solo && isPublic, professionalRole, admissionPolicy: !solo && isPublic ? admissionPolicy : 2 });
+      const project = await startIndustryScenario({ scenarioKey: scenario.key, scenario, solo, planningOnly, isPublic: !solo && isPublic, professionalRole, admissionPolicy: !solo && isPublic ? admissionPolicy : 2 });
       setOpen(false);
       router.push(`/app/build/${project.id}?tab=overview`);
     } catch (error) { setFailure(error instanceof Error ? error.message : "Could not start the scenario."); }

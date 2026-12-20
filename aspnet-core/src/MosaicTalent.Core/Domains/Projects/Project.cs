@@ -68,6 +68,8 @@ public class Project : FullAuditedEntity<Guid>, IMustHaveTenant
 
     [MaxLength(80)]
     public string ScenarioKey { get; set; }
+    [MaxLength(24000)]
+    public string IndustryScenarioJson { get; set; }
     public bool ScenarioPlanningOnly { get; set; }
     [ConcurrencyCheck]
     public ScenarioPhase? ScenarioPhase { get; set; }
