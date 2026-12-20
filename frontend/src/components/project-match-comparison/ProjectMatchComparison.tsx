@@ -2,30 +2,23 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button, Empty, Modal, Space, Spin, Tag, Typography } from "antd";
+import { Button, Empty, Space, Spin, Tag, Typography } from "antd";
 import { Sparkles } from "lucide-react";
 import { toast } from "@/components/providers";
 import { useProjectAction } from "@/providers/project-provider";
-import type { IProject, IProjectJoinLoadWarning } from "@/providers/project-provider/context";
+import type { IProject } from "@/providers/project-provider/context";
 import { useStyles } from "./styles";
-
-interface IJoinWarningState {
-  projectId: string;
-  warning: IProjectJoinLoadWarning;
-}
+import { ProjectRoleSummary } from "@/components/journey/ProjectRoleSummary";
+import { admissionPolicyLabel } from "@/lib/projectAdmission";
 
 export const ProjectMatchComparison = ({ reviewBeforeJoin = false }: { reviewBeforeJoin?: boolean }) => {
   const [matches, setMatches] = useState<IProject[]>([]);
   const [isMatching, setIsMatching] = useState(false);
-  const [joiningProjectId, setJoiningProjectId] = useState<string>();
-  const [joinWarning, setJoinWarning] = useState<IJoinWarningState | null>(null);
   const initialMatch = useRef(false);
   const { styles } = useStyles();
   const {
     fetchOpenProjects,
     aiMatchProject,
-    getJoinProjectLoadWarning,
-    joinProject,
   } = useProjectAction();
 
   const findMatches = async () => {
@@ -57,37 +50,6 @@ export const ProjectMatchComparison = ({ reviewBeforeJoin = false }: { reviewBef
       void findMatches();
     }
   }, [reviewBeforeJoin]);
-
-  const join = async (projectId: string, confirmHighWorkload = false) => {
-    setJoiningProjectId(projectId);
-    try {
-      await joinProject(projectId, confirmHighWorkload);
-      toast.success("Joined project", "You successfully joined this project.");
-      setMatches((current) => current.filter((project) => project.id !== projectId));
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to join project.";
-      toast.error("Join failed", message);
-    } finally {
-      setJoiningProjectId(undefined);
-    }
-  };
-
-  const requestJoin = async (projectId: string) => {
-    setJoiningProjectId(projectId);
-    try {
-      const warning = await getJoinProjectLoadWarning(projectId);
-      if (warning?.shouldWarn) {
-        setJoinWarning({ projectId, warning });
-        return;
-      }
-      await join(projectId);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Could not evaluate project workload.";
-      toast.error("Join blocked", message);
-    } finally {
-      setJoiningProjectId(undefined);
-    }
-  };
 
   return (
     <section className={styles.section} id="ai-match-comparison" aria-label="AI project matches">
@@ -146,16 +108,11 @@ export const ProjectMatchComparison = ({ reviewBeforeJoin = false }: { reviewBef
                 <Typography.Text type="secondary">
                   {project.maxMembers == null ? `${project.members.length} members` : `${project.members.length}/${project.maxMembers} members`} · {project.estimatedHoursPerWeek} hrs/week · {project.difficulty}
                 </Typography.Text>
+                <ProjectRoleSummary slots={project.roleSlots} isPersonal={project.type === "personal"} />
+                <Typography.Text type="secondary">{admissionPolicyLabel(project.admissionPolicy, project.isPublic)}</Typography.Text>
                 <Space className={styles.actions} wrap>
-                  <Link href={reviewBeforeJoin ? `/app/build/${project.id}?tab=overview` : `/app/projects/${project.id}`}><Button type={reviewBeforeJoin ? "primary" : "default"}>Compare details</Button></Link>
-                  {!reviewBeforeJoin && <Button
-                    type="primary"
-                    disabled={isFull}
-                    loading={joiningProjectId === project.id}
-                    onClick={() => void requestJoin(project.id)}
-                  >
-                    {isFull ? "Team full" : "Join project"}
-                  </Button>}
+                  <Link href={`/app/build/${project.id}?tab=overview`}><Button type="primary">Compare details</Button></Link>
+                  {isFull && <Tag>Team full</Tag>}
                 </Space>
               </article>
             );
@@ -165,29 +122,6 @@ export const ProjectMatchComparison = ({ reviewBeforeJoin = false }: { reviewBef
         <Empty description="Run AI Match Me to compare up to three projects selected for you." />
       )}
 
-      <Modal
-        open={Boolean(joinWarning)}
-        title="Workload Warning"
-        onCancel={() => setJoinWarning(null)}
-        footer={[
-          <Button key="cancel" onClick={() => setJoinWarning(null)}>Cancel</Button>,
-          <Button
-            key="continue"
-            type="primary"
-            loading={Boolean(joiningProjectId)}
-            onClick={() => {
-              const projectId = joinWarning?.projectId;
-              setJoinWarning(null);
-              if (projectId) void join(projectId, true);
-            }}
-          >Continue Anyway</Button>,
-        ]}
-      >
-        <Typography.Paragraph>{joinWarning?.warning.message}</Typography.Paragraph>
-        <Typography.Text type="secondary">
-          Active projects: {joinWarning?.warning.activeProjects ?? 0} / {joinWarning?.warning.recommendedProjectLimit ?? 0}
-        </Typography.Text>
-      </Modal>
     </section>
   );
 };

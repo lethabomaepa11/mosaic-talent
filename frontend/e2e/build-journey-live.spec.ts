@@ -28,6 +28,7 @@ test("real build creation, collaboration preferences, atomic task claims, and co
   await page.getByLabel("First milestone").fill("A working note editor that a teammate can try.");
   await page.getByLabel("Project goal").click();await page.getByRole("option",{name:"Explore a cofounder",exact:true}).click();
   await page.getByRole("checkbox",{name:/Allow people to find and join this project/}).check();
+  await page.getByRole("combobox",{name:"Your project role"}).click();await page.getByRole("option",{name:"Software Developer",exact:true}).click();
   await page.getByRole("button",{name:"Create project",exact:true}).click();
   await expect(page).toHaveURL(/\/app\/build\/[\w-]+$/);await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();
   const projectId=new URL(page.url()).pathname.split("/").pop()!;
@@ -43,10 +44,10 @@ test("real build creation, collaboration preferences, atomic task claims, and co
   const build=await request.get(`${endpoint}/GetBuild`,{headers:owner.headers,params:{projectId}});const data=(await build.json()).result;
   expect(data.firstOutcome).toBe("A working note editor that a teammate can try.");expect(data.purpose).toBe(2);expect(data.taskDetails[0].isStarterTask).toBe(true);
   const taskId=data.project.tasks[0].id;
-  const joined=await request.post(`${api}/api/services/app/DeveloperProject/JoinProject`,{headers:teammate.headers,data:{projectId,confirmHighWorkload:true}});expect(joined.ok()).toBe(true);
+  const joined=await request.post(`${api}/api/services/app/DeveloperProject/JoinProject`,{headers:teammate.headers,data:{projectId,confirmHighWorkload:true,professionalRole:1}});expect(joined.ok()).toBe(true);
   const claims=await Promise.all([owner,teammate].map(actor=>request.post(`${endpoint}/ClaimTask`,{headers:actor.headers,data:{projectId,taskId}})));expect(claims.filter(response=>response.ok())).toHaveLength(1);
   const winner=claims[0].ok()?owner:teammate;const loser=claims[0].ok()?teammate:owner;
-  const observerJoined=await request.post(`${api}/api/services/app/DeveloperProject/JoinProject`,{headers:observer.headers,data:{projectId,confirmHighWorkload:true}});expect(observerJoined.ok()).toBe(true);
+  const observerJoined=await request.post(`${api}/api/services/app/DeveloperProject/JoinProject`,{headers:observer.headers,data:{projectId,confirmHighWorkload:true,professionalRole:3}});expect(observerJoined.ok()).toBe(true);
   const wrongStatus=await request.post(`${endpoint}/SetTaskStatus`,{headers:observer.headers,data:{projectId,taskId,status:"done"}});expect(wrongStatus.ok()).toBe(false);
   const claimed=await request.get(`${endpoint}/GetBuild`,{headers:winner.headers,params:{projectId}});expect((await claimed.json()).result.project.tasks[0].assignedMemberId).toBe((await claimed.json()).result.currentDeveloperId);
   const done=await request.post(`${endpoint}/SetTaskStatus`,{headers:winner.headers,data:{projectId,taskId,status:"done"}});expect(done.ok()).toBe(true);

@@ -100,6 +100,8 @@ public partial class DeveloperOnboardingAppService
             profile.WeeklyHours = input.WeeklyHours;
             profile.TimeZone = input.TimeZone?.Trim();
         }
+        if (input.CareerAspiration.HasValue)
+            profile.CareerAspiration = input.CareerAspiration.Value;
         profile.HasCompletedOnboarding = profile.HasCompletedOnboarding || input.CompleteOnboarding;
         profile.OnboardingStep = input.CompleteOnboarding ? 3 : input.OnboardingStep;
         await _profileRepository.UpdateAsync(profile);

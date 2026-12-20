@@ -1,4 +1,5 @@
 using MosaicTalent.Domains.Developers;
+using MosaicTalent.Domains.Careers;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
@@ -6,6 +7,8 @@ namespace MosaicTalent.Services.DeveloperOnboardingService.DTO;
 
 public class UpsertDeveloperOnboardingInput
 {
+    [EnumDataType(typeof(CareerRole))]
+    public CareerRole? CareerAspiration { get; set; }
     [EnumDataType(typeof(CollaborationIntent))]
     public CollaborationIntent? CollaborationIntent { get; set; }
 

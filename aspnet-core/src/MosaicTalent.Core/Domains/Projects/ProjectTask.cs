@@ -2,6 +2,7 @@ using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
 using System;
 using System.ComponentModel.DataAnnotations;
+using MosaicTalent.Domains.Careers;
 
 namespace MosaicTalent.Domains.Projects;
 
@@ -23,6 +24,7 @@ public class ProjectTask : FullAuditedEntity<Guid>, IMustHaveTenant
     public ProjectTaskStatus Status { get; set; }
 
     public bool IsStarterTask { get; set; }
+    public CareerRole? ProfessionalRole { get; set; }
 
     [MaxLength(2000)]
     public string AcceptanceCriteria { get; set; }

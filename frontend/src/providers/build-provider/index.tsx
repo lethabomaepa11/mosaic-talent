@@ -5,8 +5,9 @@ import { getAxiosInstance } from "@/utils/axiosInstance";
 import { normalizeProfile } from "../developer-provider/normalizers";
 import type { IDeveloperProfile } from "../developer-provider/context";
 import type { IProjectJoinLoadWarning } from "../project-provider/context";
+import type { ProjectJoinRequest } from "@/lib/projectAdmission";
 import { buildError, buildPending, buildSuccess, buildInvitations, buildInvitationHandled } from "./actions";
-import { BuildActionContext, BuildStateContext, INITIAL_STATE, type BuildActions, type Contribution, type BuildInvitation } from "./context";
+import { BuildActionContext, BuildStateContext, INITIAL_STATE, type BuildActions, type Contribution, type BuildInvitation, type IndustryScenario } from "./context";
 import { BuildReducer } from "./reducer";
 import { normalizeBuild, type BuildEnvelope } from "./normalizers";
 const endpoint = "/api/services/app/BuildJourney";
@@ -61,20 +62,57 @@ export const BuildProvider = ({ children }: PropsWithChildren) => {
         dispatch(buildSuccess({ contributions: response.data.result as Contribution[] }));
       }),
       createBuild: (input) => update("CreateBuild", input),
+      loadIndustryScenarios: () => run(async () => {
+        const response = await api.get(`${endpoint}/GetIndustryScenarios`);
+        return response.data.result as IndustryScenario[];
+      }),
+      startIndustryScenario: (input) => update("StartIndustryScenario", input),
+      advanceIndustryScenario: (projectId, expectedPhase) => update("AdvanceIndustryScenario", { projectId, expectedPhase }),
+      saveMemberOnboarding: (input) => update("SaveMemberOnboarding", input),
       createTask: async (input) => { await update("CreateTask", input); },
       claimTask: async (projectId, taskId) => { await update("ClaimTask", { projectId, taskId }); },
       setTaskStatus: async (projectId, taskId, status) => { await update("SetTaskStatus", { projectId, taskId, status }); },
-      joinBuild: (projectId, confirmed = false) => run(async () => {
+      joinBuild: (projectId, confirmed = false, professionalRole) => run(async () => {
         if (!confirmed) {
           const response = await api.get(`${projects}/GetJoinProjectLoadWarning`, { params: { projectId } });
           const warning = response.data.result as IProjectJoinLoadWarning;
           if (warning.shouldWarn) return warning;
         }
-        await api.post(`${projects}/JoinProject`, { projectId, confirmHighWorkload: confirmed });
+        await api.post(`${projects}/JoinProject`, { projectId, confirmHighWorkload: confirmed, ...(professionalRole !== undefined ? { professionalRole } : {}) });
         await loadBuild(projectId); return undefined;
       }),
-      acceptInvite: (projectId, inviteId) => run(async () => {
-        await api.post(`${projects}/AcceptProjectInvite`, { projectId, inviteId }); await loadBuild(projectId);
+      acceptInvite: (projectId, inviteId, professionalRole) => run(async () => {
+        await api.post(`${projects}/AcceptProjectInvite`, { projectId, inviteId, ...(professionalRole !== undefined ? { professionalRole } : {}) }); await loadBuild(projectId);
+      }),
+      setMyProfessionalRole: (projectId, professionalRole) => run(async () => {
+        await api.post(`${projects}/SetMyProfessionalRole`, { projectId, professionalRole }); await loadBuild(projectId);
+      }),
+      requestJoin: (projectId, professionalRole, confirmed = false) => run(async () => {
+        if (!confirmed) {
+          const response = await api.get(`${projects}/GetJoinProjectLoadWarning`, { params: { projectId } });
+          const warning = response.data.result as IProjectJoinLoadWarning;
+          if (warning.shouldWarn) return warning;
+        }
+        await api.post(`${projects}/RequestJoin`, { projectId, professionalRole, confirmHighWorkload: confirmed });
+        await loadBuild(projectId); return undefined;
+      }),
+      loadJoinRequests: async (projectId) => {
+        const response = await api.get(`${projects}/GetJoinRequests`, { params: { projectId } });
+        return Array.isArray(response.data.result) ? response.data.result as ProjectJoinRequest[] : [];
+      },
+      loadMyJoinRequests: async () => {
+        const response = await api.get(`${projects}/GetMyJoinRequests`);
+        return Array.isArray(response.data.result) ? response.data.result as ProjectJoinRequest[] : [];
+      },
+      reviewJoinRequest: (projectId, requestId, approve, reason) => run(async () => {
+        await api.post(`${projects}/ReviewJoinRequest`, { projectId, requestId, approve, reason }); await loadBuild(projectId);
+      }),
+      withdrawJoinRequest: (projectId, requestId, refreshBuild = true) => run(async () => {
+        await api.post(`${projects}/WithdrawJoinRequest`, { projectId, requestId });
+        if (refreshBuild) await loadBuild(projectId);
+      }),
+      setAdmissionPolicy: (projectId, admissionPolicy) => run(async () => {
+        await api.post(`${projects}/SetAdmissionPolicy`, { projectId, admissionPolicy }); await loadBuild(projectId);
       }),
     };
   }, []);

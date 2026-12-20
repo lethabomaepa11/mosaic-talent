@@ -12,6 +12,7 @@ import { useStyles } from "./style";
 import { useAuthState } from "@/providers/auth-provider";
 import { useFormRecovery } from "@/lib/useFormRecovery";
 import { TaskAssignment } from "./TaskAssignment";
+import { PROFESSIONAL_ROLES, professionalRoleLabel, type ProfessionalRole } from "@/lib/careerRoles";
 
 export const BuildBoard = ({ project, onShare, focusedTaskId }: { project: BuildProject; onShare: (task?: BuildTask) => void; focusedTaskId?: string }) => {
   const [adding, setAdding] = useState(false);
@@ -19,8 +20,8 @@ export const BuildBoard = ({ project, onShare, focusedTaskId }: { project: Build
   const [failure, setFailure] = useState("");
   const lock = useRef(false);
   const { user } = useAuthState();
-  const draft = useFormRecovery(user ? `${user.userId}.${project.id}.new-task` : "", {title:"",description:"",criteria:"",starter:true});
-  const { title, description, criteria, starter } = draft.values;
+  const draft = useFormRecovery(user ? `${user.userId}.${project.id}.new-task` : "", {title:"",description:"",criteria:"",starter:true, professionalRole: undefined as ProfessionalRole | undefined});
+  const { title, description, criteria, starter, professionalRole } = draft.values;
   const { styles } = useStyles();
   const { styles: ui } = useJourneyStyles();
   const { createTask, claimTask, setTaskStatus } = useBuildActions();
@@ -41,7 +42,7 @@ export const BuildBoard = ({ project, onShare, focusedTaskId }: { project: Build
     lock.current = true;
     try {
       setFailure("");
-      await createTask({ projectId: project.id, title, description, acceptanceCriteria: criteria, isStarterTask: starter });
+      await createTask({ projectId: project.id, title, description, acceptanceCriteria: criteria, isStarterTask: starter, professionalRole });
       setAdding(false); draft.clear();
       toast.success("Task added", "The task is available on the board.");
     } catch (error) { setFailure(error instanceof Error ? error.message : "The task could not be saved."); }
@@ -64,6 +65,7 @@ export const BuildBoard = ({ project, onShare, focusedTaskId }: { project: Build
           const own = task.assignedMemberId === project.currentDeveloperId;
           return <article id={`task-${task.id}`} className={styles.task} data-focused={task.id === focusedTaskId} key={task.id}>
             {task.isStarterTask && task.status !== "done" && <span className={ui.small}>Good first task</span>}
+            {task.professionalRole && <span className={ui.small}>{professionalRoleLabel(task.professionalRole)}</span>}
             <h3>{task.title}</h3>
             {task.description && <p>{task.description}</p>}
             {task.acceptanceCriteria && <div><strong className={ui.small}>Acceptance criteria</strong><p>{task.acceptanceCriteria}</p></div>}
@@ -84,6 +86,7 @@ export const BuildBoard = ({ project, onShare, focusedTaskId }: { project: Build
         <div><label htmlFor="new-task-context">Description (optional)</label><Input.TextArea id="new-task-context" rows={3} maxLength={2000} value={description} onChange={event => draft.update({description:event.target.value})} placeholder="Explain the change and link to any useful files."/></div>
         <div><label htmlFor="new-task-done">Acceptance criteria</label><Input.TextArea id="new-task-done" rows={3} maxLength={2000} value={criteria} onChange={event => draft.update({criteria:event.target.value})} placeholder="How will the team know this task is complete?"/></div>
         <Checkbox checked={starter} onChange={event => draft.update({starter:event.target.checked})}>Good first task for a new teammate</Checkbox>
+        <div><label htmlFor="new-task-role">Professional role (optional)</label><Select id="new-task-role" virtual={false} allowClear options={PROFESSIONAL_ROLES} value={professionalRole} onChange={value => draft.update({professionalRole:value})} placeholder="Open to any role" /></div>
         {failure && <Alert type="error" title={failure}/>}
       </div>
     </Modal>

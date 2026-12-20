@@ -10,10 +10,10 @@ Initial roles are Business Analyst, Software Developer and QA Tester. Users can 
 
 | Order | Issue | Dependencies / outcome |
 | --- | --- | --- |
-| 1 | [#152 AI-generated projects and repair challenges](https://github.com/lethabomaepa11/mosaic-talent/issues/152) | Already tracked and locally in progress. Complete the reviewable draft, starter tasks and acceptance tests. |
-| 2 | [#153 Inventory scenario and lifecycle](https://github.com/lethabomaepa11/mosaic-talent/issues/153) | Reuse #152 and private workspaces. |
-| 3 | [#154 Professional roles and onboarding](https://github.com/lethabomaepa11/mosaic-talent/issues/154) | Role responsibilities and career paths. |
-| 4 | [#155 Join an existing team and onboard](https://github.com/lethabomaepa11/mosaic-talent/issues/155) | Integrate invitations, resources, role acceptance and first task. |
+| 1 | [#152 AI-generated projects and repair challenges](https://github.com/lethabomaepa11/mosaic-talent/issues/152), [#169 Explore](https://github.com/lethabomaepa11/mosaic-talent/issues/169) | [PR #170](https://github.com/lethabomaepa11/mosaic-talent/pull/170) merged into dev. Local tests passed; live Groq generation still needs verification. |
+| 2 | [#153 Inventory scenario and lifecycle](https://github.com/lethabomaepa11/mosaic-talent/issues/153) | Implemented locally and scenario tests passed; owner-run migration required. |
+| 3 | [#154 Professional roles and onboarding](https://github.com/lethabomaepa11/mosaic-talent/issues/154) | Career aspirations (including open to anything), explicit role choice, role slots and role-balance feedback implemented on the pending scenario branch. Owner-run migration required. |
+| 4 | [#155 Join an existing team and onboard](https://github.com/lethabomaepa11/mosaic-talent/issues/155) | Per-member onboarding checklist, role acceptance and role-appropriate first task implemented with the pending schema work. |
 | 5 | [#156 Requirements and planning submissions](https://github.com/lethabomaepa11/mosaic-talent/issues/156) | Versioned plans, ERD/domain model links, decisions and BA backlog. |
 | 6 | [#157 Tasks, defects and contribution evidence](https://github.com/lethabomaepa11/mosaic-talent/issues/157) | Evidence and acceptance tests linked to roles and work. |
 | 7 | [#158 Workplace reviews and 0–5 ratings](https://github.com/lethabomaepa11/mosaic-talent/issues/158) | Evaluate recorded evidence against a versioned rubric. |
@@ -23,6 +23,14 @@ Initial roles are Business Analyst, Software Developer and QA Tester. Users can 
 | 11 | [#162 Pilot and retention measurement](https://github.com/lethabomaepa11/mosaic-talent/issues/162) | Release gate for the complete human-team and solo AI-assisted journeys. Set analytics baselines before growth. |
 
 ### Reuse existing capabilities
+
+Admission policy, tracked in [#171](https://github.com/lethabomaepa11/mosaic-talent/issues/171), is an additional MVP requirement before team onboarding. Any project should support automatic public joining, public joining with owner or Lead approval, and private invitation-only participation. Existing membership and invitations supply the authority model; pending applicants must not receive private workspace access, and capacity, eligibility and concurrent decisions must be checked.
+
+The #171 model, endpoints and UI are implemented with the pending scenario, role and team onboarding changes on `lethabo/feature/155-team-onboarding`. The combined migration must be generated and reviewed by the owner before deployment.
+
+The independent positioning and graphics work in [#172](https://github.com/lethabomaepa11/mosaic-talent/issues/172) passed validation and [PR #174](https://github.com/lethabomaepa11/mosaic-talent/pull/174) merged into dev. Public and workspace copy serves aspiring Business Analysts, QA Testers, Software Developers and people exploring technology careers. Role-balance feedback uses the team's chosen role slots and current membership rather than a fixed universal staffing ratio.
+
+Oracle migration-first deployment is tracked in [#173](https://github.com/lethabomaepa11/mosaic-talent/issues/173). [PR #175](https://github.com/lethabomaepa11/mosaic-talent/pull/175) includes the tested migration-first script and CI regression harness. Installation of the revised VM script is pending administrative SSH access.
 
 - BuildJourney and private projects – membership, consent-based invitations, project wiki/resources, claimable tasks and contribution evidence.
 - Project spec and task generation – existing Groq-backed generation, deduplication and repair draft work in #152.

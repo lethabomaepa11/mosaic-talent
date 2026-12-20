@@ -2,11 +2,32 @@
 import { createContext } from "react";
 import type { IDeveloperProfile } from "../developer-provider/context";
 import type { IProject, IProjectTask, IProjectJoinLoadWarning, ProjectStarterTask } from "../project-provider/context";
+import type { ProfessionalRole, ProjectRolePlan } from "@/lib/careerRoles";
+import type { AdmissionPolicy, ProjectJoinRequest } from "@/lib/projectAdmission";
 
-export interface BuildTask extends IProjectTask { isStarterTask: boolean; acceptanceCriteria: string; }
+export interface BuildTask extends IProjectTask { isStarterTask: boolean; acceptanceCriteria: string; professionalRole?: ProfessionalRole; }
+export interface MemberOnboarding {
+  reviewedProjectBrief: boolean; reviewedTeam: boolean; reviewedResources: boolean; acceptedProfessionalRole: boolean;
+  firstTaskId?: string | null; completedAtUtc?: string | null;
+}
+export interface SaveMemberOnboarding extends Omit<MemberOnboarding, "completedAtUtc"> { projectId: string; complete: boolean; }
+export interface IndustryScenario {
+  key: string; title: string; brief: string; stakeholderFacts: string[];
+  expectedOutcomes: string[]; roleSlots: string[];
+}
+export interface IndustryScenarioProgress {
+  scenario: IndustryScenario; planningOnly: boolean; phase: number;
+}
+export interface StartIndustryScenario {
+  scenarioKey: string; solo: boolean; planningOnly: boolean; isPublic: boolean;
+  professionalRole: ProfessionalRole;
+  admissionPolicy?: AdmissionPolicy;
+}
 export interface BuildProject extends Omit<IProject, "tasks"> {
   purpose: number; firstOutcome: string; teamTimeZone: string; isMember: boolean;
   canManage: boolean; currentDeveloperId: string; pendingInviteId?: string; tasks: BuildTask[];
+  industryScenario?: IndustryScenarioProgress;
+  memberOnboarding?: MemberOnboarding;
 }
 export interface Contribution {
   id: string; projectId: string; projectTitle: string; title: string; summary: string;
@@ -24,8 +45,11 @@ export interface CreateBuild {
   isPublic: boolean; skills: string[]; githubRepo?: string;
   createStarterTask?: boolean;
   starterTasks?: ProjectStarterTask[];
+  professionalRole?: ProfessionalRole;
+  rolePlan?: ProjectRolePlan;
+  admissionPolicy?: AdmissionPolicy;
 }
-export interface CreateBuildTask { projectId: string; title: string; description?: string; acceptanceCriteria?: string; isStarterTask: boolean; }
+export interface CreateBuildTask { projectId: string; title: string; description?: string; acceptanceCriteria?: string; isStarterTask: boolean; professionalRole?: ProfessionalRole; }
 export interface BuildActions {
   loadHome(): Promise<void>;
   loadInvitations(): Promise<void>;
@@ -34,11 +58,22 @@ export interface BuildActions {
   loadBuild(projectId: string): Promise<BuildProject>;
   loadContributions(): Promise<void>;
   createBuild(input: CreateBuild): Promise<BuildProject>;
+  loadIndustryScenarios(): Promise<IndustryScenario[]>;
+  startIndustryScenario(input: StartIndustryScenario): Promise<BuildProject>;
+  advanceIndustryScenario(projectId: string, expectedPhase: number): Promise<BuildProject>;
+  saveMemberOnboarding(input: SaveMemberOnboarding): Promise<BuildProject>;
   createTask(input: CreateBuildTask): Promise<void>;
   claimTask(projectId: string, taskId: string): Promise<void>;
   setTaskStatus(projectId: string, taskId: string, status: string): Promise<void>;
-  joinBuild(projectId: string, confirmed?: boolean): Promise<IProjectJoinLoadWarning | undefined>;
-  acceptInvite(projectId: string, inviteId: string): Promise<void>;
+  joinBuild(projectId: string, confirmed?: boolean, professionalRole?: ProfessionalRole): Promise<IProjectJoinLoadWarning | undefined>;
+  acceptInvite(projectId: string, inviteId: string, professionalRole?: ProfessionalRole): Promise<void>;
+  setMyProfessionalRole(projectId: string, professionalRole: ProfessionalRole): Promise<void>;
+  requestJoin(projectId: string, professionalRole: ProfessionalRole, confirmed?: boolean): Promise<IProjectJoinLoadWarning | undefined>;
+  loadJoinRequests(projectId: string): Promise<ProjectJoinRequest[]>;
+  loadMyJoinRequests(): Promise<ProjectJoinRequest[]>;
+  reviewJoinRequest(projectId: string, requestId: string, approve: boolean, reason?: string): Promise<void>;
+  withdrawJoinRequest(projectId: string, requestId: string, refreshBuild?: boolean): Promise<void>;
+  setAdmissionPolicy(projectId: string, admissionPolicy: AdmissionPolicy): Promise<void>;
 }
 export const INITIAL_STATE: BuildState = { isPending: false, error: "", developerId: "", mine: [], teams: [], contributions: [], invitations: [] };
 export const BuildStateContext = createContext<BuildState>(INITIAL_STATE);

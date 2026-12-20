@@ -18,6 +18,13 @@ public interface IDeveloperProjectAppService : IApplicationService
     Task<AiGeneratedProjectSpecDto> AiGenerateProjectSpec(AiGenerateProjectSpecInput input);
     Task<ProjectJoinLoadWarningDto> GetJoinProjectLoadWarning(GetDeveloperProjectInput input);
     Task<DeveloperProjectDto> JoinProject(JoinDeveloperProjectInput input);
+    Task<DeveloperProjectDto> SetMyProfessionalRole(SetProfessionalRoleInput input);
+    Task<ProjectJoinRequestDto> RequestJoin(JoinDeveloperProjectInput input);
+    Task<List<ProjectJoinRequestDto>> GetJoinRequests(GetDeveloperProjectInput input);
+    Task<List<ProjectJoinRequestDto>> GetMyJoinRequests();
+    Task<ProjectJoinRequestDto> ReviewJoinRequest(ReviewJoinRequestInput input);
+    Task<ProjectJoinRequestDto> WithdrawJoinRequest(WithdrawJoinRequestInput input);
+    Task<DeveloperProjectDto> SetAdmissionPolicy(SetAdmissionPolicyInput input);
     Task<DeveloperProjectDto> LeaveProject(LeaveProjectInput input);
     Task DeleteProject(GetDeveloperProjectInput input);
     Task<DeveloperProjectDto> RemoveProjectMember(RemoveProjectMemberInput input);

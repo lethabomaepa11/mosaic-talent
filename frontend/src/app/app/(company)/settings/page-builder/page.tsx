@@ -161,21 +161,20 @@ const PageBuilder = () => {
   const [chatPrompt, setChatPrompt] = useState("");
   const [chatMessages, setChatMessages] = useState<string[]>([]);
   const [aiLoading, setAiLoading] = useState(false);
+  const [previousJobsPage, setPreviousJobsPage] = useState<typeof publicJobsPage | null>(null);
+
+  if (publicJobsPage && publicJobsPage !== previousJobsPage) {
+    setPreviousJobsPage(publicJobsPage);
+    setBlocks(parseBlocks(publicJobsPage.layoutJson));
+    setFormFields(parseFormFields(publicJobsPage.applicationFormJson));
+    setThemeColor(publicJobsPage.primaryColor || "#D4AF37");
+  }
 
   useEffect(() => {
     if (isCompanyTenant) {
       void getMyJobsPageSettings();
     }
   }, [isCompanyTenant]);
-
-  useEffect(() => {
-    if (!publicJobsPage) {
-      return;
-    }
-    setBlocks(parseBlocks(publicJobsPage.layoutJson));
-    setFormFields(parseFormFields(publicJobsPage.applicationFormJson));
-    setThemeColor(publicJobsPage.primaryColor || "#D4AF37");
-  }, [publicJobsPage]);
 
   const selectedBlock = useMemo(() => blocks.find((block) => block.id === selectedId), [blocks, selectedId]);
   const hasFormBlock = useMemo(() => blocks.some((block) => block.type === "form"), [blocks]);

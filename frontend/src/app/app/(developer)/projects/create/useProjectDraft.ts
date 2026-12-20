@@ -20,6 +20,7 @@ export const useProjectDraft = (form: FormInstance) => {
     void fetchMyProfile().then(profile => {
       if (!active || !profile || profile.userId !== user?.userId) return;
       const defaults = { skills: profile.skills.join(", "), estimatedHoursPerWeek: profile.weeklyHours ?? 4,
+        professionalRole: profile.careerAspiration === 0 ? undefined : profile.careerAspiration,
         purpose: profile.collaborationIntent ?? 0, teamTimeZone: profile.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone };
       for (const [name, value] of Object.entries(defaults)) {
         if (!(name in cached) && !form.isFieldTouched(name)) form.setFieldValue(name, value);

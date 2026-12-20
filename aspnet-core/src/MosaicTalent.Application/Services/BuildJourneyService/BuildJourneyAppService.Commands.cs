@@ -2,6 +2,7 @@ using Abp.Timing;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using MosaicTalent.Domains.Developers;
+using MosaicTalent.Domains.Careers;
 using MosaicTalent.Domains.Projects;
 using MosaicTalent.Services.BuildJourneyService.DTO;
 using MosaicTalent.Services.DeveloperProjectService.DTO;
@@ -32,7 +33,7 @@ public partial class BuildJourneyAppService
             await SaveTask(new CreateBuildTaskInput
             {
                 ProjectId = project.Id, Title = starter.Title, Description = starter.Description,
-                AcceptanceCriteria = starter.AcceptanceCriteria, IsStarterTask = true
+                AcceptanceCriteria = starter.AcceptanceCriteria, IsStarterTask = true, ProfessionalRole = starter.ProfessionalRole
             });
         }
         if (starterTasks.Count == 0 && input.CreateStarterTask && !string.IsNullOrWhiteSpace(project.FirstOutcome))
@@ -57,10 +58,13 @@ public partial class BuildJourneyAppService
 
     private async Task SaveTask(CreateBuildTaskInput input)
     {
+        if (input.ProfessionalRole == CareerRole.OpenToAnything || (input.ProfessionalRole.HasValue && !Enum.IsDefined(input.ProfessionalRole.Value)))
+            throw new UserFriendlyException("Choose a specific professional role or leave the task open to everyone.");
         var created = await _projectService.AddProjectTask(input);
         var task = await _tasks.GetAsync(Guid.Parse(created.Id));
         task.AcceptanceCriteria = input.AcceptanceCriteria?.Trim();
         task.IsStarterTask = input.IsStarterTask;
+        task.ProfessionalRole = input.ProfessionalRole;
         await CurrentUnitOfWork.SaveChangesAsync();
     }
 

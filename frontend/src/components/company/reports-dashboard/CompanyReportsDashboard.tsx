@@ -146,6 +146,8 @@ const CompanyReportsDashboard = () => {
         .join("|"),
     [jobs],
   );
+  const isLoading =
+    jobSignature !== "" && (loading || loadedSignature !== jobSignature);
 
   useEffect(() => {
     if (!isCompanyTenant) {
@@ -153,8 +155,6 @@ const CompanyReportsDashboard = () => {
     }
 
     if (!jobSignature) {
-      setApplications([]);
-      setLoading(false);
       return;
     }
 
@@ -163,7 +163,6 @@ const CompanyReportsDashboard = () => {
     }
 
     const load = async () => {
-      setLoading(true);
       const buckets: IJobApplication[] = [];
       for (const job of jobs) {
         try {
@@ -622,7 +621,7 @@ const CompanyReportsDashboard = () => {
     return null;
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className={styles.emptyWrap}>
         <Spin size="large" />

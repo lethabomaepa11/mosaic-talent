@@ -1,4 +1,5 @@
 using MosaicTalent.Services.DeveloperProjectService.DTO;
+using MosaicTalent.Domains.Careers;
 using Abp.UI;
 using System;
 using System.Collections.Generic;
@@ -20,12 +21,13 @@ public partial class DeveloperProjectAppService
                " Do not default to intermediate and 20 hours. Infer difficulty/hours from project scope and justify in reasons." +
                " Use arrays for list fields. milestones must be an array of objects with name, etaWeeks, deliverables." +
                (string.IsNullOrEmpty(mode) ? "" :
-                   " Add firstOutcome and starterTasks (1-5 objects with title, description, acceptanceCriteria)." +
+                   " Add firstOutcome and starterTasks (1-5 objects with title, description, acceptanceCriteria, optional professionalRole)." +
+                   " professionalRole can be 1 for Business Analyst, 2 for Software Developer, 3 for QA Tester; omit when any participant can take the task." +
                    " Each acceptanceCriteria is a string of concrete setup, action and expected-result test cases." +
                    (mode switch
                    {
-                       "solo" => " Plan a small, ordered project for one developer.",
-                       "group" => " Design at least two independently claimable parallel tasks with clear interfaces.",
+                       "solo" => " Plan a small, ordered project for one participant, focusing on their chosen role where supplied.",
+                       "group" => " Design at least two independently claimable parallel tasks with clear interfaces and cover relevant multidisciplinary responsibilities.",
                        "repair" when usesStarter => " Write a repair issue for the provided Node.js starter." +
                            " readFilter in filter.mjs forgets to return the saved status; acceptance.mjs covers" +
                            " restoring open and closed, defaulting to all, rejecting unknown values, and unavailable storage." +
@@ -53,11 +55,16 @@ public partial class DeveloperProjectAppService
 
         return tasks.EnumerateArray().Take(12)
             .Where(task => task.ValueKind == JsonValueKind.Object)
-            .Select(task => new ProjectStarterTaskDto
+            .Select(task =>
             {
-                Title = Limit(ReadString(task, "title"), 160),
-                Description = Limit(ReadString(task, "description"), 2000),
-                AcceptanceCriteria = Limit(ReadString(task, "acceptanceCriteria"), 2000)
+                var role = ReadInt(task, "professionalRole", 0);
+                return new ProjectStarterTaskDto
+                {
+                    Title = Limit(ReadString(task, "title"), 160),
+                    Description = Limit(ReadString(task, "description"), 2000),
+                    AcceptanceCriteria = Limit(ReadString(task, "acceptanceCriteria"), 2000),
+                    ProfessionalRole = role is >= 1 and <= 3 ? (CareerRole)role : null,
+                };
             })
             .Where(task => task.Title.Length > 0 && task.Description.Length > 0 && task.AcceptanceCriteria.Length > 0)
             .DistinctBy(task => task.Title, StringComparer.OrdinalIgnoreCase)

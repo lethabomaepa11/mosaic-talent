@@ -3,6 +3,7 @@
 import { PropsWithChildren, useContext, useReducer } from "react";
 import axios, { AxiosError } from "axios";
 import { getAxiosInstance } from "@/utils/axiosInstance";
+import type { ProfessionalRole } from "@/lib/careerRoles";
 import {
   addTaskError,
   addTaskPending,
@@ -130,7 +131,10 @@ const normalizeProject = (input: Partial<IProject>): IProject => ({
   description: input.description ?? "",
   problemStatement: input.problemStatement ?? "",
   isPublic: Boolean(input.isPublic),
+  admissionPolicy: input.admissionPolicy ?? (input.isPublic ? 0 : 2),
+  myJoinRequest: input.myJoinRequest ?? undefined,
   maxMembers: input.maxMembers == null ? undefined : Number(input.maxMembers),
+  roleSlots: input.roleSlots ?? [],
   difficulty: normalizeDifficulty(input.difficulty),
   estimatedHoursPerWeek: Number(input.estimatedHoursPerWeek ?? 6),
   workloadScore: Number(input.workloadScore ?? 0),
@@ -149,6 +153,7 @@ const normalizeProject = (input: Partial<IProject>): IProject => ({
     userName: member.userName ?? "",
     avatar: member.avatar ?? "",
     role: normalizeMemberRole(member.role),
+    professionalRole: member.professionalRole ?? undefined,
     isMentor: Boolean(member.isMentor),
   })),
   tasks: (input.tasks ?? []).map(normalizeTask),
@@ -546,13 +551,14 @@ export const ProjectProvider = ({ children }: PropsWithChildren) => {
     }
   };
 
-  const joinProject = async (projectId: string, confirmHighWorkload = false) => {
+  const joinProject = async (projectId: string, confirmHighWorkload = false, professionalRole?: ProfessionalRole) => {
     dispatch(joinProjectPending());
 
     try {
       const res = await instance.post(`${ENDPOINT}/JoinProject`, {
         projectId,
         confirmHighWorkload,
+        ...(professionalRole !== undefined ? { professionalRole } : {}),
       });
       const project = normalizeProject((res.data?.result ?? {}) as Partial<IProject>);
       dispatch(joinProjectSuccess());
@@ -831,11 +837,12 @@ export const ProjectProvider = ({ children }: PropsWithChildren) => {
     }
   };
 
-  const acceptProjectInvite = async (projectId: string, inviteId: string) => {
+  const acceptProjectInvite = async (projectId: string, inviteId: string, professionalRole?: ProfessionalRole) => {
     try {
       const res = await instance.post(`${ENDPOINT}/AcceptProjectInvite`, {
         projectId,
         inviteId,
+        ...(professionalRole !== undefined ? { professionalRole } : {}),
       });
       await Promise.all([fetchMyProjects(), fetchOpenProjects()]);
       return normalizeProjectInvite(

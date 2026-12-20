@@ -136,6 +136,16 @@ export const useStyles = createStyles(({ token, css }) => ({
     display: grid;
     gap: ${token.marginXS}px;
   `,
+  scenarioChoices: css`
+    min-width: 0;
+    border: 1px solid ${token.colorBorderSecondary};
+    border-radius: ${token.borderRadius}px;
+    padding: ${token.paddingSM}px;
+    display: grid;
+    gap: ${token.marginXS}px;
+    legend { font-weight: 500; width: auto; padding: 0 ${token.paddingXS}px; }
+    .ant-radio-group { display: flex; flex-wrap: wrap; gap: ${token.marginXS}px; }
+  `,
   fullWidth: css`
     width: 100%;
   `,
