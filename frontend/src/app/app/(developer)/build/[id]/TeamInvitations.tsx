@@ -27,7 +27,7 @@ export const TeamInvitations = ({ projectId }: { projectId: string }) => {
     let active = true;
     void getProjectInvites(projectId).then(items => { if (active) setInvites(items); }).catch(() => { if (active) setFailure("Pending invitations could not be loaded."); });
     return () => { active = false; };
-  }, [getProjectInvites, projectId]);
+  }, [projectId]);
   useEffect(() => {
     let active = true;
     if (query.trim().length < 2) return () => { active = false; };
@@ -38,7 +38,7 @@ export const TeamInvitations = ({ projectId }: { projectId: string }) => {
         .finally(() => { if (active) setSearching(false); });
     }, 300);
     return () => { active = false; clearTimeout(timer); };
-  }, [query, searchPublicDevelopers]);
+  }, [query]);
   const visibleResults = query.trim().length < 2 ? [] : results;
   const handleSearch = (value: string) => {
     setQuery(value);

@@ -126,7 +126,7 @@ export const useProjectRepository = (form: FormInstance, enabled: boolean) => {
         if (active) setGithubContextLoaded(true);
       });
     return () => { active = false; };
-  }, [enabled, fetchGithubContext, applyGithubContext, reportGithubContextError]);
+  }, [enabled]);
 
   useEffect(() => {
     let active = true;
@@ -160,7 +160,7 @@ export const useProjectRepository = (form: FormInstance, enabled: boolean) => {
       window.history.replaceState({}, "", nextUrl);
     }
     return () => { active = false; };
-  }, [fetchGithubContext, applyGithubContext, reportGithubContextError]);
+  }, []);
 
   useEffect(() => {
     const selectedRepo = githubRepos.find((repo) => (repo.fullName || repo.name) === selectedGithubRepo);
@@ -207,7 +207,7 @@ export const useProjectRepository = (form: FormInstance, enabled: boolean) => {
     return () => {
       isActive = false;
     };
-  }, [selectedGithubRepo, selectedRepoUrl, githubConnection.isConnected, scanRepoSafetyByGithubUrl]);
+  }, [selectedGithubRepo, selectedRepoUrl, githubConnection.isConnected]);
 
   const handleConnectGithub = async () => {
     try {

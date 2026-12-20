@@ -57,7 +57,7 @@ const ProjectReviewsPage = () => {
         if (active) setLoadedProjectId(projectId);
       });
     return () => { active = false; };
-  }, [fetchProjectPeerReviews, projectId]);
+  }, [projectId]);
 
   const activeProjectReview = useMemo(() => {
     if (

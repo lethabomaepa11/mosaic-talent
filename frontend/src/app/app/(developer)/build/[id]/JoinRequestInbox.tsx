@@ -34,7 +34,7 @@ export const JoinRequestInbox = ({ projectId, canApprove }: { projectId: string;
         }
       });
     return () => { active = false; };
-  }, [loadJoinRequests, projectId]);
+  }, [projectId]);
   const decide = async () => {
     if (!decision || busy) return;
     setBusy(true); setFailure("");

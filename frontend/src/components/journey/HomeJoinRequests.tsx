@@ -31,7 +31,7 @@ export const HomeJoinRequests = () => {
         if (active) setFailure("Join requests could not be loaded.");
       });
     return () => { active = false; };
-  }, [loadMyJoinRequests]);
+  }, []);
   const withdraw = async (request: ProjectJoinRequest) => {
     if (busy) return;
     setBusy(request.id);

@@ -271,7 +271,7 @@ const ProjectDetailPage = () => {
         setRepoGuardianResolvedUrl(githubUrl);
       });
     return () => { isActive = false; };
-  }, [project?.githubRepo, scanRepoGuardian]);
+  }, [project?.githubRepo]);
 
   useEffect(() => {
     if (!projectId || !project?.githubRepo) {
@@ -302,7 +302,7 @@ const ProjectDetailPage = () => {
     return () => {
       isActive = false;
     };
-  }, [projectId, project?.githubRepo, scanRepoSafety]);
+  }, [projectId, project?.githubRepo]);
 
   const isMember = useMemo(() => {
     return myProjects.some((item) => item.id === projectId);
@@ -526,7 +526,7 @@ const ProjectDetailPage = () => {
         if (active) setMeetingsForKey(key);
       });
     return () => { active = false; };
-  }, [projectId, isMember, getProjectMeetings]);
+  }, [projectId, isMember]);
   useEffect(() => {
     if (!projectId) return;
     let active = true;
@@ -544,7 +544,7 @@ const ProjectDetailPage = () => {
         }
       });
     return () => { active = false; };
-  }, [projectId, currentUser?.userName, getProjectInvites]);
+  }, [projectId, currentUser?.userName]);
 
 
   const handleFillTeam = async () => {

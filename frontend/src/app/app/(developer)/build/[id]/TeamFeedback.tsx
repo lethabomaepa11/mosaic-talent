@@ -30,7 +30,7 @@ export const TeamFeedback = ({ projectId }: { projectId: string }) => {
         if (active) setFailure("Peer feedback availability could not be loaded.");
       });
     return () => { active = false; };
-  }, [fetchProjectPeerReviews, projectId]);
+  }, [projectId]);
   const request = async () => {
     if (busy) return;
     setBusy(true);
