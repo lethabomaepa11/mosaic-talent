@@ -83,6 +83,20 @@ const setupProfileRoutes = async (page: Page) => {
           level: 3,
           nextLevelPoints: 300,
           progressPercent: 80,
+          careerProgression: {
+            currentStage: "junior",
+            nextStage: "intermediate",
+            mentorEligible: false,
+            milestones: [
+              { code: "trainee", name: "Trainee", responsibility: "Learn with a team", earned: true, requirements: [] },
+              { code: "junior", name: "Junior", responsibility: "Deliver defined tasks", earned: true, requirements: [] },
+              { code: "intermediate", name: "Intermediate", responsibility: "Review teammates' work", earned: false,
+                nextAction: "Complete your next team project.", requirements: [{ label: "Completed projects", current: 1, target: 2 }] },
+              { code: "senior", name: "Senior", responsibility: "Guide teammates", earned: false, requirements: [] },
+              { code: "lead", name: "Lead", responsibility: "Coordinate delivery", earned: false, requirements: [] },
+              { code: "mentor", name: "Mentor", responsibility: "Onboard new members", earned: false, requirements: [] },
+            ],
+          },
           badges: [
             {
               code: "first_contribution",
@@ -166,7 +180,17 @@ test("renders AI learning path recommendations from profile data", async ({ page
   await expect(page.getByText("280 pts")).toBeVisible();
   await expect(page.getByText("First Contribution")).toBeVisible();
 
-  await page.getByRole("tab", { name: "Learning Path" }).click();
+  await page.getByRole("button", { name: "View career roadmap" }).click();
+  const roadmap = page.getByRole("region", { name: "Career progression roadmap" });
+  await expect(roadmap.getByText("Current stage", { exact: true })).toBeVisible();
+  await expect(roadmap.getByText("How to unlock Intermediate")).toBeVisible();
+  await expect(roadmap.getByText("1 / 2", { exact: true })).toBeVisible();
+  await expect(roadmap.getByText("Mentor", { exact: true })).toBeVisible();
+  await expect(roadmap.getByRole("link", { name: "Find your next project" })).toHaveAttribute("href", "/app/explore");
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
   await expect(page.locator("[data-ai-section='learning-path']")).toBeVisible();
   await expect(page.getByText("Path built from your current profile and role targets.")).toBeVisible();
   await expect(
