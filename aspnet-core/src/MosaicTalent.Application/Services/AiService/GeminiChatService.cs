@@ -37,7 +37,8 @@ public class GeminiChatService : IGeminiChatService, ITransientDependency
         }
 
         var apiKey = _configuration["Gemini:ApiKey"];
-        var model = _configuration["Gemini:Model"] ?? "gemini-helium";
+        var model = string.IsNullOrWhiteSpace(_configuration["Gemini:Model"])
+            ? AiProviderDefaults.GeminiModel : _configuration["Gemini:Model"].Trim();
         var payload = new
         {
             systemInstruction = new { parts = new[] { new { text = systemPrompt } } },
@@ -52,6 +53,7 @@ public class GeminiChatService : IGeminiChatService, ITransientDependency
             HttpMethod.Post,
             $"{GeminiEndpoint}/{Uri.EscapeDataString(model)}:generateContent");
         request.Headers.TryAddWithoutValidation("x-goog-api-key", apiKey);
+        request.Headers.UserAgent.ParseAdd(AiProviderDefaults.UserAgent);
         request.Content = new StringContent(
             JsonSerializer.Serialize(payload),
             Encoding.UTF8,
@@ -62,7 +64,7 @@ public class GeminiChatService : IGeminiChatService, ITransientDependency
             using var response = await client.SendAsync(request);
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("Gemini returned non-success status: {StatusCode}", response.StatusCode);
+                _logger.LogWarning("Gemini model {Model} returned non-success status: {StatusCode}", model, response.StatusCode);
                 return null;
             }
 
@@ -76,19 +78,19 @@ public class GeminiChatService : IGeminiChatService, ITransientDependency
             }
 
             var parts = candidates[0].GetProperty("content").GetProperty("parts");
+            var content = new StringBuilder();
             foreach (var part in parts.EnumerateArray())
             {
+                if (part.TryGetProperty("thought", out var thought) && thought.ValueKind == JsonValueKind.True)
+                    continue;
                 if (part.TryGetProperty("text", out var text))
                 {
-                    var content = text.GetString();
-                    if (!string.IsNullOrWhiteSpace(content))
-                    {
-                        return content;
-                    }
+                    content.Append(text.GetString());
                 }
             }
 
-            return null;
+            var result = content.ToString();
+            return string.IsNullOrWhiteSpace(result) ? null : result;
         }
         catch (Exception ex)
         {

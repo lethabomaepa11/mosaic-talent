@@ -41,6 +41,7 @@ public class GeminiChatService_Tests
         result.ShouldBe("{\"title\":\"A new scenario\"}");
         handler.RequestUri.ShouldBe("https://generativelanguage.googleapis.com/v1beta/models/test-model:generateContent");
         handler.ApiKey.ShouldBe("test-api-key");
+        handler.UserAgent.ShouldBe("MosaicTalent/1.0");
         handler.RequestBody.ShouldContain("\"responseMimeType\":\"application/json\"");
         handler.RequestBody.ShouldContain("system instruction");
         handler.RequestBody.ShouldContain("create a scenario");
@@ -68,6 +69,20 @@ public class GeminiChatService_Tests
             Substitute.For<ILogger<GeminiChatService>>());
 
         (await configured.TryCompleteAsync("system", "user")).ShouldBeNull();
+        handler.RequestUri.ShouldBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent");
+    }
+
+    [Fact]
+    public async Task Ignores_thought_parts_and_combines_candidate_text()
+    {
+        var handler = new StubHandler(HttpStatusCode.OK,
+            """{"candidates":[{"content":{"parts":[{"thought":true,"text":"internal reasoning"},{"text":"{\"title\":"},{"text":"\"scenario\"}"}]}}]}""");
+        var factory = Substitute.For<IHttpClientFactory>();
+        factory.CreateClient(Arg.Any<string>()).Returns(new HttpClient(handler));
+        var service = new GeminiChatService(factory,
+            new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string> { ["Gemini:ApiKey"] = "test-key" }).Build(),
+            Substitute.For<ILogger<GeminiChatService>>());
+        (await service.TryCompleteAsync("system", "user")).ShouldBe("{\"title\":\"scenario\"}");
     }
 
     private sealed class StubHandler(HttpStatusCode statusCode, string responseBody) : HttpMessageHandler
@@ -75,6 +90,7 @@ public class GeminiChatService_Tests
         public string RequestUri { get; private set; }
         public string ApiKey { get; private set; }
         public string RequestBody { get; private set; }
+        public string UserAgent { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
@@ -82,6 +98,7 @@ public class GeminiChatService_Tests
         {
             RequestUri = request.RequestUri.ToString();
             ApiKey = request.Headers.GetValues("x-goog-api-key").Single();
+            UserAgent = request.Headers.UserAgent.ToString();
             RequestBody = await request.Content.ReadAsStringAsync(cancellationToken);
             return new HttpResponseMessage(statusCode)
             {
