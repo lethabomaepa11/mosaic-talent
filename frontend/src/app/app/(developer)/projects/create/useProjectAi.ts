@@ -7,6 +7,7 @@ import type { AiProjectMode } from "@/providers/project-provider/context";
 import { buildMarkdownFromTitlePrompt, buildMarkdownPolishPrompt,
   buildSkillsFromContextPrompt, buildSkillsPolishPrompt, normalizeSkills, skillsToFieldValue } from "./aiPromptHelpers";
 import { DIFFICULTY_OPTIONS } from "./projectOptions";
+import { professionalRoleLabel } from "@/lib/careerRoles";
 
 export const useProjectAi = (form: FormInstance, saveDraft: () => void) => {
   const [isGeneratingSpec, setIsGeneratingSpec] = useState(false);
@@ -42,10 +43,12 @@ export const useProjectAi = (form: FormInstance, saveDraft: () => void) => {
   const handleGenerateProject = async () => {
     const usesStarter = mode === "repair" && !form.getFieldValue("githubRepo");
     const difficulty = DIFFICULTY_OPTIONS.find(option => option.value === form.getFieldValue("difficulty"))?.label;
+    const role = form.getFieldValue("professionalRole");
     const prompt = [
       aiPrompt.trim(),
       `Skills or stack: ${String(skillsValue ?? "").slice(0, 60)}`,
       `Level: ${difficulty ?? "beginner"}`,
+      role ? `Career role: ${professionalRoleLabel(role)}` : "",
       `Title: ${String(titleValue ?? "").slice(0, 40)}`,
     ].filter(Boolean).join("\n");
     const suggestion = await runAiSpec(prompt, mode);

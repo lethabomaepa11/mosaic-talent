@@ -1,4 +1,5 @@
-import { Button, Form, Input, Typography } from "antd";
+import { Button, Form, Input, Select, Typography } from "antd";
+import { PROFESSIONAL_ROLES } from "@/lib/careerRoles";
 import { useStyles } from "./style";
 
 export function ProjectStarterTasks() {
@@ -21,6 +22,9 @@ export function ProjectStarterTasks() {
               <Form.Item name={[name, "acceptanceCriteria"]} label="Acceptance tests"
                 rules={[{ required: true, whitespace: true, max: 2000 }]}>
                 <Input.TextArea autoSize maxLength={2000} />
+              </Form.Item>
+              <Form.Item name={[name, "professionalRole"]} label="Professional role (optional)">
+                <Select allowClear virtual={false} options={PROFESSIONAL_ROLES} placeholder="Open to any role" />
               </Form.Item>
               <Button onClick={() => remove(name)}>Remove task {name + 1}</Button>
             </section>

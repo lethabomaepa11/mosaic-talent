@@ -34,6 +34,7 @@ public class Project : FullAuditedEntity<Guid>, IMustHaveTenant
     public string TeamTimeZone { get; set; }
 
     public bool IsPublic { get; set; } = true;
+    public ProjectAdmissionPolicy? AdmissionPolicy { get; set; }
 
     [Range(2, 8)]
     public int? MaxMembers { get; set; }
@@ -58,4 +59,16 @@ public class Project : FullAuditedEntity<Guid>, IMustHaveTenant
     public string LastUnsafeAlertCommitSha { get; set; }
 
     public ProjectType Type { get; set; }
+
+    public int? BusinessAnalystSlots { get; set; }
+    public int? SoftwareDeveloperSlots { get; set; }
+    public int? QualityAssuranceSlots { get; set; }
+    [ConcurrencyCheck]
+    public int RoleRosterVersion { get; set; }
+
+    [MaxLength(80)]
+    public string ScenarioKey { get; set; }
+    public bool ScenarioPlanningOnly { get; set; }
+    [ConcurrencyCheck]
+    public ScenarioPhase? ScenarioPhase { get; set; }
 }

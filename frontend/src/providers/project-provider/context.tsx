@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext } from "react";
+import type { ProfessionalRole, ProjectRoleSlot } from "@/lib/careerRoles";
+import type { AdmissionPolicy, ProjectJoinRequest } from "@/lib/projectAdmission";
 
 export interface IProjectMember {
   id: string;
@@ -8,6 +10,7 @@ export interface IProjectMember {
   userName?: string;
   avatar: string;
   role: "lead" | "member";
+  professionalRole?: ProfessionalRole;
   isMentor?: boolean;
 }
 
@@ -26,6 +29,8 @@ export interface IProject {
   description: string;
   problemStatement: string;
   isPublic: boolean;
+  admissionPolicy?: AdmissionPolicy;
+  myJoinRequest?: ProjectJoinRequest;
   maxMembers?: number;
   difficulty: "beginner" | "intermediate" | "advanced" | "expert";
   estimatedHoursPerWeek: number;
@@ -40,6 +45,7 @@ export interface IProject {
   matchInsight?: string;
   learningOutcomes?: string[];
   members: IProjectMember[];
+  roleSlots?: ProjectRoleSlot[];
   tasks: IProjectTask[];
 }
 
@@ -199,6 +205,7 @@ export interface IProjectJoinLoadWarning {
 export type AiProjectMode = "solo" | "group" | "repair";
 
 export interface ProjectStarterTask {
+  professionalRole?: ProfessionalRole;
   title: string;
   description: string;
   acceptanceCriteria: string;
@@ -287,6 +294,7 @@ export interface IProjectActionContext {
   joinProject: (
     projectId: string,
     confirmHighWorkload?: boolean,
+    professionalRole?: ProfessionalRole,
   ) => Promise<IProject | undefined>;
   leaveProject: (projectId: string, reason: string) => Promise<IProject | undefined>;
   deleteProject: (projectId: string) => Promise<void>;
@@ -338,6 +346,7 @@ export interface IProjectActionContext {
   acceptProjectInvite: (
     projectId: string,
     inviteId: string,
+    professionalRole?: ProfessionalRole,
   ) => Promise<IProjectInvite | undefined>;
   rejectProjectInvite: (
     projectId: string,

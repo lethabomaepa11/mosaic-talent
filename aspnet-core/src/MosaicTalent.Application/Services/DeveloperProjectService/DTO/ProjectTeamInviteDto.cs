@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using MosaicTalent.Domains.Careers;
 
 namespace MosaicTalent.Services.DeveloperProjectService.DTO;
 
@@ -24,6 +25,7 @@ public class AcceptProjectInviteInput
 
     [Required]
     public Guid InviteId { get; set; }
+    [Required, EnumDataType(typeof(CareerRole))] public CareerRole? ProfessionalRole { get; set; }
 }
 
 public class RejectProjectInviteInput

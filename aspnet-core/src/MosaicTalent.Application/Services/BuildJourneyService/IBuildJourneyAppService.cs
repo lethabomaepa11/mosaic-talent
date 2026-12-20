@@ -11,6 +11,10 @@ public interface IBuildJourneyAppService : IApplicationService
     Task<BuildHomeDto> GetHome();
     Task<BuildProjectDto> GetBuild(GetDeveloperProjectInput input);
     Task<BuildProjectDto> CreateBuild(CreateBuildInput input);
+    Task<List<IndustryScenarioDto>> GetIndustryScenarios();
+    Task<BuildProjectDto> StartIndustryScenario(StartIndustryScenarioInput input);
+    Task<BuildProjectDto> AdvanceIndustryScenario(AdvanceIndustryScenarioInput input);
+    Task<BuildProjectDto> SaveMemberOnboarding(SaveMemberOnboardingInput input);
     Task<BuildProjectDto> CreateTask(CreateBuildTaskInput input);
     Task<BuildProjectDto> ClaimTask(ClaimBuildTaskInput input);
     Task<BuildProjectDto> SetTaskStatus(UpdateProjectTaskStatusInput input);

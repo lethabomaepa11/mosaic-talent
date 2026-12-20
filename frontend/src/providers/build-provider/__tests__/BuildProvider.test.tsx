@@ -54,4 +54,45 @@ describe("Build journey provider",()=>{
     const {result}=setup();await act(()=>result.current.actions.acceptInvite("build-1","invite-1"));expect(api.post).toHaveBeenCalledWith("/api/services/app/DeveloperProject/AcceptProjectInvite",{projectId:"build-1",inviteId:"invite-1"});
     api.post.mockRejectedValue(new Error("expired"));await act(async()=>{await expect(result.current.actions.acceptInvite("build-1","invite-1")).rejects.toThrow("expired");});
   });
+  it("loads the scenario catalog and persists launch and phase updates through the backend", async () => {
+    const scenario = { key: "retail-inventory-v1", title: "Inventory", brief: "Stock discrepancies", roleSlots: [], stakeholderFacts: [], expectedOutcomes: [] };
+    api.get.mockResolvedValueOnce(ok([scenario]));
+    const progress = { scenario, planningOnly: true, phase: 0 };
+    api.post.mockResolvedValueOnce(ok({ ...envelope, industryScenario: progress }));
+    api.post.mockResolvedValueOnce(ok({ ...envelope, industryScenario: { ...progress, phase: 1 } }));
+    const { result } = setup();
+    await act(async () => { expect(await result.current.actions.loadIndustryScenarios()).toEqual([scenario]); });
+    expect(api.get).toHaveBeenCalledWith("/api/services/app/BuildJourney/GetIndustryScenarios");
+    const input = { scenarioKey: scenario.key, solo: true, planningOnly: true, isPublic: false, professionalRole: 1 as const };
+    await act(async () => { await result.current.actions.startIndustryScenario(input); });
+    expect(api.post).toHaveBeenCalledWith("/api/services/app/BuildJourney/StartIndustryScenario", input);
+    expect(result.current.state.selected?.industryScenario?.phase).toBe(0);
+    await act(async () => { await result.current.actions.advanceIndustryScenario("build-1", 0); });
+    expect(api.post).toHaveBeenCalledWith("/api/services/app/BuildJourney/AdvanceIndustryScenario", { projectId: "build-1", expectedPhase: 0 });
+    expect(result.current.state.selected?.industryScenario?.phase).toBe(1);
+    api.post.mockRejectedValue(new Error("phase changed"));
+    await act(async () => { await expect(result.current.actions.advanceIndustryScenario("build-1", 1)).rejects.toThrow("phase changed"); });
+    expect(result.current.state.selected?.industryScenario?.phase).toBe(1);
+  });
+  it("preserves explicit workload consent and the selected role when requesting admission", async () => {
+    const { result } = setup();
+    api.get.mockResolvedValueOnce(ok({ shouldWarn: true, message: "Check your commitments" })).mockResolvedValue(ok(envelope));
+    await act(async () => { expect((await result.current.actions.requestJoin("build-1", 3))?.shouldWarn).toBe(true); });
+    expect(api.post).not.toHaveBeenCalled();
+    await act(async () => { await result.current.actions.requestJoin("build-1", 3, true); });
+    expect(api.post).toHaveBeenCalledWith("/api/services/app/DeveloperProject/RequestJoin", { projectId: "build-1", professionalRole: 3, confirmHighWorkload: true });
+    api.post.mockRejectedValueOnce(new Error("role filled"));
+    await act(async () => { await expect(result.current.actions.requestJoin("build-1", 3, true)).rejects.toThrow("role filled"); });
+  });
+  it("saves the onboarding checklist through the backend and keeps updated progress", async () => {
+    const { result } = setup();
+    const progress = { reviewedProjectBrief: true, reviewedTeam: true, reviewedResources: true, acceptedProfessionalRole: true, firstTaskId: "task-1" };
+    api.post.mockResolvedValueOnce(ok({ ...envelope, memberOnboarding: { ...progress, completedAtUtc: "2026-12-20" } }));
+    await act(async () => { await result.current.actions.saveMemberOnboarding({ ...progress, projectId: "build-1", complete: true }); });
+    expect(api.post).toHaveBeenCalledWith("/api/services/app/BuildJourney/SaveMemberOnboarding", { ...progress, projectId: "build-1", complete: true });
+    expect(result.current.state.selected?.memberOnboarding?.completedAtUtc).toBe("2026-12-20");
+    api.post.mockRejectedValueOnce(new Error("task unavailable"));
+    await act(async () => { await expect(result.current.actions.saveMemberOnboarding({ ...progress, projectId: "build-1", complete: true })).rejects.toThrow("task unavailable"); });
+    expect(result.current.state.selected?.memberOnboarding?.completedAtUtc).toBe("2026-12-20");
+  });
 });

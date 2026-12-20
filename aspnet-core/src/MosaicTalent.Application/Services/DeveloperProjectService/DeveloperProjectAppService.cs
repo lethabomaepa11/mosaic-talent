@@ -8,6 +8,7 @@ using MosaicTalent.Authorization.Users;
 using MosaicTalent.Services.AiService;
 using MosaicTalent.Domains.Developers;
 using MosaicTalent.Domains.Projects;
+using MosaicTalent.Domains.Careers;
 using MosaicTalent.Services.GamificationService;
 using MosaicTalent.Services.PeerReviewService;
 using MosaicTalent.Services.DeveloperProjectService.DTO;
@@ -39,6 +40,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
     private readonly IRepository<ProjectMeeting, Guid> _projectMeetingRepository;
     private readonly IRepository<ProjectMeetingReminderPreference, Guid> _projectMeetingReminderPreferenceRepository;
     private readonly IRepository<ProjectTeamInvite, Guid> _projectTeamInviteRepository;
+    private readonly IRepository<ProjectJoinRequest, Guid> _joinRequests;
     private readonly IRepository<DeveloperProfile, Guid> _developerProfileRepository;
     private readonly IRepository<DeveloperProfileSkill, Guid> _developerProfileSkillRepository;
     private readonly IRepository<DeveloperProfileGoal, Guid> _developerProfileGoalRepository;
@@ -59,6 +61,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         IRepository<ProjectMeeting, Guid> projectMeetingRepository,
         IRepository<ProjectMeetingReminderPreference, Guid> projectMeetingReminderPreferenceRepository,
         IRepository<ProjectTeamInvite, Guid> projectTeamInviteRepository,
+        IRepository<ProjectJoinRequest, Guid> joinRequests,
         IRepository<DeveloperProfile, Guid> developerProfileRepository,
         IRepository<DeveloperProfileSkill, Guid> developerProfileSkillRepository,
         IRepository<DeveloperProfileGoal, Guid> developerProfileGoalRepository,
@@ -78,6 +81,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         _projectMeetingRepository = projectMeetingRepository;
         _projectMeetingReminderPreferenceRepository = projectMeetingReminderPreferenceRepository;
         _projectTeamInviteRepository = projectTeamInviteRepository;
+        _joinRequests = joinRequests;
         _developerProfileRepository = developerProfileRepository;
         _developerProfileSkillRepository = developerProfileSkillRepository;
         _developerProfileGoalRepository = developerProfileGoalRepository;
@@ -237,6 +241,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
 
     public async Task<DeveloperProjectDto> CreateProject(CreateDeveloperProjectInput input)
     {
+        var maxMembers = ValidateRolePlan(input);
         var developer = await GetCurrentDeveloper();
         var tenantId = AbpSession.TenantId ?? throw new UserFriendlyException("Tenant context is required.");
         var selectedRepo = (input.GithubRepo ?? string.Empty).Trim();
@@ -275,8 +280,12 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             Title = input.Title.Trim(),
             Description = input.Description.Trim(),
             ProblemStatement = input.ProblemStatement.Trim(),
-            IsPublic = input.IsPublic,
-            MaxMembers = input.MaxMembers,
+            AdmissionPolicy = input.AdmissionPolicy ?? (input.IsPublic ? ProjectAdmissionPolicy.Automatic : ProjectAdmissionPolicy.InvitationOnly),
+            IsPublic = input.AdmissionPolicy.HasValue ? input.AdmissionPolicy != ProjectAdmissionPolicy.InvitationOnly : input.IsPublic,
+            MaxMembers = maxMembers,
+            BusinessAnalystSlots = input.RolePlan?.BusinessAnalyst,
+            SoftwareDeveloperSlots = input.RolePlan?.SoftwareDeveloper,
+            QualityAssuranceSlots = input.RolePlan?.QualityAssurance,
             Difficulty = input.Difficulty,
             EstimatedHoursPerWeek = Math.Clamp(input.EstimatedHoursPerWeek, 1, 40),
             GithubRepo = selectedRepoUrl,
@@ -293,6 +302,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             ProjectId = project.Id,
             DeveloperId = developer.Id,
             Role = MemberRole.Lead,
+            ProfessionalRole = input.ProfessionalRole,
         });
 
         foreach (var skill in normalizedSkills)
@@ -328,6 +338,14 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             throw new UserFriendlyException("Only open projects can be joined.");
         }
 
+        if (EffectiveAdmissionPolicy(project) != ProjectAdmissionPolicy.Automatic && !await _projectTeamInviteRepository.GetAll().AnyAsync(x =>
+                x.ProjectId == project.Id && x.DeveloperId == developer.Id && x.Status == ProjectTeamInviteStatus.Pending))
+        {
+            throw new UserFriendlyException(EffectiveAdmissionPolicy(project) == ProjectAdmissionPolicy.ApprovalRequired
+                ? "Request approval from a project lead before joining."
+                : "An invitation is required to join this private project.");
+        }
+
         var existingMembership = await _projectMemberRepository.GetAll()
             .AnyAsync(x => x.ProjectId == project.Id && x.DeveloperId == developer.Id);
 
@@ -350,13 +368,8 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             throw new UserFriendlyException("Project is already full.");
         }
 
-        await _projectMemberRepository.InsertAsync(new ProjectMember
-        {
-            TenantId = tenantId,
-            ProjectId = project.Id,
-            DeveloperId = developer.Id,
-            Role = MemberRole.Member,
-        });
+        var professionalRole = await ReserveProfessionalRole(project, input.ProfessionalRole);
+        await AddProfessionalMembership(project, developer.Id, professionalRole);
         await CurrentUnitOfWork.SaveChangesAsync();
 
         var pendingInvites = await _projectTeamInviteRepository.GetAll()
@@ -372,6 +385,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             invite.ResponseReason = "Accepted by joining project directly.";
             await _projectTeamInviteRepository.UpdateAsync(invite);
         }
+        await ResolvePendingRequestAfterAdmission(project.Id, developer.Id, professionalRole);
         await CurrentUnitOfWork.SaveChangesAsync();
 
         var existingMeetingIds = await _projectMeetingRepository.GetAll()
@@ -799,6 +813,12 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             .Where(project => !project.MaxMembers.HasValue || project.Members.Count < project.MaxMembers.Value)
             .ToList();
         if (eligibleProjects.Count == 0) return null;
+        if (profile?.CareerAspiration is CareerRole aspiration && aspiration != CareerRole.OpenToAnything)
+        {
+            var roleMatches = eligibleProjects.Where(project => project.RoleSlots.Any(slot =>
+                slot.Role == aspiration && (!slot.Capacity.HasValue || slot.Assigned < slot.Capacity.Value))).ToList();
+            if (roleMatches.Count > 0) eligibleProjects = roleMatches;
+        }
         var sustainableProjects = profile?.WeeklyHours is int hours
             ? eligibleProjects.Where(project => project.EstimatedHoursPerWeek <= hours).ToList()
             : eligibleProjects;
@@ -1034,13 +1054,9 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
                 throw new UserFriendlyException("Project is already full.");
             }
 
-            await _projectMemberRepository.InsertAsync(new ProjectMember
-            {
-                TenantId = tenantId,
-                ProjectId = project.Id,
-                DeveloperId = developer.Id,
-                Role = MemberRole.Member,
-            });
+            var professionalRole = await ReserveProfessionalRole(project, input.ProfessionalRole);
+            await AddProfessionalMembership(project, developer.Id, professionalRole);
+            await ResolvePendingRequestAfterAdmission(project.Id, developer.Id, professionalRole);
         }
 
         invite.Status = ProjectTeamInviteStatus.Accepted;
@@ -1429,7 +1445,12 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             throw new UserFriendlyException("All project tasks must be in Done before completion.");
         }
 
+        if (project.ScenarioPhase.HasValue && project.ScenarioPhase != ScenarioPhase.Review)
+            throw new UserFriendlyException("Advance the industry scenario to review before completing it.");
+
         project.Status = ProjectStatus.Complete;
+        if (project.ScenarioPhase.HasValue)
+            project.ScenarioPhase = ScenarioPhase.Completed;
         await _projectRepository.UpdateAsync(project);
         await CurrentUnitOfWork.SaveChangesAsync();
         await _peerReviewGenerationService.EnsureGeneratedForProject(project.Id, project.TenantId);
@@ -2036,6 +2057,9 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         }
 
         var projectIds = projects.Select(x => x.Id).ToList();
+        var currentDeveloper = await _developerRepository.GetAll().FirstOrDefaultAsync(x => x.UserId == AbpSession.UserId);
+        var ownRequests = currentDeveloper == null ? new List<ProjectJoinRequest>() : await _joinRequests.GetAll()
+            .Where(x => x.DeveloperId == currentDeveloper.Id && projectIds.Contains(x.ProjectId)).ToListAsync();
         var members = await _projectMemberRepository.GetAll()
             .Where(x => projectIds.Contains(x.ProjectId))
             .ToListAsync();
@@ -2077,6 +2101,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
                     UserName = user?.UserName ?? string.Empty,
                     Avatar = user?.AvatarUrl ?? string.Empty,
                     Role = member.Role == MemberRole.Lead ? "lead" : "member",
+                    ProfessionalRole = member.ProfessionalRole,
                     IsMentor = member.IsMentor,
                 };
             }).ToList();
@@ -2105,7 +2130,10 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
                 Description = project.Description,
                 ProblemStatement = project.ProblemStatement,
                 IsPublic = project.IsPublic,
+                AdmissionPolicy = EffectiveAdmissionPolicy(project),
+                MyJoinRequest = ownRequests.Where(request => request.ProjectId == project.Id).Select(request => MapJoinRequest(request, project.Title)).SingleOrDefault(),
                 MaxMembers = project.MaxMembers,
+                RoleSlots = MapRoleSlots(project, projectMembers),
                 Difficulty = project.Difficulty.ToString().ToLowerInvariant(),
                 EstimatedHoursPerWeek = project.EstimatedHoursPerWeek,
                 WorkloadScore = CalculateProjectWorkloadScore(project),
@@ -2165,6 +2193,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
                 experienceYears = developer.YearsOfExperience,
                 studyLevel = developer.StudyLevel.ToString(),
                 collaborationIntent = profile?.CollaborationIntent.ToString(),
+                careerAspiration = profile?.CareerAspiration.ToString(),
             },
             projects = openProjects.Select(project => new
             {
@@ -2177,6 +2206,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
                 currentMembers = project.Members.Count,
                 difficulty = project.Difficulty,
                 estimatedHoursPerWeek = project.EstimatedHoursPerWeek,
+                roleSlots = project.RoleSlots,
             }),
         };
 

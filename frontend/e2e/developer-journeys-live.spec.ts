@@ -45,6 +45,7 @@ test("two developers create, invite, contribute, review, finish and leave entire
   await expect(page.getByLabel("Skills to use or learn")).toHaveValue("TypeScript");
   await expect(page.getByRole("checkbox",{name:"Create a first task from this milestone"})).toBeChecked();
   await expect(page.getByRole("checkbox",{name:/Allow people to find/})).not.toBeChecked();
+  await page.getByRole("combobox",{name:"Your project role"}).click();await page.getByRole("option",{name:"Software Developer",exact:true}).click();
   await page.getByRole("button",{name:"Create project",exact:true}).click();
   await expect(page).toHaveURL(/\/app\/build\/[\w-]+$/);
   await expect(page.getByRole("heading",{name:milestone,exact:true})).toBeVisible();
@@ -85,11 +86,17 @@ test("two developers create, invite, contribute, review, finish and leave entire
   await teammate.getByRole("button",{name:"Accept invitation",exact:true}).click();
   const joinDialog = teammate.getByRole("dialog");
   await joinDialog.getByRole("checkbox",{name:/I can contribute/}).check();
+  await joinDialog.getByRole("combobox",{name:"Choose your project role"}).click();await teammate.getByRole("option",{name:"QA Tester",exact:true}).click();
   await joinDialog.getByRole("button",{name:"Accept invitation",exact:true}).click();
-  await expect(teammate.getByRole("tab",{name:"Tasks",exact:true})).toHaveAttribute("aria-selected","true");
+  await expect(teammate.getByRole("tab",{name:"Onboarding",exact:true})).toHaveAttribute("aria-selected","true");
   const deniedInvite = await request.post(`${api}/api/services/app/BuildJourney/InviteMember`,{headers:mateHeaders,data:{projectId,userName:"admin"}});
   expect(deniedInvite.ok()).toBe(false);
-  await teammate.getByRole("button",{name:"Assign to me",exact:true}).click();
+  const teamOnboarding=teammate.getByRole("region",{name:"Team onboarding",exact:true});
+  for(const name of ["I have reviewed the brief and milestone","I know who to work with","I have reviewed the team resources","I accept my role and responsibilities"]) await teamOnboarding.getByRole("checkbox",{name}).check();
+  await teamOnboarding.getByRole("combobox",{name:"Choose your first task"}).click();
+  await teammate.getByRole("option",{name:new RegExp(milestone)}).click();
+  await teamOnboarding.getByRole("button",{name:"Complete onboarding"}).click();
+  await teammate.getByRole("button",{name:"Open your first task"}).click();
   await teammate.getByRole("combobox",{name:`Status of ${milestone}`}).click();
   await teammate.getByRole("option",{name:"In progress",exact:true}).click();
   await teammate.goto("/app");

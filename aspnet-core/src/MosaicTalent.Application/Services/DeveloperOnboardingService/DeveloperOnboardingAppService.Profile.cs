@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using MosaicTalent.Authorization.Users;
 using MosaicTalent.Domains.Developers;
+using MosaicTalent.Domains.Careers;
 using MosaicTalent.Domains.Projects;
 using MosaicTalent.Services.AiService;
 using MosaicTalent.Services.DeveloperOnboardingService.DTO;
@@ -69,6 +70,7 @@ public partial class DeveloperOnboardingAppService
             FullName = string.Join(" ", new[] { user?.Name, user?.Surname }.Where(x => !string.IsNullOrWhiteSpace(x))),
             EmailAddress = user?.EmailAddress,
             HasCompletedOnboarding = profile?.HasCompletedOnboarding ?? false,
+            CareerAspiration = profile?.CareerAspiration ?? CareerRole.OpenToAnything,
             CollaborationIntent = profile?.CollaborationIntent ?? CollaborationIntent.LearnWithATeam,
             WeeklyHours = profile?.WeeklyHours,
             TimeZone = profile?.TimeZone,

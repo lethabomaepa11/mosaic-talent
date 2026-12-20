@@ -19,6 +19,7 @@ export const readApiErrorMessage = (error: unknown, fallback: string) => {
 export const normalizeProfile = (input: Partial<IDeveloperProfile>): IDeveloperProfile => ({
   userId: input.userId,
   collaborationIntent: input.collaborationIntent ?? 0,
+  careerAspiration: input.careerAspiration ?? 0,
   weeklyHours: input.weeklyHours,
   timeZone: input.timeZone ?? "",
   fullName: input.fullName ?? "",
@@ -89,6 +90,7 @@ export const normalizeProfileFieldSuggestions = (
 
 export const normalizeUpsertInput = (input: IDeveloperProfile): IDeveloperProfile => ({
   collaborationIntent: input.collaborationIntent,
+  careerAspiration: input.careerAspiration,
   weeklyHours: input.weeklyHours,
   timeZone: input.timeZone,
   completeOnboarding: input.completeOnboarding === true,

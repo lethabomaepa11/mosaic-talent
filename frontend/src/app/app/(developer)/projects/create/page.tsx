@@ -16,6 +16,9 @@ import { ProjectRepositoryFields } from "./ProjectRepositoryFields";
 import { useStyles } from "./style";
 import { useProjectDraft } from "./useProjectDraft";
 import { ProjectStarterTasks } from "./ProjectStarterTasks";
+import { IndustryScenarioLaunch } from "./IndustryScenarioLaunch";
+import { ProjectRoleFields } from "./ProjectRoleFields";
+import { ProjectAdmissionFields } from "./ProjectAdmissionFields";
 
 const CreateProjectPage = () => {
   const [isCreating, setIsCreating] = useState(false);
@@ -67,8 +70,11 @@ const CreateProjectPage = () => {
         firstOutcome: values.firstOutcome,
         createStarterTask: Boolean(values.createStarterTask),
         starterTasks: values.starterTasks,
+        professionalRole: values.professionalRole,
+        rolePlan: values.useRolePlan ? values.rolePlan : undefined,
         teamTimeZone: values.teamTimeZone,
         isPublic: Boolean(values.isPublic),
+        admissionPolicy: values.isPublic ? values.publicAdmissionPolicy ?? 0 : 2,
         githubRepo: selectedRepoUrl ? values.githubRepo : "",
         difficulty: Number(values.difficulty),
         estimatedHoursPerWeek: Number(values.estimatedHoursPerWeek),
@@ -111,6 +117,7 @@ const CreateProjectPage = () => {
       <section className={styles.aiCard} aria-label="AI project generation">
         <div className={styles.actionRow}>
           <Button type="primary" icon={<Wand2 size={16} />} onClick={() => setAiModalOpen(true)}>Generate with AI</Button>
+          <IndustryScenarioLaunch />
         </div>
         <Modal title="Generate a project with AI" open={aiModalOpen}
           onCancel={() => setAiModalOpen(false)} footer={null}
@@ -164,9 +171,10 @@ const CreateProjectPage = () => {
         <Form.Item name="createStarterTask" valuePropName="checked" extra="Uses the milestone above as the task title and acceptance criteria. You can add more tasks in the workspace.">
           <Checkbox>Create a first task from this milestone</Checkbox>
         </Form.Item>
-        <Form.Item name="isPublic" valuePropName="checked" extra="Public projects appear in Explore. Private projects are visible to your team and invited members.">
+        <Form.Item name="isPublic" valuePropName="checked" extra="Public projects can be discovered. Private projects are invitation only.">
           <Checkbox>Allow people to find and join this project</Checkbox>
         </Form.Item>
+        <ProjectAdmissionFields />
         <Form.Item label="Project goal" name="purpose" rules={[{ required: true }]}>
           <Select virtual={false} options={PURPOSES.map((label,value)=>({label,value}))}/>
         </Form.Item>
@@ -189,6 +197,7 @@ const CreateProjectPage = () => {
         { key: "github", label: "Link a GitHub repository (optional)", forceRender: true,
           children: <ProjectRepositoryFields repository={repository} /> },
       ]} />
+      <ProjectRoleFields />
       <ProjectStarterTasks />
       <div className={styles.footerRow}>
         <Button onClick={() => router.push("/app")}>Cancel</Button>

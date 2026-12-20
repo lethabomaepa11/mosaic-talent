@@ -39,11 +39,19 @@ test("creates a private project with a required problem statement and no GitHub 
   await page.getByRole("textbox", { name: "Problem statement" }).fill("Students need one private place to organize their group work.");
   await page.getByLabel("First milestone").fill("One useful prototype someone can try.");
   await page.getByPlaceholder("Describe the proposed solution and what your team will plan, build or test.").fill("A repo-free project.");
+  await page.getByRole("combobox", { name: "Your project role" }).click();
+  await page.getByRole("option", { name: "Business Analyst", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Plan role slots" }).check();
+  await page.getByRole("spinbutton", { name: "QA Tester slots" }).fill("0");
+  await expect(page.getByText("No slots planned for QA Tester.")).toBeVisible();
+  await page.getByRole("spinbutton", { name: "QA Tester slots" }).fill("1");
   await page.getByRole("main").getByRole("button", { name: "Create project", exact: true }).click();
   await expect.poll(() => createPayload).toBeDefined();
   expect(createPayload?.githubRepo).toBe("");
   expect(createPayload?.problemStatement).toBe("Students need one private place to organize their group work.");
   expect(createPayload?.isPublic).toBe(false);
+  expect(createPayload).toMatchObject({ admissionPolicy: 2 });
+  expect(createPayload).toMatchObject({ professionalRole: 1, rolePlan: { businessAnalyst: 1, softwareDeveloper: 2, qualityAssurance: 1 } });
   expect(createPayload).not.toHaveProperty("maxMembers");
   expect(createPayload).not.toHaveProperty("type");
   expect(createPayload).not.toHaveProperty("status");
@@ -130,10 +138,13 @@ test("creates project using selected GitHub repository", async ({ page }) => {
   await page.getByRole("combobox", { name: /GitHub Repository/ }).fill("octocat/beta");
   await expect(page.getByText("Repository passed safety checks")).toBeVisible();
   await expect(page.getByLabel("Project Title")).toHaveValue("Alpha Delivery");
+  await page.getByRole("checkbox", { name: /Allow people to find and join this project/ }).check();
+  await page.getByRole("radio", { name: "Owner or lead approval" }).check();
   await page.getByRole("main").getByRole("button", { name: "Create project", exact: true }).click();
 
   await expect.poll(() => createPayload).toBeDefined();
   expect(createPayload?.githubRepo).toBe("octocat/beta");
+  expect(createPayload).toMatchObject({ admissionPolicy: 1, isPublic: true });
 });
 
 test("creates a new GitHub repository and auto-selects it for project creation", async ({ page }) => {

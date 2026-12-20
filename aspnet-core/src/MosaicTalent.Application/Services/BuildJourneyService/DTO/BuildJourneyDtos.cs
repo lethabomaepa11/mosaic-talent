@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using MosaicTalent.Domains.Projects;
+using MosaicTalent.Domains.Careers;
 using MosaicTalent.Services.DeveloperProjectService.DTO;
 using MosaicTalent.Services.DeveloperOnboardingService.DTO;
 
@@ -17,6 +18,8 @@ public class BuildProjectDto
     public bool CanManage { get; set; }
     public Guid CurrentDeveloperId { get; set; }
     public Guid? PendingInviteId { get; set; }
+    public IndustryScenarioProgressDto IndustryScenario { get; set; }
+    public MemberOnboardingDto MemberOnboarding { get; set; }
     public List<BuildTaskDetailsDto> TaskDetails { get; set; } = new();
 }
 
@@ -24,6 +27,7 @@ public class BuildTaskDetailsDto
 {
     public Guid Id { get; set; }
     public bool IsStarterTask { get; set; }
+    public CareerRole? ProfessionalRole { get; set; }
     public string AcceptanceCriteria { get; set; }
 }
 
@@ -48,6 +52,7 @@ public class CreateBuildInput : CreateDeveloperProjectInput
 public class CreateBuildTaskInput : AddProjectTaskInput
 {
     public bool IsStarterTask { get; set; }
+    [EnumDataType(typeof(CareerRole))] public CareerRole? ProfessionalRole { get; set; }
     [MaxLength(2000)] public string AcceptanceCriteria { get; set; }
 }
 

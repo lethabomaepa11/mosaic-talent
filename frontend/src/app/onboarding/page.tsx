@@ -6,6 +6,7 @@ import { GithubOutlined, CheckCircleOutlined } from "@ant-design/icons";
 import { useOnboarding } from "./useOnboarding";
 import { useStyles } from "./style";
 import { BuildPreferences } from "@/components/journey/BuildPreferences";
+import { CareerAspirationField } from "@/components/journey/CareerAspirationField";
 
 const TITLES = ["Your account", "Connect GitHub", "Choose your skills", "Set your goals"];
 const STEP_LABELS = ["Account", "GitHub", "Skills", "Goals"];
@@ -47,7 +48,8 @@ const OnboardingPage = () => {
                       <dt>Full name</dt><dd>{draft.fullName}</dd>
                       <dt>Email</dt><dd>{draft.emailAddress}</dd>
                     </dl>
-                    <Collapse items={[{key:"preferences",label:"Team preferences (optional)",children:<BuildPreferences value={draft} onChange={flow.changePreferences}/>}]}/>
+                    <CareerAspirationField value={draft.careerAspiration} onChange={careerAspiration => flow.changePreferences({ careerAspiration })} />
+                    <Collapse items={[{key:"preferences",label:"Team preferences (optional)",children:<BuildPreferences value={draft} onChange={flow.changePreferences} showCareerAspiration={false}/>}]}/>
                   </>
                 )}
                 {step === 1 && (

@@ -8,6 +8,7 @@ import { useBuildActions, useBuildState } from "@/providers/build-provider";
 import { complete } from "@/lib/buildJourney";
 import { BuildCard } from "./BuildCard";
 import { HomeInvitations } from "./HomeInvitations";
+import { HomeJoinRequests } from "./HomeJoinRequests";
 import { useJourneyStyles } from "./styles";
 import { useStyles } from "@/app/app/style";
 
@@ -33,6 +34,7 @@ export const DeveloperHome = () => {
     </header>
     {error && <Alert type="error" showIcon title={error} action={<Button onClick={() => void loadHome().catch(() => undefined)}>Try again</Button>}/>}
     <HomeInvitations/>
+    <HomeJoinRequests/>
 
     {active.length > 0 ? <>
       <section className={ui.stack} aria-labelledby="your-tasks-heading">

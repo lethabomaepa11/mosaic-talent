@@ -36,6 +36,7 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
     public DbSet<ProjectMeeting> ProjectMeetings { get; set; }
     public DbSet<ProjectMeetingReminderPreference> ProjectMeetingReminderPreferences { get; set; }
     public DbSet<ProjectTeamInvite> ProjectTeamInvites { get; set; }
+    public DbSet<ProjectJoinRequest> ProjectJoinRequests { get; set; }
     public DbSet<ProjectWikiPage> ProjectWikiPages { get; set; }
     public DbSet<ProjectResource> ProjectResources { get; set; }
     public DbSet<IdeaPost> IdeaPosts { get; set; }
@@ -191,6 +192,13 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
         modelBuilder.Entity<ProjectTeamInvite>(builder =>
         {
             builder.HasIndex(x => new { x.ProjectId, x.DeveloperId, x.Status });
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.Status });
+            builder.HasIndex(x => new { x.TenantId, x.DeveloperId, x.Status });
+        });
+
+        modelBuilder.Entity<ProjectJoinRequest>(builder =>
+        {
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.DeveloperId }).IsUnique();
             builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.Status });
             builder.HasIndex(x => new { x.TenantId, x.DeveloperId, x.Status });
         });
