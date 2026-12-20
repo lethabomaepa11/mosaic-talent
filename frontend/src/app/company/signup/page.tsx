@@ -278,7 +278,7 @@ const CompanySignupPage = () => {
                 Already have a company account? <Link href="/company/login">Sign in</Link>
               </div>
               <div className={styles.helper}>
-                Personal account? <Link href="/login">Go to developer sign in</Link>
+                Personal account? <Link href="/login">Go to personal sign in</Link>
               </div>
             </div>
         </form>

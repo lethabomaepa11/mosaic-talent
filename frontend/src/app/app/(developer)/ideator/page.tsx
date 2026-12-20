@@ -58,7 +58,7 @@ const IdeatorPage = () => {
   };
   const submitConversion = async () => {
     if (!converting || !startAction("convert")) return;
-    try { await convert(converting.id, inviteInterested); toast.success("Project created", inviteInterested ? "Your workspace is ready. Invitations were sent to eligible interested developers." : "Your private workspace is ready. Open it from the idea below."); setConverting(undefined); }
+    try { await convert(converting.id, inviteInterested); toast.success("Project created", inviteInterested ? "Your workspace is ready. Invitations were sent to eligible interested members." : "Your private workspace is ready. Open it from the idea below."); setConverting(undefined); }
     catch { toast.error("Could not start project", "Please try again."); }
     finally { finishAction(); }
   };
@@ -78,7 +78,7 @@ const IdeatorPage = () => {
   return <main className={styles.page}>
     <header className={styles.heading}>
       <h1 className={ui.title}>Ideas</h1>
-      <Typography.Paragraph type="secondary">Post a problem or product idea, discuss it with other developers, and turn it into a project when you’re ready.</Typography.Paragraph>
+      <Typography.Paragraph type="secondary">Post a problem or product idea, discuss it with other members, and turn it into a project when you’re ready.</Typography.Paragraph>
     </header>
     <Collapse items={[{key:"share",label:"Post an idea",children:<section className={styles.composer} aria-labelledby="share-idea-title">
       <Typography.Title id="share-idea-title" level={3}>New idea</Typography.Title>

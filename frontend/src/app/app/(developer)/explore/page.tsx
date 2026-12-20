@@ -42,7 +42,7 @@ const FindTeamsPage = () => {
     <div className={ui.sectionHeader}><p className={ui.small}>{results.length} {results.length === 1 ? "project" : "projects"} · Lowest weekly commitment first</p><Link className={ui.link} href="/app/build-profile">Edit your preferences</Link></div>
     {isPending && !teams.length ? <Skeleton active paragraph={{ rows: 6 }}/> : results.length ? <div className={ui.projectList}>{results.map(project => <BuildCard key={project.id} project={project} profile={profile}/>)}</div> : !error && <section className={ui.empty}>
       <h2>{teams.length ? "No projects match these filters." : "No public projects are recruiting yet."}</h2>
-      <p>{teams.length ? "Try another skill or remove a filter." : "Create a project and make it public so other developers can find it."}</p>
+      <p>{teams.length ? "Try another skill or remove a filter." : "Create a project and make it public so potential teammates can find it."}</p>
       <div className={ui.row}>{teams.length ? <Button onClick={clear}>Clear filters</Button> : <Link href="/app/projects/create"><Button type="primary">Create project</Button></Link>}<Link className={ui.link} href="/app/ideator">Browse ideas</Link></div>
     </section>}
     </section>;

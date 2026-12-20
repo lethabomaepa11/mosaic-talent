@@ -145,7 +145,7 @@ const normalizeProject = (input: Partial<IProject>): IProject => ({
   learningOutcomes: input.learningOutcomes ?? [],
   members: (input.members ?? []).map((member) => ({
     id: String(member.id ?? ""),
-    name: member.name ?? "Developer",
+    name: member.name ?? "Member",
     userName: member.userName ?? "",
     avatar: member.avatar ?? "",
     role: normalizeMemberRole(member.role),

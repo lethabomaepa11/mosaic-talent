@@ -44,7 +44,7 @@ test("two developers create, invite, contribute, review, finish and leave entire
   await expect(page.getByLabel("First milestone",{exact:true})).toHaveValue(milestone);
   await expect(page.getByLabel("Skills to use or learn")).toHaveValue("TypeScript");
   await expect(page.getByRole("checkbox",{name:"Create a first task from this milestone"})).toBeChecked();
-  await expect(page.getByRole("checkbox",{name:/Allow developers to find/})).not.toBeChecked();
+  await expect(page.getByRole("checkbox",{name:/Allow people to find/})).not.toBeChecked();
   await page.getByRole("button",{name:"Create project",exact:true}).click();
   await expect(page).toHaveURL(/\/app\/build\/[\w-]+$/);
   await expect(page.getByRole("heading",{name:milestone,exact:true})).toBeVisible();
@@ -67,7 +67,7 @@ test("two developers create, invite, contribute, review, finish and leave entire
   const before = await request.get(`${api}/api/services/app/BuildJourney/GetBuild`,{headers:mateHeaders,params:{projectId}});
   expect(before.ok()).toBe(false);
   await page.getByRole("tab",{name:"Team",exact:true}).click();
-  await page.getByRole("combobox",{name:"Developer to invite"}).fill(teammateName);
+  await page.getByRole("combobox",{name:"Member to invite"}).fill(teammateName);
   await page.getByRole("option",{name:new RegExp(teammateName)}).click();
   await page.getByRole("button",{name:"Send invitation",exact:true}).click();
   await expect(page.getByText("Invitation sent",{exact:true})).toBeVisible();
@@ -76,7 +76,7 @@ test("two developers create, invite, contribute, review, finish and leave entire
   await teammate.getByRole("region",{name:"Project invitations"}).getByRole("button",{name:"Decline",exact:true}).click();
   await expect(teammate.getByRole("region",{name:"Project invitations"})).toHaveCount(0);
   await page.reload();
-  await page.getByRole("combobox",{name:"Developer to invite"}).fill(teammateName);
+  await page.getByRole("combobox",{name:"Member to invite"}).fill(teammateName);
   await page.getByRole("option",{name:new RegExp(teammateName)}).click();
   await page.getByRole("button",{name:"Send invitation",exact:true}).click();
   await expect(page.getByText("Invitation sent",{exact:true})).toBeVisible();

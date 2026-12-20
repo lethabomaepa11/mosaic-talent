@@ -41,7 +41,7 @@ test("desktop navigation stays in the viewport while a long page scrolls", async
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(sidebar).toBeHidden();
-    await expect(page.getByRole("navigation", { name: "Developer mobile navigation" })).toBeInViewport();
+    await expect(page.getByRole("navigation", { name: "Workspace mobile navigation" })).toBeInViewport();
     await expect(page.getByRole("textbox", { name: "Search projects" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

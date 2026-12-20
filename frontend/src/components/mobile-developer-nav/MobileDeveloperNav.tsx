@@ -7,7 +7,7 @@ const items=[{href:"/app",label:"Home",icon:Home},{href:"/app/explore",label:"Ex
 export const MobileDeveloperNav=()=>{
   const pathname=usePathname()??"";
   const {styles,cx}=useStyles();
-  return <div className={styles.wrap}><nav className={styles.nav} aria-label="Developer mobile navigation">{items.map(({href,label,icon:Icon})=>{
+  return <div className={styles.wrap}><nav className={styles.nav} aria-label="Workspace mobile navigation">{items.map(({href,label,icon:Icon})=>{
     const active=href==="/app"?pathname===href:pathname.startsWith(href)||(href==="/app/work"&&pathname.startsWith("/app/build/"));
     return <Link key={href} href={href} className={cx(styles.item,active&&styles.itemActive)} aria-current={active?"page":undefined}><Icon size={21}/><span>{label}</span></Link>;
   })}</nav></div>;
