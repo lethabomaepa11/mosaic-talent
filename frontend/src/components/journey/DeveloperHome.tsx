@@ -38,13 +38,13 @@ export const DeveloperHome = () => {
 
     {active.length > 0 ? <>
       <section className={ui.stack} aria-labelledby="your-tasks-heading">
-        <div className={ui.sectionHeader}><h2 id="your-tasks-heading" className={ui.sectionTitle}>Your tasks <span className={ui.small}>({tasks.length})</span></h2></div>
+        <div className={ui.sectionHeader}><h2 id="your-tasks-heading" className={ui.sectionTitle}>My work items <span className={ui.small}>({tasks.length})</span></h2></div>
         <div className={styles.taskList}>
           {tasks.length ? (showAllTasks ? tasks : tasks.slice(0, 3)).map(({project, task}) => <article className={styles.taskRow} key={task.id}>
             <div><Link className={styles.taskTitle} href={`/app/build/${project.id}?tab=board&task=${task.id}#task-${task.id}`}>{task.title}</Link><p className={ui.small}>{project.title} · {task.status === "in-progress" ? "In progress" : "To do"}</p></div>
-            <Link href={`/app/build/${project.id}?tab=board&task=${task.id}#task-${task.id}`}><Button>Open task</Button></Link>
-          </article>) : <div className={styles.listEmpty}><p>You have no assigned tasks.</p><span>Open a project’s tasks below to choose or add one.</span></div>}
-          {tasks.length > 3 && <Button type="text" aria-expanded={showAllTasks} onClick={() => setShowAllTasks(value => !value)}>{showAllTasks ? "Show fewer tasks" : `Show all ${tasks.length} tasks`}</Button>}
+            <Link href={`/app/build/${project.id}?tab=board&task=${task.id}#task-${task.id}`}><Button>Open work item</Button></Link>
+          </article>) : <div className={styles.listEmpty}><p>You have no assigned work items.</p><span>Open a project below to choose or add one.</span></div>}
+          {tasks.length > 3 && <Button type="text" aria-expanded={showAllTasks} onClick={() => setShowAllTasks(value => !value)}>{showAllTasks ? "Show fewer work items" : `Show all ${tasks.length} work items`}</Button>}
         </div>
       </section>
       <section className={ui.stack} aria-labelledby="your-projects-heading">

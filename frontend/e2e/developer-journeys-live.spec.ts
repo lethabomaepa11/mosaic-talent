@@ -52,17 +52,17 @@ test("two developers create, invite, contribute, review, finish and leave entire
   const projectId = new URL(page.url()).pathname.split("/").pop()!;
   await page.getByRole("combobox",{name:`Assignee of ${milestone}`}).click();
   await page.getByRole("option",{name:new RegExp(`Journey Owner ${suffix}`)}).click();
-  await expect(page.getByRole("button",{name:"Share work for this task",exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Share work for this item",exact:true})).toBeVisible();
   await page.getByRole("combobox",{name:`Assignee of ${milestone}`}).click();
   await page.getByRole("option",{name:"Unassigned",exact:true}).click();
   await expect(page.getByRole("button",{name:"Assign to me",exact:true})).toBeVisible();
-  await page.getByRole("button",{name:"Add task",exact:true}).click();
-  await page.getByLabel("Task title",{exact:true}).fill("An unfinished task draft");
+  await page.getByRole("button",{name:"Add work item",exact:true}).click();
+  await page.getByLabel("Work item title",{exact:true}).fill("An unfinished task draft");
   await page.getByLabel("Acceptance criteria",{exact:true}).fill("A teammate can review this later.");
   await page.reload();
-  await page.getByRole("button",{name:"Add task",exact:true}).click();
-  await expect(page.getByLabel("Task title",{exact:true})).toHaveValue("An unfinished task draft");
-  await page.getByRole("dialog",{name:"New task",exact:true}).getByRole("button",{name:"Cancel",exact:true}).click();
+  await page.getByRole("button",{name:"Add work item",exact:true}).click();
+  await expect(page.getByLabel("Work item title",{exact:true})).toHaveValue("An unfinished task draft");
+  await page.getByRole("dialog",{name:"New work item",exact:true}).getByRole("button",{name:"Cancel",exact:true}).click();
   const ownerHeaders = await headersFor(page);
   const mateHeaders = await headersFor(teammate);
   const before = await request.get(`${api}/api/services/app/BuildJourney/GetBuild`,{headers:mateHeaders,params:{projectId}});
@@ -93,16 +93,16 @@ test("two developers create, invite, contribute, review, finish and leave entire
   expect(deniedInvite.ok()).toBe(false);
   const teamOnboarding=teammate.getByRole("region",{name:"Team onboarding",exact:true});
   for(const name of ["I have reviewed the brief and milestone","I know who to work with","I have reviewed the team resources","I accept my role and responsibilities"]) await teamOnboarding.getByRole("checkbox",{name}).check();
-  await teamOnboarding.getByRole("combobox",{name:"Choose your first task"}).click();
+  await teamOnboarding.getByRole("combobox",{name:"Choose your first work item"}).click();
   await teammate.getByRole("option",{name:new RegExp(milestone)}).click();
   await teamOnboarding.getByRole("button",{name:"Complete onboarding"}).click();
-  await teammate.getByRole("button",{name:"Open your first task"}).click();
-  await teammate.getByRole("combobox",{name:`Status of ${milestone}`}).click();
+  await teammate.getByRole("button",{name:"Open your first work item"}).click();
+  await teammate.getByRole("dialog").getByRole("combobox",{name:"Work item status"}).click();
   await teammate.getByRole("option",{name:"In progress",exact:true}).click();
   await teammate.goto("/app");
-  await teammate.getByRole("link",{name:"Open task",exact:true}).click();
+  await teammate.getByRole("link",{name:"Open work item",exact:true}).click();
   await expect(teammate.locator('article[data-focused="true"]')).toContainText(milestone);
-  await teammate.getByRole("button",{name:"Share work for this task",exact:true}).click();
+  await teammate.getByRole("dialog").getByRole("button",{name:"Share work",exact:true}).click();
   await expect(teammate.getByLabel("Work title",{exact:true})).toHaveValue(milestone);
   await teammate.getByLabel("Work summary",{exact:true}).fill("Our shared note can now be opened and edited by the team.");
   await teammate.getByLabel("Evidence link",{exact:true}).fill("https://github.com/example/notebook/pull/1");
@@ -153,11 +153,11 @@ test("two developers create, invite, contribute, review, finish and leave entire
   await page.getByRole("combobox",{name:`Role of ${teammateName}`}).click();
   await page.getByRole("option",{name:"Project lead",exact:true}).click();
   await expect(page.getByRole("combobox",{name:`Role of ${teammateName}`})).toBeEnabled();
-  await page.getByRole("tab",{name:"Tasks",exact:true}).click();
-  await expect(page.getByRole("button",{name:"Add task",exact:true})).toHaveCount(0);
+  await page.getByRole("tab",{name:"Work items",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Add work item",exact:true})).toHaveCount(0);
   for (const width of [360,768,1280]) {
     await page.setViewportSize({width,height:900});
-    for (const tab of ["Tasks","Team","Work & feedback","Settings"]) {
+    for (const tab of ["Work items","Team","Work & feedback","Settings"]) {
       await page.getByRole("tab",{name:tab,exact:true}).click();
       await expect(page.getByRole("tab",{name:tab,exact:true})).toHaveAttribute("aria-selected","true");
       if (tab === "Team") {

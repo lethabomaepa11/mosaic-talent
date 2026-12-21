@@ -3184,9 +3184,14 @@ namespace MosaicTalent.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)");
 
+                    b.Property<Guid?>("WorkItemId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProjectId", "CreationTime");
+
+                    b.HasIndex("TenantId", "WorkItemId");
 
                     b.HasIndex("TenantId", "DeveloperId", "ProjectId");
 
@@ -3407,6 +3412,10 @@ namespace MosaicTalent.Migrations
                         .HasMaxLength(180)
                         .HasColumnType("character varying(180)");
 
+                    b.Property<Guid?>("WorkItemVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProjectId", "AssignedDeveloperId");
@@ -3532,6 +3541,53 @@ namespace MosaicTalent.Migrations
                         .IsUnique();
 
                     b.ToTable("ProjectWikiPages");
+                });
+
+            modelBuilder.Entity("MosaicTalent.Domains.Projects.WorkItemHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorDeveloperId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("NewValue")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousValue")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("WorkItemId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "WorkItemId", "OccurredAtUtc");
+
+                    b.ToTable("WorkItemHistories");
                 });
 
             modelBuilder.Entity("MosaicTalent.Domains.Reviews.AIReviewFeedback", b =>

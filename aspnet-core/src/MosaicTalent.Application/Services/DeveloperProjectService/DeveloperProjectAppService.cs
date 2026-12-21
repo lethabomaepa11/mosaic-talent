@@ -6,6 +6,7 @@ using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using MosaicTalent.Authorization.Users;
 using MosaicTalent.Services.AiService;
+using MosaicTalent.Services.BuildJourneyService;
 using MosaicTalent.Domains.Developers;
 using MosaicTalent.Domains.Projects;
 using MosaicTalent.Domains.Careers;
@@ -50,6 +51,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
     private readonly INotificationEventDispatcher _notificationEventDispatcher;
     private readonly IDeveloperGamificationService _developerGamificationService;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly WorkItemHistoryRecorder _workItemHistory;
 
     public DeveloperProjectAppService(
         IRepository<Developer, Guid> developerRepository,
@@ -70,7 +72,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         IProjectJoinNotificationDispatcher projectJoinNotificationDispatcher,
         INotificationEventDispatcher notificationEventDispatcher,
         IDeveloperGamificationService developerGamificationService,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory, WorkItemHistoryRecorder workItemHistory)
     {
         _developerRepository = developerRepository;
         _userRepository = userRepository;
@@ -91,6 +93,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         _notificationEventDispatcher = notificationEventDispatcher;
         _developerGamificationService = developerGamificationService;
         _httpClientFactory = httpClientFactory;
+        _workItemHistory = workItemHistory;
     }
 
     public async Task<List<DeveloperProjectDto>> GetMyProjects()
@@ -1207,9 +1210,17 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             Description = input.Description?.Trim(),
             AssignedDeveloperId = assignedDeveloperId,
             Status = ProjectTaskStatus.Todo,
+            WorkItemVersion = Guid.NewGuid(),
+            AcceptanceCriteria = input.AcceptanceCriteria?.Trim(),
+            IsStarterTask = input.IsStarterTask,
+            ProfessionalRole = input.ProfessionalRole,
         };
 
+        if (input.ProfessionalRole == CareerRole.OpenToAnything || (input.ProfessionalRole.HasValue && !Enum.IsDefined(input.ProfessionalRole.Value)))
+            throw new UserFriendlyException("Choose a specific professional role or leave the work item open to everyone.");
         await _projectTaskRepository.InsertAsync(task);
+        await _workItemHistory.RecordAsync(task, developer.Id, "Created", null, task.Title);
+        await _workItemHistory.RecordAsync(task, developer.Id, "Assigned to", null, task.AssignedDeveloperId?.ToString());
         await CurrentUnitOfWork.SaveChangesAsync();
 
         if (assignedDeveloperId.HasValue)
@@ -1252,7 +1263,10 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         }
 
         var previousAssignedDeveloperId = task.AssignedDeveloperId;
+        if (previousAssignedDeveloperId == assignedDeveloperId) return await MapTaskDto(task);
         task.AssignedDeveloperId = assignedDeveloperId;
+        task.WorkItemVersion = Guid.NewGuid();
+        await _workItemHistory.RecordAsync(task, developer.Id, "Assigned to", previousAssignedDeveloperId?.ToString(), assignedDeveloperId?.ToString());
         await _projectTaskRepository.UpdateAsync(task);
         await CurrentUnitOfWork.SaveChangesAsync();
 
@@ -1281,6 +1295,9 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
 
         var previousStatus = task.Status;
         task.Status = ParseTaskStatus(input.Status);
+        if (previousStatus == task.Status) return await MapTaskDto(task);
+        task.WorkItemVersion = Guid.NewGuid();
+        await _workItemHistory.RecordAsync(task, developer.Id, "Status", previousStatus.ToString(), task.Status.ToString());
         await _projectTaskRepository.UpdateAsync(task);
         await CurrentUnitOfWork.SaveChangesAsync();
 

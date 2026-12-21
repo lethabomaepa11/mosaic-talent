@@ -6,6 +6,7 @@ export const teamBuilds=[
 ];
 export const setupBuildJourney=async(page:Page)=>{
   await setupProjectCreation({page});
+  await page.route("**/api/services/app/BuildJourney/GetWorkItemDetails?*", route => route.fulfill(jsonOk({id:new URL(route.request().url()).searchParams.get("workItemId"),version:null,createdAt:"2026-12-20T10:00:00Z",canEdit:true,history:[],evidence:[]})));
   await page.route("**/api/services/app/BuildJourney/GetMyInvitations",route=>route.fulfill(jsonOk([])));
   await page.route("**/api/services/app/DeveloperProject/GetMyJoinRequests",route=>route.fulfill(jsonOk([])));
   await page.route("**/api/services/app/DeveloperProject/GetJoinRequests?*",route=>route.fulfill(jsonOk([])));
