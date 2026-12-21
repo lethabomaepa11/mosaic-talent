@@ -13,8 +13,10 @@ import {
 } from "./context";
 import { ProjectProgressReducer } from "./reducer";
 import { fetchError, fetchPending, fetchSuccess, saveError, savePending, saveSuccess } from "./actions";
+import type { IndustryReadinessReport, PerformanceReview, PerformanceWorkspace, RespondPerformanceReview, SubmitPerformanceReview } from "./performance";
 
 const ENDPOINT = "/api/services/app/ProjectProgress";
+const PERFORMANCE_ENDPOINT = "/api/services/app/PerformanceReview";
 
 const readError = (error: unknown, fallback: string) => {
   if (error instanceof AxiosError) return error.response?.data?.error?.message ?? fallback;
@@ -89,9 +91,37 @@ export const ProjectProgressProvider = ({ children }: PropsWithChildren) => {
     }
   };
 
+  const fetchPerformanceWorkspace = useCallback(async (projectId: string): Promise<PerformanceWorkspace> => {
+    try {
+      const response = await instance.get(`${PERFORMANCE_ENDPOINT}/GetWorkspace`, { params: { projectId } });
+      return response.data.result;
+    } catch (error) { throw new Error(readError(error, "Failed to load performance reviews.")); }
+  }, [instance]);
+
+  const submitPerformanceReview = async (input: SubmitPerformanceReview): Promise<PerformanceReview> => {
+    try {
+      const response = await instance.post(`${PERFORMANCE_ENDPOINT}/SubmitReview`, input);
+      return response.data.result;
+    } catch (error) { throw new Error(readError(error, "Failed to save performance review.")); }
+  };
+
+  const respondPerformanceReview = async (input: RespondPerformanceReview): Promise<PerformanceReview> => {
+    try {
+      const response = await instance.post(`${PERFORMANCE_ENDPOINT}/RespondToReview`, input);
+      return response.data.result;
+    } catch (error) { throw new Error(readError(error, "Failed to save review response.")); }
+  };
+
+  const fetchMyReadinessReport = useCallback(async (): Promise<IndustryReadinessReport> => {
+    try {
+      const response = await instance.get(`${PERFORMANCE_ENDPOINT}/GetMyReadinessReport`);
+      return response.data.result;
+    } catch (error) { throw new Error(readError(error, "Failed to load industry readiness report.")); }
+  }, [instance]);
+
   return (
     <ProjectProgressStateContext.Provider value={state}>
-      <ProjectProgressActionContext.Provider value={{ fetchProjectEntries, createEntry, reviewEntry }}>
+      <ProjectProgressActionContext.Provider value={{ fetchProjectEntries, createEntry, reviewEntry, fetchPerformanceWorkspace, submitPerformanceReview, respondPerformanceReview, fetchMyReadinessReport }}>
         {children}
       </ProjectProgressActionContext.Provider>
     </ProjectProgressStateContext.Provider>

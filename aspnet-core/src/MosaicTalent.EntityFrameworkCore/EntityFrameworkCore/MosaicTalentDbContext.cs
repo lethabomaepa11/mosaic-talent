@@ -43,6 +43,7 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
     public DbSet<IdeaReaction> IdeaReactions { get; set; }
     public DbSet<IdeaComment> IdeaComments { get; set; }
     public DbSet<PeerReview> PeerReviews { get; set; }
+    public DbSet<RolePerformanceReview> RolePerformanceReviews { get; set; }
     public DbSet<AIReviewQuestion> AIReviewQuestions { get; set; }
     public DbSet<AIReviewFeedback> AIReviewFeedbacks { get; set; }
     public DbSet<ReviewAnswer> ReviewAnswers { get; set; }
@@ -174,6 +175,12 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
         {
             builder.HasIndex(x => new { x.EntryId, x.ReviewerDeveloperId }).IsUnique();
             builder.HasIndex(x => new { x.TenantId, x.ReviewerDeveloperId });
+        });
+
+        modelBuilder.Entity<RolePerformanceReview>(builder =>
+        {
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.ReviewerDeveloperId, x.RevieweeDeveloperId }).IsUnique();
+            builder.HasIndex(x => new { x.TenantId, x.RevieweeDeveloperId });
         });
 
         modelBuilder.Entity<ProjectMeeting>(builder =>

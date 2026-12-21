@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext } from "react";
+import type { IndustryReadinessReport, PerformanceReview, PerformanceWorkspace, RespondPerformanceReview, SubmitPerformanceReview } from "./performance";
 
 export interface IProjectProgressReview {
   id: string;
@@ -43,6 +44,10 @@ export interface IProjectProgressActionContext {
   fetchProjectEntries: (projectId: string) => Promise<IProjectProgressEntry[]>;
   createEntry: (input: ICreateProjectProgressEntryInput) => Promise<IProjectProgressEntry>;
   reviewEntry: (entryId: string, comment: string) => Promise<IProjectProgressEntry>;
+  fetchPerformanceWorkspace: (projectId: string) => Promise<PerformanceWorkspace>;
+  submitPerformanceReview: (input: SubmitPerformanceReview) => Promise<PerformanceReview>;
+  respondPerformanceReview: (input: RespondPerformanceReview) => Promise<PerformanceReview>;
+  fetchMyReadinessReport: () => Promise<IndustryReadinessReport>;
 }
 
 export const INITIAL_STATE: IProjectProgressStateContext = {
@@ -57,4 +62,8 @@ export const ProjectProgressActionContext = createContext<IProjectProgressAction
   fetchProjectEntries: async () => [],
   createEntry: async () => { throw new Error("Progress provider is not mounted."); },
   reviewEntry: async () => { throw new Error("Progress provider is not mounted."); },
+  fetchPerformanceWorkspace: async () => { throw new Error("Progress provider is not mounted."); },
+  submitPerformanceReview: async () => { throw new Error("Progress provider is not mounted."); },
+  respondPerformanceReview: async () => { throw new Error("Progress provider is not mounted."); },
+  fetchMyReadinessReport: async () => { throw new Error("Progress provider is not mounted."); },
 });

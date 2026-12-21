@@ -47,6 +47,7 @@ import { useTenantResolutionState } from "@/providers/tenant-provider";
 import { useProjectAction, useProjectState } from "@/providers/project-provider";
 import { uploadFile } from "@/utils/fileUpload";
 import { CareerRoadmap } from "./CareerRoadmap";
+import { IndustryReadinessReport } from "./IndustryReadinessReport";
 import { useStyles } from "./style";
 import { splitProjectsByStatus } from "./projectSections";
 import { GithubOutlined } from "@ant-design/icons";
@@ -459,6 +460,7 @@ const ProfilePage = () => {
             { key: "goals", label: "Learning Goals" },
             { key: "projects", label: "My Projects" },
             { key: "learning", label: "Learning Path" },
+            { key: "readiness", label: "Readiness Report" },
           ]}
         />
       ) : null}
@@ -968,6 +970,7 @@ const ProfilePage = () => {
         </section>
       ) : null}
 
+      {!isCompanyTenant && activeTab === "readiness" && <IndustryReadinessReport />}
       {!isCompanyTenant && activeTab === "learning" ? (
         <section className={styles.learningTab} aria-label="Learning path">
           <div>
