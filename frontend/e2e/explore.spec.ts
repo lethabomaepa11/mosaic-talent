@@ -56,3 +56,23 @@ test("Swipe advances cards without joining and supports review and restart", asy
   await swipe.getByRole("button", { name: "Review project" }).click();
   await expect(page).toHaveURL(/\/app\/build\/react-project\?tab=overview/);
 });
+
+test("Ideas is reachable from Explore and the primary destinations remain consistent", async ({page}) => {
+  await setupBuildJourney(page);
+  await page.setViewportSize({width:360,height:800});
+  await page.goto("/app/explore");
+  const mobile = page.getByRole("navigation", {name:"Workspace mobile navigation"});
+  for (const name of ["Home","Explore","Projects","Profile"]) {
+    await expect(mobile.getByRole("link", {name,exact:true})).toBeInViewport();
+  }
+  await expect(mobile.getByRole("link",{name:"Ideas",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("link",{name:"Ideas",exact:true})).toBeInViewport();
+  await page.getByRole("main").getByRole("link",{name:"Ideas",exact:true}).click();
+  await expect(page).toHaveURL(/\/app\/ideator$/);
+  await expect(mobile.getByRole("link",{name:"Explore",exact:true})).toHaveAttribute("aria-current","page");
+  await page.setViewportSize({width:1280,height:800});
+  const sidebar = page.getByRole("complementary",{name:"Workspace navigation"});
+  for (const name of ["Home","Explore","Projects","Profile"]) {
+    await expect(sidebar.getByRole("link",{name,exact:true})).toBeVisible();
+  }
+});

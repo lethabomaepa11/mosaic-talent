@@ -9,6 +9,7 @@ import { useAuthAction } from "@/providers/auth-provider";
 import { NotificationCenter } from "@/components/notification-center";
 import { Brand } from "@/components/journey/Brand";
 import { useStyles } from "./styles";
+import { workspacePathIsActive } from "@/lib/workspaceNavigation";
 export const AppHeader=()=>{
   const {styles}=useStyles();
   const {mode}=useAppearanceState();
@@ -19,7 +20,7 @@ export const AppHeader=()=>{
   const path=usePathname()??"";
   const name=[currentUser?.name,currentUser?.surname].filter(Boolean).join(" ");
   const initials=name.split(" ").filter(Boolean).slice(0,2).map(value=>value[0]).join("")||"You";
-  const label=path==="/app"?"Home":path.includes("/ideator")?"Ideas":path.includes("/work")?"My projects":path.includes("/build-profile")?"Profile":path.includes("/explore")?"Explore":"Projects";
+  const label=path==="/app"?"Home":workspacePathIsActive(path,"/app/explore")?"Explore":workspacePathIsActive(path,"/app/profile")?"Profile":"Projects";
   return <header className={styles.header}>
     <div className={styles.mobileBrand}><Brand/></div><span className={styles.context}>{label}</span>
     <div className={styles.actions}>
@@ -27,9 +28,7 @@ export const AppHeader=()=>{
       <NotificationCenter buttonAriaLabel="Notifications"/>
       <Button type="text" icon={mode==="dark"?<Sun size={19}/>:<Moon size={19}/>} aria-label={mode==="dark"?"Switch to light mode":"Switch to dark mode"} onClick={toggleMode}/>
       <Dropdown trigger={["click"]} menu={{items:[
-        {key:"profile",label:"Your profile & preferences",onClick:()=>router.push("/app/build-profile")},
-        {key:"work",label:"My projects",onClick:()=>router.push("/app/work")},
-        {key:"reviews",label:"Peer feedback",onClick:()=>router.push("/app/reviews")},
+        {key:"profile",label:"Profile",onClick:()=>router.push("/app/profile")},
         {key:"guide",label:"Getting started",onClick:()=>router.push("/app/how-to")},
         {key:"help",label:"Ask for help",onClick:()=>router.push("/app/help")},
         {key:"settings",label:"Settings",onClick:()=>router.push("/app/preferences")},

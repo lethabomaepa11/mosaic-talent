@@ -77,6 +77,7 @@ const IdeatorPage = () => {
 
   return <main className={styles.page}>
     <header className={styles.heading}>
+      <Link href="/app/explore" className={ui.link}>Back to Explore</Link>
       <h1 className={ui.title}>Ideas</h1>
       <Typography.Paragraph type="secondary">Post a problem or product idea, discuss it with other members, and turn it into a project when you’re ready.</Typography.Paragraph>
     </header>

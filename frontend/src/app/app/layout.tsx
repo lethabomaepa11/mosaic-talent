@@ -2,24 +2,23 @@
 
 import { PropsWithChildren, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Drawer } from "antd";
+import { Alert, Button } from "antd";
+import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { AppSidebar } from "@/components/app-sidebar";
-import { CompanyHeader, CompanySidebar } from "@/components/company";
 import { MobileDeveloperNav } from "@/components/mobile-developer-nav";
 import { useAuthState } from "@/providers/auth-provider";
-import { useCompanyProfileAction } from "@/providers/company-profile-provider";
 import { useDeveloperAction } from "@/providers/developer-provider";
 import { useTenantResolutionState } from "@/providers/tenant-provider";
 import { getAuthToken } from "@/utils/axiosInstance";
 import { OnboardingGuard } from "./OnboardingGuard";
 import { useStyles } from "./style";
+import { WorkspaceProviders } from "./WorkspaceProviders";
 
 const DeveloperLayout = ({ children }: PropsWithChildren) => {
   const router = useRouter();
   const { styles } = useStyles();
   const { isAuthenticated, isPending, isSessionRestored } = useAuthState();
-  const { fetchMyEmployeeProfile } = useCompanyProfileAction();
   const { tenancyName } = useTenantResolutionState();
   const { fetchCurrentUser } = useDeveloperAction();
   const hasToken = Boolean(getAuthToken());
@@ -27,7 +26,6 @@ const DeveloperLayout = ({ children }: PropsWithChildren) => {
     typeof window !== "undefined" &&
     window.location.hash.includes("oauthAccessToken=");
   const isCompanyTenant = Boolean(tenancyName);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   useEffect(() => {
@@ -41,12 +39,7 @@ const DeveloperLayout = ({ children }: PropsWithChildren) => {
       return;
     }
 
-    if (isCompanyTenant) {
-      fetchMyEmployeeProfile();
-      return;
-    }
-
-    fetchCurrentUser();
+    if (!isCompanyTenant) void fetchCurrentUser();
   }, [isAuthenticated, isCompanyTenant]);
 
   if (!isAuthenticated) {
@@ -56,36 +49,24 @@ const DeveloperLayout = ({ children }: PropsWithChildren) => {
       </div>
     );
   }
+  if (isCompanyTenant) {
+    return <div className={styles.loadingState}><Alert title="The learner workspace has moved" description="Continue on the main Mosaic Talent site to explore projects and develop your career."
+      action={<Link href="https://mosaictalent.co.za"><Button type="primary">Open Mosaic Talent</Button></Link>} /></div>;
+  }
 
   return (
     <div className={styles.shell}>
       <div className={styles.desktopSidebar}>
-        {isCompanyTenant ? (
-          <CompanySidebar collapsed={isSidebarCollapsed} onCollapseToggle={() => setIsSidebarCollapsed((value) => !value)} />
-        ) : (
-          <AppSidebar collapsed={isSidebarCollapsed} onCollapseToggle={() => setIsSidebarCollapsed((value) => !value)} />
-        )}
+        <AppSidebar collapsed={isSidebarCollapsed} onCollapseToggle={() => setIsSidebarCollapsed((value) => !value)} />
       </div>
       <div className={styles.main}>
-        {isCompanyTenant ? (
-          <CompanyHeader onMenuClick={() => setIsMenuOpen(true)} />
-        ) : (
-          <AppHeader />
-        )}
+        <AppHeader />
         <main className={styles.content}><OnboardingGuard>{children}</OnboardingGuard></main>
-        {!isCompanyTenant ? <MobileDeveloperNav /> : null}
+        <MobileDeveloperNav />
       </div>
-      <Drawer
-        open={isMenuOpen}
-        onClose={() => setIsMenuOpen(false)}
-        placement="left"
-        size={280}
-        className={styles.mobileDrawer}
-      >
-        {isCompanyTenant ? <CompanySidebar /> : <AppSidebar />}
-      </Drawer>
     </div>
   );
 };
 
-export default DeveloperLayout;
+const AppLayout = ({ children }: PropsWithChildren) => <WorkspaceProviders><DeveloperLayout>{children}</DeveloperLayout></WorkspaceProviders>;
+export default AppLayout;

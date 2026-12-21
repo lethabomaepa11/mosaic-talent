@@ -50,7 +50,7 @@ const FindTeamsPage = () => {
   return <div className={styles.page} data-ai-page="projects-open">
     <header className={ui.sectionHeader}>
       <div><h1 className={ui.title}>Explore projects</h1><p className={ui.lead}>Find a team that fits your skills, goals and weekly availability.</p></div>
-      <Link href="/app/projects/create"><Button icon={<Plus size={16}/>}>Create project</Button></Link>
+      <div className={ui.row}><Link href="/app/ideator"><Button>Ideas</Button></Link><Link href="/app/projects/create"><Button type="primary" icon={<Plus size={16}/>}>Create project</Button></Link></div>
     </header>
     {error && <Alert title={error} type="error" showIcon action={<Button onClick={() => void loadHome().catch(() => undefined)}>Try again</Button>}/>}
     <Tabs className={styles.views} activeKey={view} onChange={key => setView(key as ExploreView)} items={[
