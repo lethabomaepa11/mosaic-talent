@@ -140,7 +140,7 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 
 ## Documentation
 
-- [Dynamic enterprise industry scenarios](docs/feature/industry-scenarios.md)
+- [Dynamic enterprise industry scenarios and AI provider configuration](docs/feature/industry-scenarios.md)
 - [Frontend ESLint cleanup](docs/feature/frontend-lint-cleanup.md)
 - [Original mosaic.talent logo and product naming](docs/feature/original-branding.md)
 - [Developer journeys, invitations, draft recovery, and everyday automation](docs/feature/developer-journeys.md)
@@ -198,6 +198,7 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 - [Career Progression and Mentor Eligibility](docs/feature/career-progression.md)
 - [Role-Based Performance Reviews](docs/feature/role-performance-reviews.md)
 - [Industry Readiness Report](docs/feature/industry-readiness-report.md)
+- [Project Work Items, History and Evidence](docs/feature/work-items.md)
 - [Tenant Resolution for mosaictalent.co.za](docs/feature/tenant-resolution-mosaictalent-domain.md)
 - [Company Signup Tenant Redirect Fix](docs/feature/company-signup-tenant-redirect-fix.md)
 - [Agent Issue Template Workflow](docs/feature/agent-issue-template-workflow.md)
@@ -236,6 +237,7 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 - [Professional Roles and Career Aspirations](docs/feature/professional-roles.md)
 - [Project Admission and Join Requests](docs/feature/project-admission.md)
 - [Team Onboarding](docs/feature/team-onboarding.md)
+- [Learner workspace navigation](docs/feature/learner-workspace-navigation.md)
 - [Restrict Landing On Subdomain](docs/feature/restrict-landing-on-subdomain.md)
 - [Company Email Template Types](docs/feature/company-email-template-types.md)
 - [Company Job Social Share + Copy Link](docs/feature/company-job-social-share.md)

@@ -10,18 +10,18 @@ test("public routes load one async AdSense script in the document head", async (
     await route.fulfill({ contentType: "application/javascript", body: "" });
   });
 
-  for (const pathname of ["/", "/how-to", "/jobs"]) {
+  for (const pathname of ["/", "/how-to"]) {
     const response = await page.goto(pathname);
     expect(response?.ok()).toBe(true);
     const script = page.locator(`head script[src="${adSenseUrl}"][async]`);
     await expect(script).toHaveCount(1);
     await expect(script).toHaveAttribute("crossorigin", "anonymous");
   }
-  expect(requests).toEqual([adSenseUrl, adSenseUrl, adSenseUrl]);
+  expect(requests).toEqual([adSenseUrl, adSenseUrl]);
 });
 
 test("authentication and workspace documents omit the AdSense script", async ({ request }) => {
-  for (const pathname of ["/login", "/signup", "/company/signup", "/app", "/app/projects/my"]) {
+  for (const pathname of ["/login", "/signup", "/app", "/app/projects/my"]) {
     const response = await request.get(pathname);
     expect(response.ok()).toBe(true);
     expect(await response.text()).not.toContain(adSenseUrl);

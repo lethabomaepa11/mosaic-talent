@@ -37,8 +37,8 @@ export const MemberOnboarding = ({ project, openTab }: { project: BuildProject; 
     finally { setBusy(false); }
   };
   if (draft.completedAtUtc) return <section className={ui.panel} aria-label="Team onboarding complete">
-    <Alert type="success" showIcon title="You're onboarded" description="Your first task has been assigned and your team onboarding is complete." />
-    <div className={ui.row}><Button type="primary" onClick={() => openTab("board", draft.firstTaskId ?? undefined)}>Open your first task</Button></div>
+    <Alert type="success" showIcon title="You're onboarded" description="Your first work item has been assigned and your team onboarding is complete." />
+    <div className={ui.row}><Button type="primary" onClick={() => openTab("board", draft.firstTaskId ?? undefined)}>Open your first work item</Button></div>
   </section>;
 
   return <section className={styles.onboarding} aria-label="Team onboarding">
@@ -66,9 +66,9 @@ export const MemberOnboarding = ({ project, openTab }: { project: BuildProject; 
       <Checkbox disabled={!role} checked={draft.acceptedProfessionalRole} onChange={event => setDraft(current => ({ ...current, acceptedProfessionalRole: event.target.checked }))}>I accept my role and responsibilities</Checkbox>
     </section>
     <section className={ui.panel}>
-      <h3 className={ui.sectionTitle}>Your first task</h3>
-      {eligibleTasks.length ? <Select aria-label="Choose your first task" virtual={false} value={draft.firstTaskId ?? undefined} onChange={firstTaskId => setDraft(current => ({ ...current, firstTaskId }))} placeholder="Choose a task that fits your role" options={eligibleTasks.map(task => ({ value: task.id, label: `${task.title}${task.isStarterTask ? " · First task" : ""}` }))} /> : <p className={ui.muted}>No suitable task is available. Ask the team to add one.</p>}
-      <Button onClick={() => openTab("board")}>View task board</Button>
+      <h3 className={ui.sectionTitle}>Your first work item</h3>
+      {eligibleTasks.length ? <Select aria-label="Choose your first work item" virtual={false} value={draft.firstTaskId ?? undefined} onChange={firstTaskId => setDraft(current => ({ ...current, firstTaskId }))} placeholder="Choose a work item that fits your role" options={eligibleTasks.map(task => ({ value: task.id, label: `${task.title}${task.isStarterTask ? " · First item" : ""}` }))} /> : <p className={ui.muted}>No suitable work item is available. Ask the team to add one.</p>}
+      <Button onClick={() => openTab("board")}>View work items</Button>
     </section>
     {failure && <Alert type="error" showIcon title={failure} />}
     {saved && <Alert type="success" title="Onboarding progress saved" />}

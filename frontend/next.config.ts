@@ -4,10 +4,18 @@ import { privatePaths } from "./src/lib/seo";
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   reactCompiler: true,
-  cacheComponents: true,
+  cacheComponents: false,
   async redirects() {
-    return [{ source: "/app/projects/:id([0-9a-fA-F-]{36})", destination: "/app/build/:id", permanent: false,
-      missing: [{ type: "query", key: "tools" }] }];
+    return [
+      { source: "/app/projects/:id([0-9a-fA-F-]{36})", destination: "/app/build/:id", permanent: false,
+        missing: [{ type: "query", key: "tools" }] },
+      { source: "/company/:path*", destination: "/", permanent: false },
+      { source: "/jobs/:path*", destination: "/", permanent: false },
+      { source: "/assessment/:path*", destination: "/", permanent: false },
+      { source: "/app/jobs/:path*", destination: "/app/explore", permanent: false },
+      { source: "/app/reports/:path*", destination: "/app/profile", permanent: false },
+      { source: "/app/settings/:path*", destination: "/app/preferences", permanent: false },
+    ];
   },
   images: {
     remotePatterns: [

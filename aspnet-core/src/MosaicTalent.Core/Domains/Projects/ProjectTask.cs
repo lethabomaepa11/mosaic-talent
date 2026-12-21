@@ -25,6 +25,7 @@ public class ProjectTask : FullAuditedEntity<Guid>, IMustHaveTenant
 
     public bool IsStarterTask { get; set; }
     public CareerRole? ProfessionalRole { get; set; }
+    [ConcurrencyCheck] public Guid? WorkItemVersion { get; set; }
 
     [MaxLength(2000)]
     public string AcceptanceCriteria { get; set; }

@@ -14,7 +14,6 @@ vi.mock("next/navigation", () => ({
 const mocks = vi.hoisted(() => ({
   useDeveloperState: vi.fn(),
   useDeveloperAction: vi.fn(),
-  useCompanyProfileState: vi.fn(),
   useTenantResolutionState: vi.fn(),
   useAppearanceState: vi.fn(),
   useAppearanceAction: vi.fn(),
@@ -24,10 +23,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/providers/developer-provider", () => ({
   useDeveloperState: mocks.useDeveloperState,
   useDeveloperAction: mocks.useDeveloperAction,
-}));
-
-vi.mock("@/providers/company-profile-provider", () => ({
-  useCompanyProfileState: mocks.useCompanyProfileState,
 }));
 
 vi.mock("@/providers/tenant-provider", () => ({
@@ -58,9 +53,6 @@ describe("AppHeader", () => {
     });
     mocks.useDeveloperAction.mockReturnValue({
       searchPublicDevelopers: vi.fn().mockResolvedValue([]),
-    });
-    mocks.useCompanyProfileState.mockReturnValue({
-      profile: undefined,
     });
     mocks.useTenantResolutionState.mockReturnValue({
       tenancyName: "",
@@ -125,7 +117,7 @@ describe("AppHeader", () => {
     expect(screen.getByRole("button", { name: "Your profile and settings" })).toBeInTheDocument();
   });
 
-  it("makes peer feedback reachable from the account menu", async () => {
+  it("makes profile reachable from the account menu", async () => {
     render(
       <AuthStateContext.Provider
         value={{
@@ -138,6 +130,6 @@ describe("AppHeader", () => {
     );
 
     fireEvent.click(screen.getByRole("button",{name:"Your profile and settings"}));
-    expect(await screen.findByText("Peer feedback")).toBeInTheDocument();
+    expect(await screen.findByText("Profile")).toBeInTheDocument();
   });
 });

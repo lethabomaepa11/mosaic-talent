@@ -22,10 +22,10 @@ vi.mock("@/providers/auth-provider", () => ({
 }));
 
 describe("AppSidebar", () => {
-  it("keeps My projects active inside the shared workspace", () => {
+  it("keeps Projects active inside the shared workspace", () => {
     mocks.usePathname.mockReturnValue("/app/build/project-id");
     render(<AppSidebar/>);
-    expect(screen.getByRole("link",{name:"My projects"})).toHaveAttribute("aria-current","page");
+    expect(screen.getByRole("link",{name:"Projects"})).toHaveAttribute("aria-current","page");
   });
   beforeEach(() => {
     cleanup();
@@ -41,7 +41,7 @@ describe("AppSidebar", () => {
 
     expect(screen.getByText("Explore")).toBeInTheDocument();
     expect(screen.queryByText("My Projects")).not.toBeInTheDocument();
-    expect(screen.getByText("My projects")).toBeInTheDocument();
+    expect(screen.getByText("Projects")).toBeInTheDocument();
     expect(screen.getByText("Getting started")).toBeInTheDocument();
     expect(screen.getAllByText("Create project").length).toBeGreaterThan(0);
     expect(screen.queryByText("AI Simulator")).not.toBeInTheDocument();

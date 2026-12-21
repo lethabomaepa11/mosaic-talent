@@ -50,6 +50,10 @@ export interface CreateBuild {
   admissionPolicy?: AdmissionPolicy;
 }
 export interface CreateBuildTask { projectId: string; title: string; description?: string; acceptanceCriteria?: string; isStarterTask: boolean; professionalRole?: ProfessionalRole; }
+export interface WorkItemHistory { id: string; field: string; actorName: string; previousValue?: string | null; newValue?: string | null; occurredAtUtc: string; }
+export interface WorkItemEvidence { id: string; title: string; evidenceUrl: string; authorName: string; createdAt: string; }
+export interface WorkItemDetails { id: string; version?: string | null; createdAt: string; lastModifiedAt?: string | null; canEdit: boolean; history: WorkItemHistory[]; evidence: WorkItemEvidence[]; }
+export interface UpdateWorkItem extends CreateBuildTask { workItemId: string; expectedVersion?: string | null; }
 export interface BuildActions {
   loadHome(): Promise<void>;
   loadInvitations(): Promise<void>;
@@ -65,6 +69,8 @@ export interface BuildActions {
   createTask(input: CreateBuildTask): Promise<void>;
   claimTask(projectId: string, taskId: string): Promise<void>;
   setTaskStatus(projectId: string, taskId: string, status: string): Promise<void>;
+  loadWorkItemDetails(projectId: string, workItemId: string): Promise<WorkItemDetails>;
+  updateWorkItem(input: UpdateWorkItem): Promise<void>;
   joinBuild(projectId: string, confirmed?: boolean, professionalRole?: ProfessionalRole): Promise<IProjectJoinLoadWarning | undefined>;
   acceptInvite(projectId: string, inviteId: string, professionalRole?: ProfessionalRole): Promise<void>;
   setMyProfessionalRole(projectId: string, professionalRole: ProfessionalRole): Promise<void>;

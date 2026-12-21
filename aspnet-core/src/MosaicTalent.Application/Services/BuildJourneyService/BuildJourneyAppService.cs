@@ -33,6 +33,8 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
     private readonly IRepository<User, long> _users;
     private readonly IProjectJoinNotificationDispatcher _inviteNotifications;
     private readonly IIndustryScenarioGenerator _industryScenarioGenerator;
+    private readonly WorkItemHistoryRecorder _workItemHistory;
+    private readonly IRepository<WorkItemHistory, Guid> _workItemHistories;
 
     public BuildJourneyAppService(IRepository<Developer, Guid> developers,
         IRepository<Project, Guid> projects, IRepository<ProjectTask, Guid> tasks,
@@ -40,13 +42,15 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
         IRepository<ProjectProgressEntry, Guid> entries, IRepository<ProjectProgressReview, Guid> reviews,
         IDeveloperProjectAppService projectService, IDeveloperOnboardingAppService profileService,
         IRepository<User, long> users, IProjectJoinNotificationDispatcher inviteNotifications,
-        IIndustryScenarioGenerator industryScenarioGenerator)
+        IIndustryScenarioGenerator industryScenarioGenerator, WorkItemHistoryRecorder workItemHistory,
+        IRepository<WorkItemHistory, Guid> workItemHistories)
     {
         _developers = developers; _projects = projects; _tasks = tasks; _members = members;
         _invites = invites; _entries = entries; _reviews = reviews;
         _projectService = projectService; _profileService = profileService;
         _users = users; _inviteNotifications = inviteNotifications;
         _industryScenarioGenerator = industryScenarioGenerator;
+        _workItemHistory = workItemHistory; _workItemHistories = workItemHistories;
     }
 
     public async Task<BuildHomeDto> GetHome()

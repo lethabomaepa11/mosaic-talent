@@ -8,7 +8,9 @@ Choose solo or team participation and planning-only or implementation. Solo work
 
 ## Configuration
 
-Set `Gemini__ApiKey` to enable Gemini. `Gemini__Model` is optional and defaults to `gemini-helium`. Existing `Groq__ApiKey` and optional `Groq__Model` settings enable Groq. Either provider may be used alone.
+Set `Gemini__ApiKey` to enable Gemini. `Gemini__Model` is optional and defaults to `gemini-3.1-flash-lite`. Existing `Groq__ApiKey` and optional `Groq__Model` settings enable Groq, which defaults to `openai/gpt-oss-20b`. Either provider may be used alone.
+
+The 20 December 2026 Oracle incident confirmed that the previous Gemini model timed out and the old Groq default was unavailable. The replacement models returned valid scenarios from Oracle in approximately 2–3 seconds each. Both clients send the descriptive MosaicTalent/1.0 user agent. A valid Gemini draft remains available when Groq review fails, and an unavailable Gemini provider can fall through to Groq. Credentials are supplied through deployment environment variables.
 
 ## Deployment dependency
 

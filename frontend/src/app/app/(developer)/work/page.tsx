@@ -18,9 +18,11 @@ const YourWorkPage = () => {
   const { styles: ui } = useJourneyStyles();
   const { mine, contributions, isPending, error } = useBuildState();
   const { loadHome, loadContributions } = useBuildActions();
-  const reload = useCallback(async () => { await loadHome(); await loadContributions(); }, [loadHome, loadContributions]);
-  useEffect(() => { void reload().catch(() => undefined); }, [reload]);
+
   const tab = chosenTab ?? (query.get("tab") === "contributions" ? "contributions" : query.get("tab") === "finished" ? "finished" : "active");
+  const reload = useCallback(async () => { await loadHome(); if (tab === "contributions") await loadContributions(); }, [loadHome, loadContributions, tab]);
+  useEffect(() => { void loadHome().catch(() => undefined); }, [loadHome]);
+  useEffect(() => { if (tab === "contributions") void loadContributions().catch(() => undefined); }, [tab, loadContributions]);
   const projects = mine.filter(project => complete(project.status) === (tab === "finished"));
 
   return <div className={styles.page}>

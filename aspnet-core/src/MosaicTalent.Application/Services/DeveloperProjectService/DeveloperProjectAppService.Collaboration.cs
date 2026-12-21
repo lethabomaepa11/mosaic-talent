@@ -224,8 +224,11 @@ public partial class DeveloperProjectAppService
                 Description = item.Description,
                 Status = ProjectTaskStatus.Todo,
                 AssignedDeveloperId = assignedId,
+                WorkItemVersion = Guid.NewGuid(),
             };
             await _projectTaskRepository.InsertAsync(task);
+            await _workItemHistory.RecordAsync(task, developer.Id, "Created", null, task.Title);
+            await _workItemHistory.RecordAsync(task, developer.Id, "Assigned to", null, task.AssignedDeveloperId?.ToString());
             created.Add(task);
             createdTaskFingerprints.Add(fingerprint);
         }

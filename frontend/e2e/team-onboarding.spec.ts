@@ -35,7 +35,7 @@ test("new member reviews team context, saves progress and chooses an appropriate
   await onboarding.getByRole("checkbox", { name: "I know who to work with" }).check();
   await onboarding.getByRole("checkbox", { name: "I have reviewed the team resources" }).check();
   await onboarding.getByRole("checkbox", { name: "I accept my role and responsibilities" }).check();
-  await onboarding.getByRole("combobox", { name: "Choose your first task" }).click();
+  await onboarding.getByRole("combobox", { name: "Choose your first work item" }).click();
   await expect(page.getByRole("option", { name: /Interview stakeholders/ })).toHaveCount(0);
   await page.getByRole("option", { name: /Test dashboard filters/ }).click();
   await expect(page.getByRole("listbox")).not.toBeVisible();
@@ -45,6 +45,6 @@ test("new member reviews team context, saves progress and chooses an appropriate
   }
   await onboarding.getByRole("button", { name: "Complete onboarding" }).click();
   await expect(page.getByText("You're onboarded")).toBeVisible();
-  await page.getByRole("button", { name: "Open your first task" }).click();
+  await page.getByRole("button", { name: "Open your first work item" }).click();
   await expect(page).toHaveURL(/tab=board&task=qa-task/);
 });

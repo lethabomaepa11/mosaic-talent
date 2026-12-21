@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Alert, Button, Checkbox, Modal, Select, Skeleton, Tabs } from "antd";
+import { Alert, Button, Checkbox, Modal, Select, Skeleton } from "antd";
 import { ArrowLeft } from "lucide-react";
 import { useBuildActions, useBuildState } from "@/providers/build-provider";
 import { toast } from "@/components/providers";
@@ -20,6 +20,7 @@ import { roleOptions, type ProfessionalRole } from "@/lib/careerRoles";
 import { admissionPolicyLabel, joinRequestStatusLabel } from "@/lib/projectAdmission";
 import { MemberOnboarding } from "./MemberOnboarding";
 import { PerformanceReviews } from "./PerformanceReviews";
+import { ProjectSectionNavigation } from "./ProjectSectionNavigation";
 
 const BuildWorkspacePage = () => {
   const [joining, setJoining] = useState(false);
@@ -79,11 +80,11 @@ const BuildWorkspacePage = () => {
       </div>
     </header>
     {!project.isMember && project.myJoinRequest && <Alert type="info" title={joinRequestStatusLabel(project.myJoinRequest.status)} description={project.myJoinRequest.decisionReason || (pendingRequest ? "Your request is waiting for a project owner or lead to review it." : undefined)} showIcon />}
-    <Tabs className={styles.tabs} activeKey={tab} onChange={key => openTab(key)} items={[...(project.isMember && project.memberOnboarding ? [{key:"onboarding",label:"Onboarding"}] : []), { key: "board", label: "Tasks" }, { key: "overview", label: "Overview" }, { key: "team", label: "Team" }, { key: "resources", label: "Resources" }, ...(project.isMember ? [{key:"work",label:"Work & feedback"},...(canViewPerformance ? [{key:"performance",label:"Performance reviews"}] : []),{key:"settings",label:"Settings"}] : [])]}/>
+    <ProjectSectionNavigation active={tab} onChange={key => openTab(key)} sections={[...(project.isMember && project.memberOnboarding ? [{key:"onboarding",label:"Onboarding"}] : []), { key: "board", label: "Work items" }, { key: "overview", label: "Overview" }, { key: "team", label: "Team" }, { key: "resources", label: "Resources" }, ...(project.isMember ? [{key:"work",label:"Work & feedback"},...(canViewPerformance ? [{key:"performance",label:"Performance reviews"}] : []),{key:"settings",label:"Settings"}] : [])]}/>
     {project.isMember && project.memberOnboarding && !project.memberOnboarding.completedAtUtc && tab !== "onboarding" && <Alert type="info" title="Finish your team onboarding" action={<Button onClick={() => openTab("onboarding")}>View checklist</Button>} />}
     {tab === "onboarding" && project.isMember && project.memberOnboarding && <MemberOnboarding key={project.id} project={project} openTab={openTab} />}
     {tab === "overview" && <ProjectOverview project={project} openTasks={() => openTab("board")}/>}
-    {tab === "board" && <BuildBoard project={project} focusedTaskId={focusedTask?.id} onShare={task => openTab("work", task?.id)}/>}
+    {tab === "board" && <BuildBoard project={project} focusedTaskId={focusedTask?.id} onOpen={task => openTab("board", task.id)} onClose={() => openTab("board")} onShare={task => openTab("work", task?.id)}/>}
     {tab === "team" && <ProjectTeam project={project}/>}
     {tab === "resources" && (project.isMember ? <ProjectKnowledgeWorkspace projectId={id} canEdit/> : <p className={ui.muted}>Join this project to access setup notes, decisions, and team resources.</p>)}
 

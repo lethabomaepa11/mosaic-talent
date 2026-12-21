@@ -18,6 +18,8 @@ public interface IBuildJourneyAppService : IApplicationService
     Task<BuildProjectDto> CreateTask(CreateBuildTaskInput input);
     Task<BuildProjectDto> ClaimTask(ClaimBuildTaskInput input);
     Task<BuildProjectDto> SetTaskStatus(UpdateProjectTaskStatusInput input);
+    Task<WorkItemDetailsDto> GetWorkItemDetails(WorkItemInput input);
+    Task<BuildProjectDto> UpdateWorkItem(UpdateWorkItemInput input);
     Task<List<MyContributionDto>> GetMyContributions();
     Task<List<BuildInvitationDto>> GetMyInvitations();
     Task InviteMember(InviteBuildMemberInput input);

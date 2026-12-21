@@ -5,7 +5,7 @@ Approved on 2026-11-12 before the requested main-branch deployment. The landing 
 ## Behavior
 
 - Public landing content now renders in the initial HTML, including its heading, navigation and signup links. Tenant-host redirects still run after tenant resolution; no authenticated content is exposed.
-- Public home and Getting started have distinct titles, descriptions, canonical URLs, Open Graph and Twitter metadata. The canonical origin defaults to the existing deployment `https://mosaic-talent.vercel.app`. Set `NEXT_PUBLIC_SITE_URL` at build time if deploying on an owned custom domain; do not use a preview or local URL as the production canonical.
+- Public home and Getting started have distinct titles, descriptions, canonical URLs, Open Graph and Twitter metadata. The canonical origin defaults to the production domain `https://mosaictalent.co.za`. Set `NEXT_PUBLIC_SITE_URL` at build time if deploying on an owned custom domain; do not use a preview or local URL as the production canonical.
 - `/opengraph-image` produces a 1200 × 630 PNG using the unchanged original wordmark SVG and existing theme colors. Inline image styles are required by Next's ImageResponse renderer; browser route styling remains in colocated createStyles files.
 - `/sitemap.xml` lists only `/` and `/how-to`, without querying account/project data or inventing freshness dates. `/robots.txt` points at that sitemap and excludes workspace/account/API/assessment routes.
 - Private routes also send `X-Robots-Tag: noindex, nofollow`. These crawler instructions supplement existing real authorization; they are not an access-control mechanism or a guarantee that every crawler honors them.

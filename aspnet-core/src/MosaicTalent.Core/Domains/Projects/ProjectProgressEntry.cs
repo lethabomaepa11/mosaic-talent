@@ -10,6 +10,7 @@ public class ProjectProgressEntry : FullAuditedEntity<Guid>, IMustHaveTenant
     public int TenantId { get; set; }
 
     public Guid ProjectId { get; set; }
+    public Guid? WorkItemId { get; set; }
 
     public Guid DeveloperId { get; set; }
 

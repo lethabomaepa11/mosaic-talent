@@ -5,12 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Award,
-  Code,
-  FolderKanban,
   Loader2,
   Plus,
   Save,
-  TrendingUp,
   User,
   X,
 } from "lucide-react";
@@ -21,7 +18,6 @@ import {
   Button,
   Card,
   Col,
-  Empty,
   Input,
   InputNumber,
   Progress,
@@ -36,35 +32,18 @@ import {
 } from "antd";
 import { toast } from "@/components/providers";
 import {
-  useCompanyProfileAction,
-  useCompanyProfileState,
-} from "@/providers/company-profile-provider";
-import {
   useDeveloperAction,
   useDeveloperState,
 } from "@/providers/developer-provider";
-import { useTenantResolutionState } from "@/providers/tenant-provider";
-import { useProjectAction, useProjectState } from "@/providers/project-provider";
 import { uploadFile } from "@/utils/fileUpload";
 import { CareerRoadmap } from "./CareerRoadmap";
 import { IndustryReadinessReport } from "./IndustryReadinessReport";
 import { useStyles } from "./style";
-import { splitProjectsByStatus } from "./projectSections";
 import { GithubOutlined } from "@ant-design/icons";
 import {
   normalizeSuggestionValues,
   toSuggestionOptions,
 } from "./aiSuggestions";
-
-const companyRoleLabel = (role?: number) => {
-  if (role === 1) {
-    return "Admin";
-  }
-  if (role === 2) {
-    return "HR";
-  }
-  return "Unknown";
-};
 
 const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState("profile");
@@ -90,14 +69,7 @@ const ProfilePage = () => {
   const [isGoalSuggestionLoading, setIsGoalSuggestionLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
-  const [companyDraft, setCompanyDraft] = useState({
-    name: "",
-    surname: "",
-    avatarUrl: "",
-  });
   const { styles } = useStyles();
-  const { tenancyName } = useTenantResolutionState();
-  const isCompanyTenant = Boolean(tenancyName);
   const {
     profile,
     learningPath,
@@ -108,12 +80,7 @@ const ProfilePage = () => {
     isGamificationPending,
     studyLevels,
   } = useDeveloperState();
-  const { profile: companyProfile, isPending: isCompanyPending } =
-    useCompanyProfileState();
-  const { myProjects, isPending: isProjectsPending } = useProjectState();
   const [previousProfile, setPreviousProfile] = useState<typeof profile | null>(null);
-  const [previousCompanyProfile, setPreviousCompanyProfile] =
-    useState<typeof companyProfile | null>(null);
 
   if (profile && profile !== previousProfile) {
     setPreviousProfile(profile);
@@ -131,45 +98,25 @@ const ProfilePage = () => {
     });
   }
 
-  if (companyProfile && companyProfile !== previousCompanyProfile) {
-    setPreviousCompanyProfile(companyProfile);
-    setCompanyDraft({
-      name: companyProfile.name ?? "",
-      surname: companyProfile.surname ?? "",
-      avatarUrl: companyProfile.avatarUrl ?? "",
-    });
-  }
-
   const {
-    fetchCurrentUser,
     fetchStudyLevels,
     fetchLearningPathRecommendations,
     fetchMyGamificationSummary,
     getProfileFieldSuggestions,
     upsertMyProfile,
   } = useDeveloperAction();
-  const { fetchMyEmployeeProfile, updateMyEmployeeProfile } =
-    useCompanyProfileAction();
-  const { fetchMyProjects } = useProjectAction();
 
   useEffect(() => {
-    if (isCompanyTenant) {
-      fetchMyEmployeeProfile();
-      return;
-    }
-
-    fetchCurrentUser();
     fetchStudyLevels();
-    fetchLearningPathRecommendations();
     fetchMyGamificationSummary();
-    fetchMyProjects();
   }, []);
 
   useEffect(() => {
-    if (isCompanyTenant) {
-      return;
-    }
+    if (activeTab === "learning" && !learningPath) void fetchLearningPathRecommendations();
+  }, [activeTab]);
 
+  useEffect(() => {
+    if (activeTab !== "skills" || skillQuery.trim().length < 2) return;
     let isActive = true;
     const timer = window.setTimeout(() => {
       setIsSkillSuggestionLoading(true);
@@ -210,13 +157,10 @@ const ProfilePage = () => {
       isActive = false;
       window.clearTimeout(timer);
     };
-  }, [isCompanyTenant, skillQuery, draft.skills]);
+  }, [activeTab, skillQuery, draft.skills]);
 
   useEffect(() => {
-    if (isCompanyTenant) {
-      return;
-    }
-
+    if (activeTab !== "goals" || goalQuery.trim().length < 2) return;
     let isActive = true;
     const timer = window.setTimeout(() => {
       setIsGoalSuggestionLoading(true);
@@ -252,25 +196,16 @@ const ProfilePage = () => {
       isActive = false;
       window.clearTimeout(timer);
     };
-  }, [isCompanyTenant, goalQuery, draft.goals]);
+  }, [activeTab, goalQuery, draft.goals]);
 
   const displayName = useMemo(() => {
-    if (isCompanyTenant) {
-      const fullName = `${companyDraft.name} ${companyDraft.surname}`.trim();
-      return fullName || companyProfile?.userName || "Employee";
-    }
-
     const fullName =
       `${currentUser?.name ?? ""} ${currentUser?.surname ?? ""}`.trim();
     return fullName || currentUser?.userName || "Member";
   }, [
-    companyDraft.name,
-    companyDraft.surname,
-    companyProfile?.userName,
     currentUser?.name,
     currentUser?.surname,
     currentUser?.userName,
-    isCompanyTenant,
   ]);
 
   const initials = useMemo(() => {
@@ -323,37 +258,8 @@ const ProfilePage = () => {
   };
 
   const handleSaveProfile = async () => {
-    if (isCompanyTenant) {
-      setIsSaving(true);
 
-      try {
-        await updateMyEmployeeProfile({
-          name: companyDraft.name,
-          surname: companyDraft.surname,
-          avatarUrl: companyDraft.avatarUrl,
-        });
-        toast.success(
-          "Profile saved",
-          "Your company profile has been updated.",
-        );
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Failed to save profile.";
-        toast.error("Save failed", message);
-      } finally {
-        setIsSaving(false);
-      }
 
-      return;
-    }
-
-    if (!draft.githubUsername.trim()) {
-      toast.error(
-        "GitHub connection required",
-        "Sign in with GitHub to sync your username before saving.",
-      );
-      return;
-    }
     if (draft.yearOfStudy !== undefined && draft.yearOfStudy >= 10) {
       toast.error(
         "Invalid year of study",
@@ -377,7 +283,6 @@ const ProfilePage = () => {
         skills: draft.skills,
         goals: draft.goals,
       });
-      await fetchMyGamificationSummary();
       toast.success(
         "Profile saved",
         "Your profile has been updated.",
@@ -396,20 +301,11 @@ const ProfilePage = () => {
 
     try {
       const uploaded = await uploadFile(file, "avatars");
-      if (isCompanyTenant) {
-        const nextDraft = { ...companyDraft, avatarUrl: uploaded.url };
-        setCompanyDraft(nextDraft);
-        await updateMyEmployeeProfile({
-          name: nextDraft.name,
-          surname: nextDraft.surname,
-          avatarUrl: nextDraft.avatarUrl,
-        });
-      } else {
+      {
         const nextDraft = { ...draft, avatarUrl: uploaded.url };
         setDraft(nextDraft);
 
-        if (nextDraft.githubUsername.trim()) {
-          await upsertMyProfile({
+        await upsertMyProfile({
             ...profile,
             githubUsername: nextDraft.githubUsername,
             avatarUrl: nextDraft.avatarUrl,
@@ -421,8 +317,6 @@ const ProfilePage = () => {
             skills: nextDraft.skills,
             goals: nextDraft.goals,
           });
-          await fetchMyGamificationSummary();
-        }
       }
       toast.success("Avatar uploaded", "Profile avatar has been updated.");
     } catch (error) {
@@ -436,7 +330,6 @@ const ProfilePage = () => {
     }
   };
 
-  const projectGroups = splitProjectsByStatus(myProjects);
 
   return (
     <div className={styles.page} data-ai-page="profile">
@@ -445,11 +338,11 @@ const ProfilePage = () => {
           My Profile
         </Typography.Title>
         <Typography.Paragraph className={styles.pageSubtitle}>
-          Manage your skills, learning goals, and GitHub insights.
+          Manage your professional role, skills, learning goals, and career progression.
         </Typography.Paragraph>
       </motion.div>
 
-      {!isCompanyTenant ? (
+      {(
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -458,14 +351,13 @@ const ProfilePage = () => {
             { key: "profile", label: "Profile" },
             { key: "skills", label: "Skills" },
             { key: "goals", label: "Learning Goals" },
-            { key: "projects", label: "My Projects" },
             { key: "learning", label: "Learning Path" },
             { key: "readiness", label: "Readiness Report" },
           ]}
         />
-      ) : null}
+      )}
 
-      {(isCompanyTenant || activeTab === "profile") ? (
+      {(activeTab === "profile") ? (
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
           <Space direction="vertical" size={16} className={styles.fullWidth}>
@@ -474,9 +366,7 @@ const ProfilePage = () => {
                 <Space size={16} align="start" wrap>
                   <Avatar
                     src={
-                      (isCompanyTenant
-                        ? companyDraft.avatarUrl
-                        : draft.avatarUrl) || undefined
+                      (draft.avatarUrl) || undefined
                     }
                     size={72}
                   >
@@ -490,14 +380,14 @@ const ProfilePage = () => {
                       {displayName}
                     </Typography.Title>
                     <Typography.Text className={styles.mutedText}>
-                      {isCompanyTenant
-                        ? companyProfile?.emailAddress || "No email loaded"
-                        : currentUser?.emailAddress || "No email loaded"}
+                      {currentUser?.emailAddress || "No email loaded"}
                     </Typography.Text>
                     <div className={styles.badges}>
-                      {isCompanyTenant ? (
-                        <Badge count="Company Employee" color="blue" />
-                      ) : (
+                      <Link href="/app/build-profile"><Button type="primary">Edit availability & role</Button></Link>
+                      <Link href="/app/reviews"><Button>Peer reviews</Button></Link>
+                    </div>
+                    <div className={styles.badges}>
+                      {(
                         <>
                           <Badge count="Member" color="gold" />
                           <Badge
@@ -512,59 +402,7 @@ const ProfilePage = () => {
               </Card>
             </motion.div>
 
-            {isCompanyTenant ? (
-              <motion.div initial={false} animate={{ opacity: 1, y: 0 }}>
-                <Card
-                  title={
-                    <Space>
-                      <User size={16} /> Employee Details
-                    </Space>
-                  }
-                >
-                  <div className={styles.detailsGrid}>
-                    <div className={styles.fullSpan}>
-                      <Typography.Text type="secondary">
-                        First Name
-                      </Typography.Text>
-                      <Input
-                        value={companyDraft.name}
-                        onChange={(event) =>
-                          setCompanyDraft((prev) => ({
-                            ...prev,
-                            name: event.target.value,
-                          }))
-                        }
-                        placeholder="First name"
-                        data-ai-field="profile-first-name"
-                      />
-                    </div>
-                    <div className={styles.fullSpan}>
-                      <Typography.Text type="secondary">
-                        Last Name
-                      </Typography.Text>
-                      <Input
-                        value={companyDraft.surname}
-                        onChange={(event) =>
-                          setCompanyDraft((prev) => ({
-                            ...prev,
-                            surname: event.target.value,
-                          }))
-                        }
-                        placeholder="Last name"
-                        data-ai-field="profile-last-name"
-                      />
-                    </div>
-                    <div className={styles.fullSpan}>
-                      <Typography.Text type="secondary">Role</Typography.Text>
-                      <Input
-                        value={companyRoleLabel(companyProfile?.role)}
-                        disabled
-                      />
-                    </div>
-                  </div>
-                </Card>
-              </motion.div>
-            ) : (
+            {(
               <>
                 <motion.div initial={false} animate={{ opacity: 1, y: 0 }}>
                   <Card
@@ -680,7 +518,7 @@ const ProfilePage = () => {
             <Button
               type="primary"
               onClick={handleSaveProfile}
-              loading={isSaving || isPending || isCompanyPending}
+              loading={isSaving || isPending}
               icon={<Save size={14} />}
               block
               data-ai-action="save-profile"
@@ -697,7 +535,7 @@ const ProfilePage = () => {
                 title={
                   <Space>
                     <GithubOutlined size={16} />{" "}
-                    {isCompanyTenant ? "Avatar" : "GitHub Integration"}
+                    {"GitHub Integration"}
                   </Space>
                 }
               >
@@ -724,7 +562,7 @@ const ProfilePage = () => {
                       </Button>
                     </Upload>
                   </div>
-                  {!isCompanyTenant ? (
+                  {(
                     <Input
                       value={draft.githubUsername}
                       disabled
@@ -732,18 +570,16 @@ const ProfilePage = () => {
                       placeholder="Connected GitHub username"
                       data-ai-field="profile-github-username"
                     />
-                  ) : null}
-                  {!isCompanyTenant ? (
-                    <Typography.Text type="secondary">
-                      GitHub username is sourced from your connected GitHub
-                      account and cannot be edited manually.
-                    </Typography.Text>
-                  ) : null}
+                  )}
+                  {(
+                    <Typography.Text type="secondary">GitHub is optional. Connect it when you want to share repository work.</Typography.Text>
+                  )}
+                  {!draft.githubUsername && <Link href="/github/connect?returnPath=/app/profile"><Button>Connect GitHub</Button></Link>}
                 </Space>
               </Card>
             </motion.div>
 
-            {!isCompanyTenant ? (
+            {(
               <motion.div initial={false} animate={{ opacity: 1, y: 0 }}>
                 <Card
                   title={
@@ -785,9 +621,9 @@ const ProfilePage = () => {
                   </Space>
                 </Card>
               </motion.div>
-            ) : null}
+            )}
 
-            {!isCompanyTenant ? (
+            {(
               <motion.div initial={false} animate={{ opacity: 1, y: 0 }}>
                 <Card
                   title={
@@ -849,14 +685,14 @@ const ProfilePage = () => {
                   </Space>
                 </Card>
               </motion.div>
-            ) : null}
+            )}
 
           </Space>
         </Col>
       </Row>
       ) : null}
 
-      {!isCompanyTenant && activeTab === "skills" ? (
+      {activeTab === "skills" ? (
         <section className={styles.profileTabPanel} aria-label="Skills">
           <div>
             <Typography.Title level={3} className={styles.tabTitle}>Skills</Typography.Title>
@@ -884,7 +720,7 @@ const ProfilePage = () => {
         </section>
       ) : null}
 
-      {!isCompanyTenant && activeTab === "goals" ? (
+      {activeTab === "goals" ? (
         <section className={styles.profileTabPanel} aria-label="Learning goals">
           <div>
             <Typography.Title level={3} className={styles.tabTitle}>Learning Goals</Typography.Title>
@@ -910,68 +746,10 @@ const ProfilePage = () => {
         </section>
       ) : null}
 
-      {!isCompanyTenant && activeTab === "projects" ? (
-        <section className={styles.tabSection} aria-label="My projects">
-          <div className={styles.tabHeader}>
-            <div>
-              <Typography.Title level={3} className={styles.tabTitle}>
-                My Projects
-              </Typography.Title>
-              <Typography.Text type="secondary">
-                Pick up active work or revisit completed projects.
-              </Typography.Text>
-            </div>
-            <div className={styles.tabActions}>
-              <Link href="/app/explore"><Button>Browse projects</Button></Link>
-              <Link href="/app/projects/create"><Button type="primary">New project</Button></Link>
-            </div>
-          </div>
 
-          {isProjectsPending && myProjects.length === 0 ? (
-            <div className={styles.tabEmpty}><Spin /></div>
-          ) : myProjects.length === 0 ? (
-            <div className={styles.tabEmpty}>
-              <Empty image={<FolderKanban size={48} />} description="No projects yet. Browse open projects to get started." />
-            </div>
-          ) : (
-            <div className={styles.projectGroups}>
-              {([
-                ["Active", projectGroups.active],
-                ["Completed", projectGroups.completed],
-              ] as const).map(([label, projects]) => (
-                <section key={label} className={styles.projectGroup} aria-label={`${label} projects`}>
-                  <Typography.Title level={4} className={styles.groupTitle}>
-                    {label} ({projects.length})
-                  </Typography.Title>
-                  {projects.length ? (
-                    <div className={styles.projectList}>
-                      {projects.map((project) => (
-                        <Link key={project.id} href={`/app/projects/${project.id}`} className={styles.projectRow}>
-                          <div>
-                            <Typography.Text strong>{project.title}</Typography.Text>
-                            <Typography.Text type="secondary" className={styles.projectDescription}>
-                              {project.description || "No description yet."}
-                            </Typography.Text>
-                          </div>
-                          <div className={styles.projectMeta}>
-                            <Tag color={project.status === "completed" ? "green" : "blue"}>{project.status}</Tag>
-                            <Typography.Text type="secondary">{project.estimatedHoursPerWeek}h/week</Typography.Text>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  ) : (
-                    <Typography.Text type="secondary">No {label.toLowerCase()} projects.</Typography.Text>
-                  )}
-                </section>
-              ))}
-            </div>
-          )}
-        </section>
-      ) : null}
 
-      {!isCompanyTenant && activeTab === "readiness" && <IndustryReadinessReport />}
-      {!isCompanyTenant && activeTab === "learning" ? (
+      {activeTab === "readiness" && <IndustryReadinessReport />}
+      {activeTab === "learning" ? (
         <section className={styles.learningTab} aria-label="Learning path">
           <div>
             <Typography.Title level={3} className={styles.tabTitle}>Learning Path</Typography.Title>

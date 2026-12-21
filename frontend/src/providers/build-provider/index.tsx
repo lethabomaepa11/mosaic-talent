@@ -72,6 +72,11 @@ export const BuildProvider = ({ children }: PropsWithChildren) => {
       createTask: async (input) => { await update("CreateTask", input); },
       claimTask: async (projectId, taskId) => { await update("ClaimTask", { projectId, taskId }); },
       setTaskStatus: async (projectId, taskId, status) => { await update("SetTaskStatus", { projectId, taskId, status }); },
+      loadWorkItemDetails: (projectId, workItemId) => run(async () => {
+        const response = await api.get(`${endpoint}/GetWorkItemDetails`, { params: { projectId, workItemId } });
+        return response.data.result;
+      }),
+      updateWorkItem: async (input) => { await update("UpdateWorkItem", input); },
       joinBuild: (projectId, confirmed = false, professionalRole) => run(async () => {
         if (!confirmed) {
           const response = await api.get(`${projects}/GetJoinProjectLoadWarning`, { params: { projectId } });
