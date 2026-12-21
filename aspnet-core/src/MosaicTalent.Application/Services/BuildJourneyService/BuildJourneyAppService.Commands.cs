@@ -60,12 +60,7 @@ public partial class BuildJourneyAppService
     {
         if (input.ProfessionalRole == CareerRole.OpenToAnything || (input.ProfessionalRole.HasValue && !Enum.IsDefined(input.ProfessionalRole.Value)))
             throw new UserFriendlyException("Choose a specific professional role or leave the task open to everyone.");
-        var created = await _projectService.AddProjectTask(input);
-        var task = await _tasks.GetAsync(Guid.Parse(created.Id));
-        task.AcceptanceCriteria = input.AcceptanceCriteria?.Trim();
-        task.IsStarterTask = input.IsStarterTask;
-        task.ProfessionalRole = input.ProfessionalRole;
-        await CurrentUnitOfWork.SaveChangesAsync();
+        await _projectService.AddProjectTask(input);
     }
 
     public async Task<BuildProjectDto> ClaimTask(ClaimBuildTaskInput input)
@@ -74,11 +69,13 @@ public partial class BuildJourneyAppService
         var developer = await CurrentDeveloper();
         await EnsureActiveMember(input.ProjectId, developer.Id);
         var now = Clock.Now;
+        var version = Guid.NewGuid();
         // A conditional database write prevents two team members claiming the same task.
         var claimed = await _tasks.GetAll()
             .Where(x => x.Id == input.TaskId && x.ProjectId == input.ProjectId && x.AssignedDeveloperId == null && x.Status != ProjectTaskStatus.Done)
             .ExecuteUpdateAsync(update => update
                 .SetProperty(x => x.AssignedDeveloperId, (Guid?)developer.Id)
+                .SetProperty(x => x.WorkItemVersion, (Guid?)version)
                 .SetProperty(x => x.LastModifierUserId, AbpSession.UserId)
                 .SetProperty(x => x.LastModificationTime, (DateTime?)now));
         if (claimed == 0)
@@ -86,6 +83,12 @@ public partial class BuildJourneyAppService
             var existing = await _tasks.GetAll().FirstOrDefaultAsync(x => x.Id == input.TaskId && x.ProjectId == input.ProjectId);
             if (existing?.AssignedDeveloperId != developer.Id)
                 throw new UserFriendlyException("This task is no longer available. Choose another task or speak with your team.");
+        }
+        else
+        {
+            var task = await _tasks.GetAll().AsNoTracking().SingleAsync(x => x.Id == input.TaskId && x.ProjectId == input.ProjectId);
+            await _workItemHistory.RecordAsync(task, developer.Id, "Assigned to", null, developer.Id.ToString());
+            await CurrentUnitOfWork.SaveChangesAsync();
         }
         return await GetBuild(new GetDeveloperProjectInput { ProjectId = input.ProjectId });
     }

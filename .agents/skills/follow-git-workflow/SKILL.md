@@ -9,7 +9,7 @@ description: Use this skill before starting ANY feature or fix. Covers tracked i
 
 **No code is written without a tracked issue and branch. No branch is pushed without tests.**
 **No implementation starts until the user explicitly approves the plan.**
-**Never run migration commands; always ask the user to run migrations manually.**
+**Generate, inspect, test, and commit migrations for approved schema changes. Production migrations run through the Oracle deployment workflow.**
 
 Every piece of work — no matter how small — follows this sequence:
 

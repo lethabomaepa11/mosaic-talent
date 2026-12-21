@@ -51,9 +51,6 @@ public class CreateBuildInput : CreateDeveloperProjectInput
 
 public class CreateBuildTaskInput : AddProjectTaskInput
 {
-    public bool IsStarterTask { get; set; }
-    [EnumDataType(typeof(CareerRole))] public CareerRole? ProfessionalRole { get; set; }
-    [MaxLength(2000)] public string AcceptanceCriteria { get; set; }
 }
 
 public class ClaimBuildTaskInput

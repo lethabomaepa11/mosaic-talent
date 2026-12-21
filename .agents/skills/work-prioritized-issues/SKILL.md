@@ -39,7 +39,7 @@ Keep a release queue in the feature documentation with issue links, proposed ord
 - Keep API calls in providers, authentication real, and authenticated session state out of `localStorage`. Keep frontend routes responsive through their colocated `createStyles` styles.
 - Validate the issue's acceptance criteria and relevant failure paths with the repository's actual test commands. For frontend flows, include Playwright coverage and 360px, 768px, and desktop checks, subject to any explicit user exceptions.
 - Document decisions and behavior under `docs/feature/` and update root README links.
-- Never run migration commands. If schema changes are needed, explain the required manual migration and stop short of claiming the feature is deployable until that dependency is resolved.
+- Generate migrations for approved schema changes using the repository-pinned EF tool, inspect the migration and snapshot, and verify model consistency before claiming the feature is deployable. Production migrations run through the Oracle deployment workflow.
 - After validation, provide concrete functional testing instructions and wait for the user's confirmation before commit, push, or PR, as required by the git workflow. Open PRs against `dev` with test evidence and `Closes #N` only when the full issue is addressed; use `Refs #N` for partial work.
 - Distinguish implemented locally, validated, awaiting user testing, PR open, and merged. Do not close an issue or declare the release ready merely because local work is complete. Merging and deploying require their own authorization.
 

@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using MosaicTalent.Authorization.Users;
+using MosaicTalent.Services.BuildJourneyService;
 using MosaicTalent.Domains.Developers;
 using MosaicTalent.Domains.Projects;
 using MosaicTalent.Services.ProjectProgressService.DTO;
@@ -22,6 +23,8 @@ public class ProjectProgressAppService : MosaicTalentAppServiceBase, IProjectPro
     private readonly IRepository<ProjectMember, Guid> _projectMemberRepository;
     private readonly IRepository<ProjectProgressEntry, Guid> _entryRepository;
     private readonly IRepository<ProjectProgressReview, Guid> _reviewRepository;
+    private readonly IRepository<ProjectTask, Guid> _tasks;
+    private readonly WorkItemHistoryRecorder _workItemHistory;
 
     public ProjectProgressAppService(
         IRepository<Developer, Guid> developerRepository,
@@ -29,7 +32,8 @@ public class ProjectProgressAppService : MosaicTalentAppServiceBase, IProjectPro
         IRepository<Project, Guid> projectRepository,
         IRepository<ProjectMember, Guid> projectMemberRepository,
         IRepository<ProjectProgressEntry, Guid> entryRepository,
-        IRepository<ProjectProgressReview, Guid> reviewRepository)
+        IRepository<ProjectProgressReview, Guid> reviewRepository, IRepository<ProjectTask, Guid> tasks,
+        WorkItemHistoryRecorder workItemHistory)
     {
         _developerRepository = developerRepository;
         _userRepository = userRepository;
@@ -37,6 +41,8 @@ public class ProjectProgressAppService : MosaicTalentAppServiceBase, IProjectPro
         _projectMemberRepository = projectMemberRepository;
         _entryRepository = entryRepository;
         _reviewRepository = reviewRepository;
+        _tasks = tasks;
+        _workItemHistory = workItemHistory;
     }
 
     public async Task<List<ProjectProgressEntryDto>> GetProjectProgressEntries(Guid projectId)
@@ -63,6 +69,11 @@ public class ProjectProgressAppService : MosaicTalentAppServiceBase, IProjectPro
         {
             throw new UserFriendlyException("Progress entries can be added while the project is open or in progress.");
         }
+        var workItem = input.WorkItemId.HasValue
+            ? await _tasks.GetAll().FirstOrDefaultAsync(task => task.Id == input.WorkItemId.Value && task.ProjectId == project.Id && task.TenantId == project.TenantId)
+            : null;
+        if (input.WorkItemId.HasValue && workItem == null)
+            throw new UserFriendlyException("The work item does not belong to this project.");
 
         var title = input.Title?.Trim() ?? string.Empty;
         var summary = input.Summary?.Trim() ?? string.Empty;
@@ -82,6 +93,7 @@ public class ProjectProgressAppService : MosaicTalentAppServiceBase, IProjectPro
         {
             TenantId = AbpSession.TenantId ?? throw new UserFriendlyException("Tenant context is required."),
             ProjectId = project.Id,
+            WorkItemId = input.WorkItemId,
             DeveloperId = developer.Id,
             Title = title,
             Summary = summary,
@@ -89,6 +101,7 @@ public class ProjectProgressAppService : MosaicTalentAppServiceBase, IProjectPro
             SelfReview = selfReview,
         };
         await _entryRepository.InsertAsync(entry);
+        if (workItem != null) await _workItemHistory.RecordAsync(workItem, developer.Id, "Evidence added", null, entry.Title);
         await CurrentUnitOfWork.SaveChangesAsync();
         return (await MapEntries(project.Id, new List<ProjectProgressEntry> { entry })).Single();
     }
@@ -198,6 +211,7 @@ public class ProjectProgressAppService : MosaicTalentAppServiceBase, IProjectPro
         {
             Id = entry.Id,
             ProjectId = entry.ProjectId,
+            WorkItemId = entry.WorkItemId,
             DeveloperId = entry.DeveloperId,
             AuthorName = Name(entry.DeveloperId),
             Title = entry.Title,

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Alert, Button, Checkbox, Modal, Select, Skeleton, Tabs } from "antd";
+import { Alert, Button, Checkbox, Modal, Select, Skeleton } from "antd";
 import { ArrowLeft } from "lucide-react";
 import { useBuildActions, useBuildState } from "@/providers/build-provider";
 import { toast } from "@/components/providers";
@@ -19,6 +19,8 @@ import { useStyles } from "./style";
 import { roleOptions, type ProfessionalRole } from "@/lib/careerRoles";
 import { admissionPolicyLabel, joinRequestStatusLabel } from "@/lib/projectAdmission";
 import { MemberOnboarding } from "./MemberOnboarding";
+import { PerformanceReviews } from "./PerformanceReviews";
+import { ProjectSectionNavigation } from "./ProjectSectionNavigation";
 
 const BuildWorkspacePage = () => {
   const [joining, setJoining] = useState(false);
@@ -39,7 +41,8 @@ const BuildWorkspacePage = () => {
   const approvalRequired = project?.admissionPolicy === 1 && !project.pendingInviteId;
   const pendingRequest = project?.myJoinRequest?.status === 0 ? project.myJoinRequest : undefined;
   const requestedTab = query.get("tab") === "tasks" ? "board" : query.get("tab");
-  const tab = requestedTab && ["board", "overview", "team", "resources", ...(project?.isMember ? ["work", "settings", ...(project.memberOnboarding ? ["onboarding"] : [])] : [])].includes(requestedTab)
+  const canViewPerformance = Boolean(project?.isMember && complete(project.status));
+  const tab = requestedTab && ["board", "overview", "team", "resources", ...(project?.isMember ? ["work", "settings", ...(project.memberOnboarding ? ["onboarding"] : []), ...(canViewPerformance ? ["performance"] : [])] : [])].includes(requestedTab)
     ? requestedTab : project?.isMember ? project.memberOnboarding && !project.memberOnboarding.completedAtUtc ? "onboarding" : "board" : "overview";
   const focusedTask = project?.tasks.find(task => task.id === query.get("task"));
   const openTab = (key: string, taskId?: string) => router.replace(`/app/build/${id}?tab=${key}${taskId ? `&task=${taskId}#task-${taskId}` : ""}`, { scroll: false });
@@ -77,15 +80,16 @@ const BuildWorkspacePage = () => {
       </div>
     </header>
     {!project.isMember && project.myJoinRequest && <Alert type="info" title={joinRequestStatusLabel(project.myJoinRequest.status)} description={project.myJoinRequest.decisionReason || (pendingRequest ? "Your request is waiting for a project owner or lead to review it." : undefined)} showIcon />}
-    <Tabs className={styles.tabs} activeKey={tab} onChange={key => openTab(key)} items={[...(project.isMember && project.memberOnboarding ? [{key:"onboarding",label:"Onboarding"}] : []), { key: "board", label: "Tasks" }, { key: "overview", label: "Overview" }, { key: "team", label: "Team" }, { key: "resources", label: "Resources" }, ...(project.isMember ? [{key:"work",label:"Work & feedback"},{key:"settings",label:"Settings"}] : [])]}/>
+    <ProjectSectionNavigation active={tab} onChange={key => openTab(key)} sections={[...(project.isMember && project.memberOnboarding ? [{key:"onboarding",label:"Onboarding"}] : []), { key: "board", label: "Work items" }, { key: "overview", label: "Overview" }, { key: "team", label: "Team" }, { key: "resources", label: "Resources" }, ...(project.isMember ? [{key:"work",label:"Work & feedback"},...(canViewPerformance ? [{key:"performance",label:"Performance reviews"}] : []),{key:"settings",label:"Settings"}] : [])]}/>
     {project.isMember && project.memberOnboarding && !project.memberOnboarding.completedAtUtc && tab !== "onboarding" && <Alert type="info" title="Finish your team onboarding" action={<Button onClick={() => openTab("onboarding")}>View checklist</Button>} />}
     {tab === "onboarding" && project.isMember && project.memberOnboarding && <MemberOnboarding key={project.id} project={project} openTab={openTab} />}
     {tab === "overview" && <ProjectOverview project={project} openTasks={() => openTab("board")}/>}
-    {tab === "board" && <BuildBoard project={project} focusedTaskId={focusedTask?.id} onShare={task => openTab("work", task?.id)}/>}
+    {tab === "board" && <BuildBoard project={project} focusedTaskId={focusedTask?.id} onOpen={task => openTab("board", task.id)} onClose={() => openTab("board")} onShare={task => openTab("work", task?.id)}/>}
     {tab === "team" && <ProjectTeam project={project}/>}
     {tab === "resources" && (project.isMember ? <ProjectKnowledgeWorkspace projectId={id} canEdit/> : <p className={ui.muted}>Join this project to access setup notes, decisions, and team resources.</p>)}
 
     {tab === "work" && project.isMember && <ProjectProgress key={`${id}-${focusedTask?.id || "general"}`} projectId={id} developerId={project.currentDeveloperId} canReview initialWork={focusedTask ? {id:focusedTask.id,title:focusedTask.title,summary:focusedTask.description || focusedTask.acceptanceCriteria} : undefined}/>}
+    {tab === "performance" && canViewPerformance && <PerformanceReviews key={id} project={project}/>}
     {tab === "settings" && project.isMember && <ProjectSettings project={project}/>}
     {tab === "board" && project.canManage && project.members.length === 1 && !complete(project.status) && <p className={ui.small}>Ready to build together? <Button type="link" onClick={() => openTab("team")}>Invite a teammate</Button></p>}
     <Modal title={`${approvalRequired ? "Request to join" : "Join"} ${project.title}?`} open={joining} onCancel={() => { if (!isPending) { setJoining(false); setWarning(""); setConfirmed(false); setProfessionalRole(undefined); } }} onOk={() => void join()} confirmLoading={isPending} okText={approvalRequired ? (warning ? "Confirm and request" : "Send request") : warning ? "Confirm and join" : project.pendingInviteId ? "Accept invitation" : "Join project"} okButtonProps={{ disabled: !confirmed || !professionalRole }}>
