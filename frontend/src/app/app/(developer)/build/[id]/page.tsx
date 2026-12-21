@@ -21,6 +21,7 @@ import { admissionPolicyLabel, joinRequestStatusLabel } from "@/lib/projectAdmis
 import { MemberOnboarding } from "./MemberOnboarding";
 import { PerformanceReviews } from "./PerformanceReviews";
 import { ProjectSectionNavigation } from "./ProjectSectionNavigation";
+import { PlanningWorkspace } from "./PlanningWorkspace";
 
 const BuildWorkspacePage = () => {
   const [joining, setJoining] = useState(false);
@@ -42,7 +43,7 @@ const BuildWorkspacePage = () => {
   const pendingRequest = project?.myJoinRequest?.status === 0 ? project.myJoinRequest : undefined;
   const requestedTab = query.get("tab") === "tasks" ? "board" : query.get("tab");
   const canViewPerformance = Boolean(project?.isMember && complete(project.status));
-  const tab = requestedTab && ["board", "overview", "team", "resources", ...(project?.isMember ? ["work", "settings", ...(project.memberOnboarding ? ["onboarding"] : []), ...(canViewPerformance ? ["performance"] : [])] : [])].includes(requestedTab)
+  const tab = requestedTab && ["board", "overview", "team", "resources", ...(project?.isMember ? ["planning", "work", "settings", ...(project.memberOnboarding ? ["onboarding"] : []), ...(canViewPerformance ? ["performance"] : [])] : [])].includes(requestedTab)
     ? requestedTab : project?.isMember ? project.memberOnboarding && !project.memberOnboarding.completedAtUtc ? "onboarding" : "board" : "overview";
   const focusedTask = project?.tasks.find(task => task.id === query.get("task"));
   const openTab = (key: string, taskId?: string) => router.replace(`/app/build/${id}?tab=${key}${taskId ? `&task=${taskId}#task-${taskId}` : ""}`, { scroll: false });
@@ -80,10 +81,11 @@ const BuildWorkspacePage = () => {
       </div>
     </header>
     {!project.isMember && project.myJoinRequest && <Alert type="info" title={joinRequestStatusLabel(project.myJoinRequest.status)} description={project.myJoinRequest.decisionReason || (pendingRequest ? "Your request is waiting for a project owner or lead to review it." : undefined)} showIcon />}
-    <ProjectSectionNavigation active={tab} onChange={key => openTab(key)} sections={[...(project.isMember && project.memberOnboarding ? [{key:"onboarding",label:"Onboarding"}] : []), { key: "board", label: "Work items" }, { key: "overview", label: "Overview" }, { key: "team", label: "Team" }, { key: "resources", label: "Resources" }, ...(project.isMember ? [{key:"work",label:"Work & feedback"},...(canViewPerformance ? [{key:"performance",label:"Performance reviews"}] : []),{key:"settings",label:"Settings"}] : [])]}/>
+    <ProjectSectionNavigation active={tab} onChange={key => openTab(key)} sections={[...(project.isMember && project.memberOnboarding ? [{key:"onboarding",label:"Onboarding"}] : []), { key: "board", label: "Work items" }, { key: "overview", label: "Overview" }, ...(project.isMember ? [{key:"planning",label:"Planning"}] : []), { key: "team", label: "Team" }, { key: "resources", label: "Resources" }, ...(project.isMember ? [{key:"work",label:"Work & feedback"},...(canViewPerformance ? [{key:"performance",label:"Performance reviews"}] : []),{key:"settings",label:"Settings"}] : [])]}/>
     {project.isMember && project.memberOnboarding && !project.memberOnboarding.completedAtUtc && tab !== "onboarding" && <Alert type="info" title="Finish your team onboarding" action={<Button onClick={() => openTab("onboarding")}>View checklist</Button>} />}
     {tab === "onboarding" && project.isMember && project.memberOnboarding && <MemberOnboarding key={project.id} project={project} openTab={openTab} />}
-    {tab === "overview" && <ProjectOverview project={project} openTasks={() => openTab("board")}/>}
+    {tab === "overview" && <ProjectOverview project={project} openTasks={() => openTab("board")} openPlanning={() => openTab("planning")}/>}
+    {tab === "planning" && project.isMember && <PlanningWorkspace key={id} project={project} initialRevisionId={query.get("revision") ?? undefined} openWorkItems={() => openTab("board")} />}
     {tab === "board" && <BuildBoard project={project} focusedTaskId={focusedTask?.id} onOpen={task => openTab("board", task.id)} onClose={() => openTab("board")} onShare={task => openTab("work", task?.id)}/>}
     {tab === "team" && <ProjectTeam project={project}/>}
     {tab === "resources" && (project.isMember ? <ProjectKnowledgeWorkspace projectId={id} canEdit/> : <p className={ui.muted}>Join this project to access setup notes, decisions, and team resources.</p>)}

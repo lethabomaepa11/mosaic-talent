@@ -9,7 +9,7 @@ import { useStyles } from "./style";
 
 const phases = ["Brief", "Planning", "Delivery", "Review", "Completed"];
 
-export const IndustryScenarioOverview = ({ project }: { project: BuildProject }) => {
+export const IndustryScenarioOverview = ({ project, openPlanning }: { project: BuildProject; openPlanning: () => void }) => {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -22,6 +22,7 @@ export const IndustryScenarioOverview = ({ project }: { project: BuildProject })
   const { scenario, planningOnly, phase } = progress;
   const sequence = phases.map((label, index) => ({ label, index })).filter(item => !planningOnly || item.index !== 2);
   const allDone = project.tasks.length > 0 && project.tasks.every(task => task.status === "done");
+  const readyToComplete = allDone || (planningOnly && project.hasPlanningEvidence === true);
   const next = sequence.find(item => item.index > phase);
   const advance = async () => {
     if (lock.current) return;
@@ -37,9 +38,10 @@ export const IndustryScenarioOverview = ({ project }: { project: BuildProject })
     <section className={styles.detailsSection}><h2>Stakeholder facts</h2><ul className={styles.scenarioList}>{scenario.stakeholderFacts.map(fact => <li key={fact}>{fact}</li>)}</ul></section>
     <section className={styles.detailsSection}><h2>Expected outcomes</h2><ul className={styles.scenarioList}>{scenario.expectedOutcomes.map(outcome => <li key={outcome}>{outcome}</li>)}</ul></section>
     <section className={styles.detailsSection}><h2>Team role slots</h2><p className={styles.prose}>{scenario.roleSlots.join(" · ")}</p></section>
+    {project.isMember && <div><Button onClick={openPlanning}>Open planning</Button></div>}
     {project.canManage && next && <div className={ui.stack}>
-      {phase === 3 && !allDone && <p className={ui.small}>Finish all project tasks before completing the scenario.</p>}
-      <div className={ui.row}><Button type="primary" disabled={phase === 3 && !allDone} onClick={() => { setFailure(""); setConfirming(true); }}>{phase === 3 ? "Complete scenario" : `Advance to ${next.label.toLowerCase()}`}</Button></div>
+      {phase === 3 && !readyToComplete && <p className={ui.small}>{planningOnly ? "Submit a planning artifact or finish all work items before completing the scenario." : "Finish all project work items before completing the scenario."}</p>}
+      <div className={ui.row}><Button type="primary" disabled={phase === 3 && !readyToComplete} onClick={() => { setFailure(""); setConfirming(true); }}>{phase === 3 ? "Complete scenario" : `Advance to ${next.label.toLowerCase()}`}</Button></div>
     </div>}
     <Modal title={phase === 3 ? "Complete this scenario?" : `Advance to ${next?.label.toLowerCase()}?`} open={confirming} onCancel={() => { if (!busy) setConfirming(false); }} onOk={() => void advance()} confirmLoading={busy}>
       <p>{phase === 3 ? "This completes the project. The team can still access its work and feedback." : "Confirm that you and your team are ready to start the next phase."}</p>

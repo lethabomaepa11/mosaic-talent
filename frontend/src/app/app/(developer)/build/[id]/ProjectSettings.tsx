@@ -24,6 +24,7 @@ export const ProjectSettings = ({ project }: { project: BuildProject }) => {
   const { completeProject, leaveProject, deleteProject } = useProjectAction();
   const finished = complete(project.status);
   const allDone = project.tasks.length > 0 && project.tasks.every(task => task.status === "done");
+  const hasPlan = project.industryScenario?.planningOnly && project.hasPlanningEvidence;
   const scenarioReady = !project.industryScenario || project.industryScenario.phase === 3;
   const owner = project.ownerId === project.currentDeveloperId;
   const canLeave = project.members.length > 1 && (project.members.find(member => member.id === project.currentDeveloperId)?.role !== "lead"
@@ -49,7 +50,7 @@ export const ProjectSettings = ({ project }: { project: BuildProject }) => {
     <h2 className={styles.sectionTitle}>Project settings</h2>
     {project.canManage && !finished && <AdmissionSettings project={project} />}
     {finished ? <p className={styles.muted}>This project is complete. Tasks are read-only. You can still document contributions and give feedback.</p> : project.canManage && <div className={styles.panel}>
-      <div className={styles.sectionHeader}><div><strong>Finish this project</strong><p className={styles.small}>{!scenarioReady ? "Advance the industry scenario to review from the Overview first." : allDone ? "Every task is done. Complete the project when the team is ready." : "Finish all tasks before completing this project."}</p></div><Button disabled={!allDone || !scenarioReady} onClick={() => { setFailure(""); setAction("complete"); }}>Complete project</Button></div>
+      <div className={styles.sectionHeader}><div><strong>Finish this project</strong><p className={styles.small}>{!scenarioReady ? "Advance the industry scenario to review from the Overview first." : hasPlan ? "Your planning evidence is submitted. Complete the project when the team is ready." : allDone ? "Every work item is done. Complete the project when the team is ready." : "Finish all work items before completing this project."}</p></div><Button disabled={(!allDone && !hasPlan) || !scenarioReady} onClick={() => { setFailure(""); setAction("complete"); }}>Complete project</Button></div>
     </div>}
     {finished && <Link className={styles.link} href={`/app/reviews/${project.id}`}>Give peer feedback</Link>}
     <div className={styles.panel}><div className={styles.sectionHeader}><div><strong>Leave the team</strong><p className={styles.small}>{canLeave ? "Leave a handover note for your teammates." : project.members.length === 1 ? "You’re the only member. You can delete this project instead." : "Promote another teammate to project lead before leaving."}</p></div><Button disabled={!canLeave} onClick={() => { setFailure(""); setAction("leave"); }}>Leave project</Button></div></div>

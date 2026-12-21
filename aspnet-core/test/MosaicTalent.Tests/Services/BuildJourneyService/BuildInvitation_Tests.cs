@@ -27,7 +27,8 @@ public class BuildInvitation_Tests : MosaicTalentTestBase
         Resolve<IRepository<ProjectProgressReview, Guid>>(), Substitute.For<IDeveloperProjectAppService>(),
         Substitute.For<IDeveloperOnboardingAppService>(), Resolve<IRepository<User, long>>(),
         Substitute.For<IProjectJoinNotificationDispatcher>(),
-        Substitute.For<IIndustryScenarioGenerator>(), Resolve<WorkItemHistoryRecorder>(), Resolve<IRepository<WorkItemHistory, Guid>>())
+        Substitute.For<IIndustryScenarioGenerator>(), Resolve<WorkItemHistoryRecorder>(), Resolve<IRepository<WorkItemHistory, Guid>>(),
+        Resolve<IRepository<ProjectPlanningRevision, Guid>>())
     {
         AbpSession = AbpSession,
         UnitOfWorkManager = Resolve<IUnitOfWorkManager>()

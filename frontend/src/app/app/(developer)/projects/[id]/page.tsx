@@ -330,6 +330,7 @@ const ProjectDetailPage = () => {
     );
   }, [project, currentUser]);
   const canManageMemberRoles = currentMember?.role === "lead";
+  const canManageBacklog = canManageMemberRoles || currentMember?.professionalRole === 1 || (!!currentMember && project?.ownerId === currentMember.id);
   const canManageMeetings = canManageMemberRoles;
   const canDeleteProject =
     !!project &&
@@ -1751,7 +1752,7 @@ const ProjectDetailPage = () => {
                                   ) : (
                                     <Tag>Unassigned</Tag>
                                   )}
-                                  {isMember && project.status !== "completed" ? (
+                                  {isMember && project.status !== "completed" && (canManageBacklog || (!!currentMember && (!task.assignedMemberId || task.assignedMemberId === currentMember.id))) ? (
                                     <Select
                                       size="small"
                                       className={styles.taskAssigneeSelect}
@@ -1773,7 +1774,7 @@ const ProjectDetailPage = () => {
                                       }}
                                       options={[
                                         { value: "__unassigned__", label: "Unassigned" },
-                                        ...project.members.map((member) => ({
+                                        ...project.members.filter(member => canManageBacklog || member.id === currentMember?.id).map((member) => ({
                                           value: member.id,
                                           label: member.name,
                                         })),
@@ -1971,7 +1972,7 @@ const ProjectDetailPage = () => {
             value={newTaskAssignee}
             onChange={(value) => setNewTaskAssignee(value)}
             placeholder="Assign to member (optional)"
-            options={project.members.map((member) => ({
+            options={project.members.filter(member => canManageBacklog || member.id === currentMember?.id).map((member) => ({
               value: member.id,
               label: member.name,
             }))}

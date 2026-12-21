@@ -199,6 +199,7 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 - [Role-Based Performance Reviews](docs/feature/role-performance-reviews.md)
 - [Industry Readiness Report](docs/feature/industry-readiness-report.md)
 - [Project Work Items, History and Evidence](docs/feature/work-items.md)
+- [Project planning and requirement clarifications](docs/feature/project-planning.md)
 - [Tenant Resolution for mosaictalent.co.za](docs/feature/tenant-resolution-mosaictalent-domain.md)
 - [Company Signup Tenant Redirect Fix](docs/feature/company-signup-tenant-redirect-fix.md)
 - [Agent Issue Template Workflow](docs/feature/agent-issue-template-workflow.md)

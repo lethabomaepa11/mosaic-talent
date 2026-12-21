@@ -3,6 +3,7 @@ using Abp.Domain.Repositories;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using MosaicTalent.Domains.Developers;
+using MosaicTalent.Domains.Careers;
 using MosaicTalent.Domains.Projects;
 using MosaicTalent.Services.BuildJourneyService.DTO;
 using MosaicTalent.Services.DeveloperOnboardingService;
@@ -35,6 +36,7 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
     private readonly IIndustryScenarioGenerator _industryScenarioGenerator;
     private readonly WorkItemHistoryRecorder _workItemHistory;
     private readonly IRepository<WorkItemHistory, Guid> _workItemHistories;
+    private readonly IRepository<ProjectPlanningRevision, Guid> _planningRevisions;
 
     public BuildJourneyAppService(IRepository<Developer, Guid> developers,
         IRepository<Project, Guid> projects, IRepository<ProjectTask, Guid> tasks,
@@ -43,7 +45,7 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
         IDeveloperProjectAppService projectService, IDeveloperOnboardingAppService profileService,
         IRepository<User, long> users, IProjectJoinNotificationDispatcher inviteNotifications,
         IIndustryScenarioGenerator industryScenarioGenerator, WorkItemHistoryRecorder workItemHistory,
-        IRepository<WorkItemHistory, Guid> workItemHistories)
+        IRepository<WorkItemHistory, Guid> workItemHistories, IRepository<ProjectPlanningRevision, Guid> planningRevisions)
     {
         _developers = developers; _projects = projects; _tasks = tasks; _members = members;
         _invites = invites; _entries = entries; _reviews = reviews;
@@ -51,6 +53,7 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
         _users = users; _inviteNotifications = inviteNotifications;
         _industryScenarioGenerator = industryScenarioGenerator;
         _workItemHistory = workItemHistory; _workItemHistories = workItemHistories;
+        _planningRevisions = planningRevisions;
     }
 
     public async Task<BuildHomeDto> GetHome()
@@ -103,6 +106,9 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
         var projects = await _projects.GetAll().Where(x => ids.Contains(x.Id)).ToListAsync();
         var tasks = await _tasks.GetAll().Where(x => ids.Contains(x.ProjectId)).ToListAsync();
         var memberships = await _members.GetAll().Where(x => ids.Contains(x.ProjectId) && x.DeveloperId == developerId).ToListAsync();
+        var planningIds = projects.Where(project => project.ScenarioPlanningOnly && memberships.Any(member => member.ProjectId == project.Id)).Select(project => project.Id).ToList();
+        var plannedProjects = planningIds.Count == 0 ? new List<Guid>() : await _planningRevisions.GetAll()
+            .Where(revision => planningIds.Contains(revision.ProjectId)).Select(revision => revision.ProjectId).Distinct().ToListAsync();
         var invites = await _invites.GetAll().Where(x => ids.Contains(x.ProjectId) && x.DeveloperId == developerId && x.Status == ProjectTeamInviteStatus.Pending).ToListAsync();
         return summaries.Select(summary =>
         {
@@ -114,6 +120,8 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
                 TeamTimeZone = project.TeamTimeZone, CurrentDeveloperId = developerId,
                 IsMember = membership != null,
                 CanManage = project.OwnerDeveloperId == developerId || membership?.Role == MemberRole.Lead,
+                CanManageWorkItems = membership != null && (project.OwnerDeveloperId == developerId || membership.Role == MemberRole.Lead || membership.ProfessionalRole == CareerRole.BusinessAnalyst),
+                HasPlanningEvidence = plannedProjects.Contains(project.Id),
                 PendingInviteId = invites.FirstOrDefault(x => x.ProjectId == project.Id)?.Id,
                 IndustryScenario = GetIndustryScenarioProgress(project),
                 MemberOnboarding = MapMemberOnboarding(membership),

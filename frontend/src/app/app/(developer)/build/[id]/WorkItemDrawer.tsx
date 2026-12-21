@@ -51,7 +51,7 @@ export const WorkItemDrawer = ({ project, task, onClose, onShare }: {
       </div>
       <div className={styles.workItemActions}>
         {detail?.canEdit && !editing && <Button type="primary" onClick={() => { setEditing(true); setTab("details"); }}>Edit details</Button>}
-        {project.canManage && !finished && <TaskAssignment project={project} task={task} />}
+        {(project.canManageWorkItems ?? project.canManage) && !finished && <TaskAssignment project={project} task={task} />}
         {!task.assignedMemberId && !finished && task.status !== "done" && <Button loading={busy} onClick={() => void act(() => claimTask(project.id, task.id))}>Assign to me</Button>}
         {(own || project.canManage) && !finished && <Select aria-label="Work item status" value={task.status} disabled={busy} onChange={status => void act(() => setTaskStatus(project.id, task.id, status))}
           options={[{ value: "todo", label: "To do" }, { value: "in-progress", label: "In progress" }, { value: "done", label: "Done" }]} />}
