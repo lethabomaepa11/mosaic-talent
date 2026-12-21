@@ -37,6 +37,7 @@ import {
 } from "@/providers/developer-provider";
 import { uploadFile } from "@/utils/fileUpload";
 import { CareerRoadmap } from "./CareerRoadmap";
+import { IndustryReadinessReport } from "./IndustryReadinessReport";
 import { useStyles } from "./style";
 import { GithubOutlined } from "@ant-design/icons";
 import {
@@ -351,6 +352,7 @@ const ProfilePage = () => {
             { key: "skills", label: "Skills" },
             { key: "goals", label: "Learning Goals" },
             { key: "learning", label: "Learning Path" },
+            { key: "readiness", label: "Readiness Report" },
           ]}
         />
       )}
@@ -383,6 +385,7 @@ const ProfilePage = () => {
                     <div className={styles.badges}>
                       <Link href="/app/build-profile"><Button type="primary">Edit availability & role</Button></Link>
                       <Link href="/app/reviews"><Button>Peer reviews</Button></Link>
+                      <Button onClick={() => setActiveTab("readiness")}>View readiness report</Button>
                     </div>
                     <div className={styles.badges}>
                       {(
@@ -746,6 +749,7 @@ const ProfilePage = () => {
 
 
 
+      {activeTab === "readiness" && <IndustryReadinessReport />}
       {activeTab === "learning" ? (
         <section className={styles.learningTab} aria-label="Learning path">
           <div>
