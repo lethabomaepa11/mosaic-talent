@@ -12,10 +12,11 @@ On phones, a labelled project-section selector replaces the desktop navigation t
 
 ## Migration
 
-From the feature checkout's aspnet-core directory, the owner generates the migration:
+From the feature checkout's aspnet-core directory, the owner generates the migration with the project-local EF 10.0.16 tool. The startup project's EF design package uses the same version:
 
 ```powershell
-dotnet ef migrations add WorkItemHistoryAndEvidence --project src/MosaicTalent.EntityFrameworkCore --startup-project src/MosaicTalent.Web.Host
+dotnet tool restore
+dotnet tool run dotnet-ef migrations add WorkItemHistoryAndEvidence --project src/MosaicTalent.EntityFrameworkCore --startup-project src/MosaicTalent.Web.Host
 ```
 
 Existing records require no backfill. Oracle applies the committed migration before deployment.
