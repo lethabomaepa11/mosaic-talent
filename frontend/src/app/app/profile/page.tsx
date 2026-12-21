@@ -385,6 +385,7 @@ const ProfilePage = () => {
                     <div className={styles.badges}>
                       <Link href="/app/build-profile"><Button type="primary">Edit availability & role</Button></Link>
                       <Link href="/app/reviews"><Button>Peer reviews</Button></Link>
+                      <Button onClick={() => setActiveTab("readiness")}>View readiness report</Button>
                     </div>
                     <div className={styles.badges}>
                       {(

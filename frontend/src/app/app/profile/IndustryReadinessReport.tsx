@@ -30,7 +30,7 @@ export const IndustryReadinessReport = () => {
         if (active) setFailure(error instanceof Error ? error.message : "Unable to load readiness report.");
       });
     return () => { active = false; };
-  }, []);
+  }, [fetchMyReadinessReport]);
   if (!report) return failure ? <Alert type="error" title={failure} action={<Button onClick={() => void load()}>Retry</Button>} /> : <Skeleton active />;
   const download = async () => {
     setExporting(true); setFailure("");

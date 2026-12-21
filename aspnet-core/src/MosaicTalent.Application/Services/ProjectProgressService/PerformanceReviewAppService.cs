@@ -25,7 +25,7 @@ public partial class PerformanceReviewAppService : MosaicTalentAppServiceBase, I
     private readonly IRepository<ProjectProgressEntry, Guid> _entries;
     private readonly IRepository<RolePerformanceReview, Guid> _reviews;
     private readonly IDeveloperGamificationService _gamification;
-    private readonly int Tenant => AbpSession.TenantId ?? throw new UserFriendlyException("Tenant context is required.");
+    private int Tenant => AbpSession.TenantId ?? throw new UserFriendlyException("Tenant context is required.");
 
     public PerformanceReviewAppService(IRepository<Developer, Guid> developers, IRepository<Project, Guid> projects,
         IRepository<ProjectMember, Guid> members, IRepository<ProjectProgressEntry, Guid> entries,

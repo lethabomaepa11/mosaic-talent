@@ -42,9 +42,9 @@ export const PerformanceReviewForm = ({ projectId, revieweeId, rubric, evidence,
       const score = scores[dimension.code];
       return <div className={styles.panel} key={dimension.code}>
         <h4 className={styles.sectionTitle}>{dimension.name}</h4><p className={styles.muted}>{dimension.description}</p>
-        <Select aria-label={`${dimension.name} rating`} allowClear placeholder="Unassessed" value={score?.score}
+        <Select virtual={false} aria-label={`${dimension.name} rating`} allowClear placeholder="Unassessed" value={score?.score}
           options={scoreOptions} onChange={(value?: number) => setScores(current => ({ ...current, [dimension.code]: { score: value, evidenceIds: current[dimension.code]?.evidenceIds ?? [] } }))} />
-        {score?.score !== undefined && <Select aria-label={`${dimension.name} evidence`} mode="multiple" placeholder="Select contribution evidence" value={score.evidenceIds}
+        {score?.score !== undefined && <Select virtual={false} aria-label={`${dimension.name} evidence`} mode="multiple" placeholder="Select contribution evidence" value={score.evidenceIds}
           options={evidence.map(entry => ({ value: entry.id, label: entry.title }))} maxCount={10}
           onChange={evidenceIds => setScores(current => ({ ...current, [dimension.code]: { score: current[dimension.code]?.score, evidenceIds } }))} />}
       </div>;

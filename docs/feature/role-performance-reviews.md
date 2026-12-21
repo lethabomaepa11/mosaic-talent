@@ -15,7 +15,8 @@ The review uses existing work evidence for completed projects and scenarios. Mor
 Generate the migration from the feature branch before deployment. From the aspnet-core directory:
 
 ```powershell
-dotnet ef migrations add RolePerformanceReviews --project src/MosaicTalent.EntityFrameworkCore --startup-project src/MosaicTalent.Web.Host
+dotnet tool restore
+dotnet tool run dotnet-ef migrations add RolePerformanceReviews --project src/MosaicTalent.EntityFrameworkCore --startup-project src/MosaicTalent.Web.Host
 ```
 
 The repository's migration rule requires the owner to generate this migration. The Oracle deployment applies committed migration files before promoting the API.

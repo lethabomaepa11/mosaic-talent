@@ -35,7 +35,7 @@ export const PerformanceReviews = ({ project }: { project: BuildProject }) => {
         if (active) setFailure(error instanceof Error ? error.message : "Unable to load reviews.");
       });
     return () => { active = false; };
-  }, [project.id]);
+  }, [project.id, fetchPerformanceWorkspace, fetchProjectEntries]);
   if (!workspace) return failure ? <Alert type="error" title={failure} action={<Button onClick={() => void load()}>Retry</Button>} /> : <Skeleton active />;
   const member = project.members.find(item => item.id === selectedId);
   const previous = workspace.reviews.find(review => review.reviewerDeveloperId === project.currentDeveloperId && review.revieweeDeveloperId === selectedId);
@@ -57,7 +57,7 @@ export const PerformanceReviews = ({ project }: { project: BuildProject }) => {
     </section>}
     {workspace.canReview && <section className={styles.panel}>
       <h3 className={styles.sectionTitle}>Review a teammate</h3>
-      <Select aria-label="Choose teammate to review" value={selectedId} placeholder="Select a teammate" allowClear onChange={setSelectedId}
+      <Select virtual={false} aria-label="Choose teammate to review" value={selectedId} placeholder="Select a teammate" allowClear onChange={setSelectedId}
         options={project.members.filter(item => item.id !== project.currentDeveloperId && item.professionalRole).map(item => ({ value: item.id, label: `${item.name} · ${professionalRoleLabel(item.professionalRole)}` }))} />
       {selectedId && rubric && <PerformanceReviewForm key={`${selectedId}-${previous?.version ?? "new"}`} projectId={project.id} revieweeId={selectedId} rubric={rubric}
         previous={previous} evidence={entries.filter(entry => entry.developerId === selectedId)} save={submit} />}
