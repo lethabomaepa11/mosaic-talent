@@ -234,6 +234,7 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 - [Professional Roles and Career Aspirations](docs/feature/professional-roles.md)
 - [Project Admission and Join Requests](docs/feature/project-admission.md)
 - [Team Onboarding](docs/feature/team-onboarding.md)
+- [Learner workspace navigation](docs/feature/learner-workspace-navigation.md)
 - [Restrict Landing On Subdomain](docs/feature/restrict-landing-on-subdomain.md)
 - [Company Email Template Types](docs/feature/company-email-template-types.md)
 - [Company Job Social Share + Copy Link](docs/feature/company-job-social-share.md)

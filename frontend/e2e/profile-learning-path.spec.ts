@@ -172,7 +172,7 @@ test("renders AI learning path recommendations from profile data", async ({ page
   await page.waitForSelector("[data-ai-page='profile']", { state: "attached" });
 
   await expect.poll(() => apiHits.getProfileHits()).toBeGreaterThan(0);
-  await expect.poll(() => apiHits.getLearningPathHits()).toBeGreaterThan(0);
+  expect(apiHits.getLearningPathHits()).toBe(0);
   await expect.poll(() => apiHits.getGamificationHits()).toBeGreaterThan(0);
 
   await expect(page.locator("[data-ai-section='gamification']")).toBeVisible();
@@ -180,7 +180,9 @@ test("renders AI learning path recommendations from profile data", async ({ page
   await expect(page.getByText("280 pts")).toBeVisible();
   await expect(page.getByText("First Contribution")).toBeVisible();
 
+  expect(apiHits.getLearningPathHits()).toBe(0);
   await page.getByRole("button", { name: "View career roadmap" }).click();
+  await expect.poll(() => apiHits.getLearningPathHits()).toBeGreaterThan(0);
   const roadmap = page.getByRole("region", { name: "Career progression roadmap" });
   await expect(roadmap.getByText("Current stage", { exact: true })).toBeVisible();
   await expect(roadmap.getByText("How to unlock Intermediate")).toBeVisible();
