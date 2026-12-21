@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BriefcaseBusiness, Compass, Home, Lightbulb } from "lucide-react";
+import { BriefcaseBusiness, Compass, Home, UserRound } from "lucide-react";
 import { useStyles } from "./styles";
-const items=[{href:"/app",label:"Home",icon:Home},{href:"/app/explore",label:"Explore",icon:Compass},{href:"/app/ideator",label:"Ideas",icon:Lightbulb},{href:"/app/work",label:"Projects",icon:BriefcaseBusiness}];
+import { workspacePathIsActive } from "@/lib/workspaceNavigation";
+const items=[{href:"/app",label:"Home",icon:Home},{href:"/app/explore",label:"Explore",icon:Compass},{href:"/app/work",label:"Projects",icon:BriefcaseBusiness},{href:"/app/profile",label:"Profile",icon:UserRound}];
 export const MobileDeveloperNav=()=>{
   const pathname=usePathname()??"";
   const {styles,cx}=useStyles();
   return <div className={styles.wrap}><nav className={styles.nav} aria-label="Workspace mobile navigation">{items.map(({href,label,icon:Icon})=>{
-    const active=href==="/app"?pathname===href:pathname.startsWith(href)||(href==="/app/work"&&pathname.startsWith("/app/build/"));
+    const active=workspacePathIsActive(pathname,href);
     return <Link key={href} href={href} className={cx(styles.item,active&&styles.itemActive)} aria-current={active?"page":undefined}><Icon size={21}/><span>{label}</span></Link>;
   })}</nav></div>;
 };
