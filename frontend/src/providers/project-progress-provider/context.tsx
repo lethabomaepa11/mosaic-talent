@@ -14,6 +14,7 @@ export interface IProjectProgressReview {
 export interface IProjectProgressEntry {
   id: string;
   projectId: string;
+  workItemId?: string | null;
   developerId: string;
   authorName: string;
   title: string;
@@ -26,6 +27,7 @@ export interface IProjectProgressEntry {
 
 export interface ICreateProjectProgressEntryInput {
   projectId: string;
+  workItemId?: string;
   title: string;
   summary: string;
   evidenceUrl: string;

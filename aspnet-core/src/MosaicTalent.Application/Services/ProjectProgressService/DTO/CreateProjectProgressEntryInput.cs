@@ -6,6 +6,7 @@ namespace MosaicTalent.Services.ProjectProgressService.DTO;
 public class CreateProjectProgressEntryInput
 {
     public Guid ProjectId { get; set; }
+    public Guid? WorkItemId { get; set; }
 
     [Required, StringLength(160, MinimumLength = 3)]
     public string Title { get; set; }

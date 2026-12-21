@@ -13,17 +13,15 @@ test("a returning developer can see and open their task on the first phone scree
   await page.goto("/app");
   await expect(page.getByRole("heading", { name: "Home", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Add the chart filter", exact: true })).toBeInViewport();
-  const open = page.getByRole("link", { name: "Open task", exact: true });
+  const open = page.getByRole("link", { name: "Open work item", exact: true });
   await expect(open).toBeInViewport();
   await expect(page.getByRole("heading", { name: "Your projects", exact: true })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await open.click();
-  await expect(page.getByRole("tab", { name: "Tasks", exact: true })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("heading", { name: "Add the chart filter", exact: true })).toBeInViewport();
-  for (const name of ["Tasks", "Overview", "Team", "Resources", "Work & feedback", "Settings"]) {
-    await expect(page.getByRole("tab", { name, exact: true })).toBeInViewport();
-  }
-  await page.getByRole("button", { name: "Share work", exact: true }).click();
+  const item = page.getByRole("dialog", { name: "Add the chart filter" });
+  await expect(item).toBeVisible();
+  await expect(item.getByRole("tab", { name: "History", exact: true })).toBeVisible();
+  await item.getByRole("button", { name: "Share work", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Work title" })).toBeVisible();
 });
 

@@ -37,7 +37,7 @@ const ProjectProgress = ({ projectId, developerId, canReview, initialWork }: Pro
     lock.current = true;
     setSaving(true);
     try {
-      await createEntry({ projectId, title, summary, evidenceUrl, selfReview });
+      await createEntry({ projectId, workItemId: initialWork?.id, title, summary, evidenceUrl, selfReview });
       draft.clear();
       toast.success("Progress saved", "Your work and reflection are now available to your project team.");
     } catch (error) { toast.error("Could not save progress", error instanceof Error ? error.message : "Try again."); }
@@ -57,7 +57,7 @@ const ProjectProgress = ({ projectId, developerId, canReview, initialWork }: Pro
     <Card title="Document your work" loading={isPending && projectEntries.length === 0}>
       <Space direction="vertical" className={styles.form}>
         {draft.restored && <Typography.Text type="secondary">Your unfinished work update was restored.</Typography.Text>}
-        {initialWork && <Typography.Text type="secondary">For task: {initialWork.title}. Review the details before sharing.</Typography.Text>}
+        {initialWork && <Typography.Text type="secondary">For work item: {initialWork.title}. Review the details before sharing.</Typography.Text>}
         <label htmlFor="work-title">Work title</label><Input id="work-title" placeholder="What did you work on?" maxLength={160} value={title} onChange={(event) => draft.update({title:event.target.value})} />
         <label htmlFor="work-summary">Work summary</label><Input.TextArea id="work-summary" placeholder="Describe the contribution and its impact" rows={3} maxLength={3000} value={summary} onChange={(event) => draft.update({summary:event.target.value})} />
         <label htmlFor="evidence-link">Evidence link</label><Input id="evidence-link" placeholder="Link to a pull request, demo, or artifact" type="url" maxLength={2048} value={evidenceUrl} onChange={(event) => draft.update({evidenceUrl:event.target.value})} />

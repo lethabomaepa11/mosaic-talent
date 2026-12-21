@@ -38,8 +38,8 @@ test("real build creation, collaboration preferences, atomic task claims, and co
   const privateRead=await request.get(`${endpoint}/GetBuild`,{headers:observer.headers,params:{projectId:privateId}});expect(privateRead.ok()).toBe(false);
   const taskPayload={projectId,title:"Build the editor",description:"Start with the notes page",isStarterTask:true,acceptanceCriteria:"A teammate can save and reopen a note"};
   const denied=await request.post(`${endpoint}/CreateTask`,{headers:observer.headers,data:taskPayload});expect(denied.ok()).toBe(false);
-  await page.getByRole("tab",{name:"Tasks",exact:true}).click();await page.getByRole("button",{name:"Add task"}).click();
-  await page.getByLabel("Task title").fill(taskPayload.title);await page.getByLabel("Acceptance criteria").fill(taskPayload.acceptanceCriteria);await page.getByRole("dialog",{name:"New task",exact:true}).getByRole("button",{name:"Add task",exact:true}).click();
+  await page.getByRole("tab",{name:"Work items",exact:true}).click();await page.getByRole("button",{name:"Add work item"}).click();
+  await page.getByLabel("Work item title").fill(taskPayload.title);await page.getByLabel("Acceptance criteria").fill(taskPayload.acceptanceCriteria);await page.getByRole("dialog",{name:"New work item",exact:true}).getByRole("button",{name:"Add work item",exact:true}).click();
   await expect(page.getByRole("heading",{name:taskPayload.title,exact:true})).toBeVisible();
   const build=await request.get(`${endpoint}/GetBuild`,{headers:owner.headers,params:{projectId}});const data=(await build.json()).result;
   expect(data.firstOutcome).toBe("A working note editor that a teammate can try.");expect(data.purpose).toBe(2);expect(data.taskDetails[0].isStarterTask).toBe(true);

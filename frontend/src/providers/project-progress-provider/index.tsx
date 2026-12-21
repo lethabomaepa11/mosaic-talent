@@ -24,6 +24,7 @@ const readError = (error: unknown, fallback: string) => {
 const normalizeEntry = (input: Partial<IProjectProgressEntry>): IProjectProgressEntry => ({
   id: String(input.id ?? ""),
   projectId: String(input.projectId ?? ""),
+  workItemId: input.workItemId ?? null,
   developerId: String(input.developerId ?? ""),
   authorName: input.authorName ?? "Member",
   title: input.title ?? "",

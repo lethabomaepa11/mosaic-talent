@@ -7,6 +7,7 @@ public class ProjectProgressEntryDto
 {
     public Guid Id { get; set; }
     public Guid ProjectId { get; set; }
+    public Guid? WorkItemId { get; set; }
     public Guid DeveloperId { get; set; }
     public string AuthorName { get; set; }
     public string Title { get; set; }
