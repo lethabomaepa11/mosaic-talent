@@ -69,6 +69,6 @@ These are consumed by project cards and project detail pages.
 Set backend config for Groq:
 
 - `Groq:ApiKey`
-- `Groq:Model` (default: `llama-3.3-70b-versatile`)
+- `Groq:Model` (default: `openai/gpt-oss-20b`)
 
 If `ApiKey` is missing, matching still works via deterministic fallback logic.

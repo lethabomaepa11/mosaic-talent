@@ -1,1 +1,0 @@
-export { PageTransitionGate } from "./PageTransitionGate";

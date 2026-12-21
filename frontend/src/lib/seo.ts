@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const siteOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://mosaic-talent.vercel.app").origin;
+export const siteOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://mosaictalent.co.za").origin;
 export const siteDescription = "Practise how tech teams work. Explore business analysis, software development and quality assurance through shared projects, collaboration and feedback.";
 export const privatePaths = ["/app", "/onboarding", "/login", "/signup", "/github", "/api", "/assessment", "/company/signup"];
 

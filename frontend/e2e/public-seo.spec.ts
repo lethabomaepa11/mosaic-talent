@@ -4,7 +4,7 @@ test("public pages are readable and navigable without JavaScript", async ({brows
   const context = await browser.newContext({baseURL,javaScriptEnabled:false,viewport:{width:360,height:800}});
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page).toHaveTitle("mosaic.talent");
+  await expect(page).toHaveTitle("mosaic.talent | Practical technology career experience");
   await expect(page.getByRole("heading",{level:1})).toHaveText("Practise the way real tech teams work.");
   await expect(page.getByRole("main")).toHaveCount(1);
   await expect(page.locator("html")).toHaveAttribute("lang","en");
@@ -26,7 +26,7 @@ test("serves canonical metadata, a usable share image, sitemap and private-route
   await page.goto("/");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /business analysis, software development and quality assurance/);
   const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-  expect(new URL(canonical!).protocol).toBe("https:");
+  expect(new URL(canonical!).origin).toBe(process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL).origin : "https://mosaictalent.co.za");
   expect(new URL(canonical!).pathname).toBe("/");
   const origin = new URL(canonical!).origin;
   expect(new URL((await page.locator('meta[property="og:url"]').getAttribute("content"))!).href).toBe(`${origin}/`);
@@ -39,9 +39,21 @@ test("serves canonical metadata, a usable share image, sitemap and private-route
   const xml = await map.text();expect(xml).toContain(`<loc>${origin}/</loc>`);expect(xml).toContain(`<loc>${origin}/how-to</loc>`);expect(xml).not.toContain("/app");
   const rules = await request.get("/robots.txt");expect(rules.ok()).toBe(true);
   expect(await rules.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
-  for (const path of ["/app","/app/work","/login","/signup","/onboarding","/github/connect","/company/signup"]) {
+  for (const path of ["/app","/app/work","/login","/signup","/onboarding","/github/connect"]) {
     const response = await request.get(path);expect(response.headers()["x-robots-tag"],path).toBe("noindex, nofollow");
   }
   await page.goto("/how-to");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href",`${origin}/how-to`);
+});
+
+test("retired employer routes redirect to learner destinations", async ({request}) => {
+  for (const [path, destination] of [
+    ["/company/signup", "/"], ["/jobs", "/"], ["/assessment/example", "/"],
+    ["/app/jobs", "/app/explore"], ["/app/reports", "/app/profile"],
+    ["/app/settings/employees", "/app/preferences"],
+  ]) {
+    const response = await request.get(path, {maxRedirects: 0});
+    expect(response.status()).toBe(307);
+    expect(response.headers()["location"]).toBe(destination);
+  }
 });

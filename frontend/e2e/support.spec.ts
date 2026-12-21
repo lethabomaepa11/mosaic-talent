@@ -23,7 +23,7 @@ for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     let requests = 0;
     await page.route("https://embed.tawk.to/**", route => { requests++; return route.abort(); });
-    for (const path of ["/login", "/signup", "/company/signup"]) {
+    for (const path of ["/login", "/signup"]) {
       await page.goto(path);
       const trigger = page.getByRole("button", { name: "Support", exact: true });
       await expect(trigger).toHaveCount(1);
