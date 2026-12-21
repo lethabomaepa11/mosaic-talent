@@ -37,6 +37,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 # Migration Rules
 
-- The agent must never run database migration commands (`dotnet ef migrations add`, `dotnet ef database update`, or equivalent).
-- The agent can create/update model/entity code only and must explicitly ask the user to run migrations manually.
+- For approved schema changes, the agent generates Entity Framework migrations with the repository-pinned tool, reviews the generated operations and snapshot, and tests them before committing.
+- Committed migrations are applied automatically before Oracle API deployment. Direct database updates outside that workflow require explicit authorization for the target database.
 <!-- END:nextjs-agent-rules -->

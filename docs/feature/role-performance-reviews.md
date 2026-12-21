@@ -12,11 +12,12 @@ The review uses existing work evidence for completed projects and scenarios. Mor
 
 ## Migration
 
-Generate the migration from the feature branch before deployment. From the aspnet-core directory:
+The RolePerformanceReviews migration is generated and committed with this feature. The repository-pinned EF tool is restored from the aspnet-core directory:
 
 ```powershell
 dotnet tool restore
+dotnet restore src/MosaicTalent.Web.Host/MosaicTalent.Web.Host.csproj
 dotnet tool run dotnet-ef migrations add RolePerformanceReviews --project src/MosaicTalent.EntityFrameworkCore --startup-project src/MosaicTalent.Web.Host
 ```
 
-The repository's migration rule requires the owner to generate this migration. The Oracle deployment applies committed migration files before promoting the API.
+The migration creates the performance review table and its indexes. The Oracle deployment applies committed migration files before promoting the API.

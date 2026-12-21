@@ -254,10 +254,12 @@ public DbSet<{Entity}> {EntityPlural} { get; set; }
 
 ```bash
 cd aspnet-core
-dotnet ef migrations add Add{Entity} --project src/mosaic-talentApi.EntityFrameworkCore
+dotnet tool restore
+dotnet restore src/MosaicTalent.Web.Host/MosaicTalent.Web.Host.csproj
+dotnet tool run dotnet-ef migrations add Add{Entity} --project src/MosaicTalent.EntityFrameworkCore --startup-project src/MosaicTalent.Web.Host
 ```
 
-Important: In this repository workflow, the agent must never execute migration commands. The agent should only identify model changes and explicitly ask the user to run migrations manually.
+Generate migrations for approved schema changes, review the operations and model snapshot, and run the migration consistency tests. Commit migration files with the feature. Oracle applies committed migrations before deployment.
 
 ---
 

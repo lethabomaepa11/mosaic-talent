@@ -12,10 +12,11 @@ On phones, a labelled project-section selector replaces the desktop navigation t
 
 ## Migration
 
-From the feature checkout's aspnet-core directory, the owner generates the migration with the project-local EF 10.0.16 tool. The startup project's EF design package uses the same version:
+The WorkItemHistoryAndEvidence migration is committed. For future schema changes, restore the project-local EF 10.0.16 tool and startup project dependencies from aspnet-core:
 
 ```powershell
 dotnet tool restore
+dotnet restore src/MosaicTalent.Web.Host/MosaicTalent.Web.Host.csproj
 dotnet tool run dotnet-ef migrations add WorkItemHistoryAndEvidence --project src/MosaicTalent.EntityFrameworkCore --startup-project src/MosaicTalent.Web.Host
 ```
 
