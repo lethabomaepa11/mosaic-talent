@@ -1715,7 +1715,7 @@ const ProjectDetailPage = () => {
                     >
                       {columnTasks.map((task: IProjectTask) => {
                         const options = columns
-                          .filter((item) => item.id !== column.id)
+                          .filter((item) => item.id !== column.id && (!task.affectedWorkItemId || (item.id !== "done" && task.defectState !== 1 && task.defectState !== 3)))
                           .map((item) => ({
                             key: item.id,
                             label: `Move to ${item.title}`,
@@ -1730,7 +1730,7 @@ const ProjectDetailPage = () => {
                                 styles.taskDragging,
                             )}
                             draggable={
-                              isMember && project.status !== "completed"
+                              isMember && project.status !== "completed" && !task.affectedWorkItemId
                             }
                             onDragStart={() => handleDragStart(task)}
                             onDragEnd={handleDragEnd}
@@ -1784,7 +1784,7 @@ const ProjectDetailPage = () => {
                                 </div>
                               </Space>
 
-                              {isMember && project.status !== "completed" ? (
+                              {isMember && project.status !== "completed" && options.length > 0 ? (
                                 <Dropdown
                                   menu={{
                                     items: options,

@@ -30,6 +30,8 @@ public class BuildTaskDetailsDto
     public Guid Id { get; set; }
     public bool IsStarterTask { get; set; }
     public CareerRole? ProfessionalRole { get; set; }
+    public Guid? AffectedWorkItemId { get; set; }
+    public WorkItemDefectState? DefectState { get; set; }
     public string AcceptanceCriteria { get; set; }
 }
 

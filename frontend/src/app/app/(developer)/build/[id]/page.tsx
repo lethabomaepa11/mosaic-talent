@@ -86,7 +86,9 @@ const BuildWorkspacePage = () => {
     {tab === "onboarding" && project.isMember && project.memberOnboarding && <MemberOnboarding key={project.id} project={project} openTab={openTab} />}
     {tab === "overview" && <ProjectOverview project={project} openTasks={() => openTab("board")} openPlanning={() => openTab("planning")}/>}
     {tab === "planning" && project.isMember && <PlanningWorkspace key={id} project={project} initialRevisionId={query.get("revision") ?? undefined} openWorkItems={() => openTab("board")} />}
-    {tab === "board" && <BuildBoard project={project} focusedTaskId={focusedTask?.id} onOpen={task => openTab("board", task.id)} onClose={() => openTab("board")} onShare={task => openTab("work", task?.id)}/>}
+    {tab === "board" && <BuildBoard project={project} focusedTaskId={focusedTask?.id} initialQuality={query.get("quality") === "1"}
+      onOpen={task => openTab("board", task.id)} onOpenRelated={taskId => router.replace(`/app/build/${id}?tab=board&task=${taskId}&quality=1`, {scroll:false})}
+      onClose={() => openTab("board")} onShare={task => openTab("work", task?.id)}/>}
     {tab === "team" && <ProjectTeam project={project}/>}
     {tab === "resources" && (project.isMember ? <ProjectKnowledgeWorkspace projectId={id} canEdit/> : <p className={ui.muted}>Join this project to access setup notes, decisions, and team resources.</p>)}
 

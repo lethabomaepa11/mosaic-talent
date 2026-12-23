@@ -13,6 +13,7 @@ import { normalizeBuild, type BuildEnvelope } from "./normalizers";
 const endpoint = "/api/services/app/BuildJourney";
 const projects = "/api/services/app/DeveloperProject";
 const planning = "/api/services/app/ProjectPlanning";
+const quality = "/api/services/app/WorkItemQuality";
 
 export const BuildProvider = ({ children }: PropsWithChildren) => {
   const [state, dispatch] = useReducer(BuildReducer, INITIAL_STATE);
@@ -83,6 +84,22 @@ export const BuildProvider = ({ children }: PropsWithChildren) => {
       answerPlanningQuestion: (projectId, questionId, expectedVersion, answer) => run(async () => (await api.post(`${planning}/AnswerQuestion`, { projectId, questionId, expectedVersion, answer })).data.result),
       submitPlanningRevision: input => run(async () => {
         const response = await api.post(`${planning}/SubmitRevision`, input);
+        await loadBuild(input.projectId).catch(() => undefined);
+        return response.data.result;
+      }),
+      loadQualityWorkspace: (projectId, workItemId) => run(async () => (await api.get(`${quality}/GetWorkspace`, { params: { projectId, workItemId } })).data.result),
+      reportDefect: input => run(async () => {
+        const response = await api.post(`${quality}/ReportDefect`, input);
+        await loadBuild(input.projectId).catch(() => undefined);
+        return response.data.result;
+      }),
+      defineAcceptanceTest: input => run(async () => (await api.post(`${quality}/DefineAcceptanceTest`, input)).data.result),
+      markDefectReady: (projectId, workItemId, expectedVersion) => run(async () => {
+        await api.post(`${quality}/MarkDefectReady`, { projectId, workItemId, expectedVersion });
+        await loadBuild(projectId).catch(() => undefined);
+      }),
+      recordTestRun: input => run(async () => {
+        const response = await api.post(`${quality}/RecordTestRun`, input);
         await loadBuild(input.projectId).catch(() => undefined);
         return response.data.result;
       }),

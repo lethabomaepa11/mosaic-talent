@@ -5,8 +5,9 @@ import type { IProject, IProjectTask, IProjectJoinLoadWarning, ProjectStarterTas
 import type { ProfessionalRole, ProjectRolePlan } from "@/lib/careerRoles";
 import type { AdmissionPolicy, ProjectJoinRequest } from "@/lib/projectAdmission";
 import type { PlanningQuestion, PlanningRevision, PlanningWorkspace, SubmitPlanningRevision } from "./planning";
+import type { AcceptanceTest, DefineAcceptanceTest, DefectState, QualityWorkspace, RecordTestRun, ReportDefect, TestRun } from "./quality";
 
-export interface BuildTask extends IProjectTask { isStarterTask: boolean; acceptanceCriteria: string; professionalRole?: ProfessionalRole; }
+export interface BuildTask extends IProjectTask { isStarterTask: boolean; acceptanceCriteria: string; professionalRole?: ProfessionalRole; affectedWorkItemId?: string; defectState?: DefectState | null; }
 export interface MemberOnboarding {
   reviewedProjectBrief: boolean; reviewedTeam: boolean; reviewedResources: boolean; acceptedProfessionalRole: boolean;
   firstTaskId?: string | null; completedAtUtc?: string | null;
@@ -77,6 +78,11 @@ export interface BuildActions {
   askPlanningQuestion(projectId: string, question: string): Promise<PlanningQuestion>;
   answerPlanningQuestion(projectId: string, questionId: string, expectedVersion: string, answer: string): Promise<PlanningQuestion>;
   submitPlanningRevision(input: SubmitPlanningRevision): Promise<PlanningRevision>;
+  loadQualityWorkspace(projectId: string, workItemId: string): Promise<QualityWorkspace>;
+  reportDefect(input: ReportDefect): Promise<string>;
+  defineAcceptanceTest(input: DefineAcceptanceTest): Promise<AcceptanceTest>;
+  markDefectReady(projectId: string, workItemId: string, expectedVersion?: string | null): Promise<void>;
+  recordTestRun(input: RecordTestRun): Promise<TestRun>;
   joinBuild(projectId: string, confirmed?: boolean, professionalRole?: ProfessionalRole): Promise<IProjectJoinLoadWarning | undefined>;
   acceptInvite(projectId: string, inviteId: string, professionalRole?: ProfessionalRole): Promise<void>;
   setMyProfessionalRole(projectId: string, professionalRole: ProfessionalRole): Promise<void>;
