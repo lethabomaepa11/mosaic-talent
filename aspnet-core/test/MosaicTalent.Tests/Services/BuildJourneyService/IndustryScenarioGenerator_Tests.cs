@@ -2,6 +2,7 @@ using Abp.UI;
 using Microsoft.Extensions.Logging;
 using MosaicTalent.Services.AiService;
 using MosaicTalent.Services.BuildJourneyService;
+using MosaicTalent.Services.BuildJourneyService.DTO;
 using NSubstitute;
 using Shouldly;
 using System.Text.Json;
@@ -122,6 +123,32 @@ public class IndustryScenarioGenerator_Tests
         groq.TryCompleteAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(Task.FromResult<string>(null));
         var error = await Should.ThrowAsync<UserFriendlyException>(() => CreateGenerator(gemini, groq).GenerateAsync());
         error.Message.ShouldContain("try again");
+    }
+
+    [Fact]
+    public async Task Directed_generation_and_refinement_include_context_and_validated_previous_draft()
+    {
+        var gemini = Substitute.For<IGeminiChatService>();
+        var groq = Substitute.For<IGroqChatService>();
+        gemini.IsConfigured().Returns(true);
+        groq.IsConfigured().Returns(true);
+        gemini.TryCompleteAsync(Arg.Any<string>(), Arg.Any<string>())
+            .Returns(ScenarioJson("Fintech lending challenge"), "invalid");
+        groq.TryCompleteAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(ScenarioJson("Refined lending scenario"));
+        var generator = CreateGenerator(gemini, groq);
+        var draft = await generator.GenerateAsync(new GenerateIndustryScenarioInput { Context = "Fintech loan approvals" });
+        draft.Title.ShouldBe("Fintech lending challenge");
+        await groq.DidNotReceiveWithAnyArgs().TryCompleteAsync(default, default);
+        await gemini.Received(1).TryCompleteAsync(Arg.Any<string>(), Arg.Is<string>(prompt => prompt.Contains("Fintech loan approvals")));
+        var refined = await generator.GenerateAsync(new GenerateIndustryScenarioInput
+        {
+            Context = "Fintech loan approvals", PreviousScenario = draft, Refinement = "Add audit requirements."
+        });
+        refined.Title.ShouldBe("Refined lending scenario");
+        await groq.Received(1).TryCompleteAsync(Arg.Any<string>(), Arg.Is<string>(prompt =>
+            prompt.Contains("Fintech loan approvals") && prompt.Contains("Fintech lending challenge") && prompt.Contains("Add audit requirements.")));
+        await Should.ThrowAsync<UserFriendlyException>(() => generator.GenerateAsync(new GenerateIndustryScenarioInput { PreviousScenario = draft }));
+        await Should.ThrowAsync<UserFriendlyException>(() => generator.GenerateAsync(new GenerateIndustryScenarioInput { Refinement = "No previous draft." }));
     }
 
     private static IndustryScenarioGenerator CreateGenerator(

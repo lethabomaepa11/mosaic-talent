@@ -12,6 +12,8 @@ import { BuildReducer } from "./reducer";
 import { normalizeBuild, type BuildEnvelope } from "./normalizers";
 const endpoint = "/api/services/app/BuildJourney";
 const projects = "/api/services/app/DeveloperProject";
+const planning = "/api/services/app/ProjectPlanning";
+const quality = "/api/services/app/WorkItemQuality";
 
 export const BuildProvider = ({ children }: PropsWithChildren) => {
   const [state, dispatch] = useReducer(BuildReducer, INITIAL_STATE);
@@ -66,6 +68,10 @@ export const BuildProvider = ({ children }: PropsWithChildren) => {
         const response = await api.get(`${endpoint}/GetIndustryScenarios`);
         return response.data.result as IndustryScenario[];
       }),
+      generateIndustryScenario: (context, refinement, previousScenario) => run(async () => {
+        const response = await api.post(`${endpoint}/GenerateIndustryScenario`, { context, refinement, previousScenario }, { timeout: 90_000 });
+        return response.data.result as IndustryScenario;
+      }),
       startIndustryScenario: (input) => update("StartIndustryScenario", input),
       advanceIndustryScenario: (projectId, expectedPhase) => update("AdvanceIndustryScenario", { projectId, expectedPhase }),
       saveMemberOnboarding: (input) => update("SaveMemberOnboarding", input),
@@ -77,6 +83,31 @@ export const BuildProvider = ({ children }: PropsWithChildren) => {
         return response.data.result;
       }),
       updateWorkItem: async (input) => { await update("UpdateWorkItem", input); },
+      loadPlanningWorkspace: projectId => run(async () => (await api.get(`${planning}/GetWorkspace`, { params: { projectId } })).data.result),
+      askAiBusinessAnalyst: (projectId, requestId, question) => run(async () => (await api.post(`${planning}/AskAiBusinessAnalyst`, { projectId, requestId, question })).data.result),
+      askPlanningQuestion: (projectId, question) => run(async () => (await api.post(`${planning}/AskQuestion`, { projectId, question })).data.result),
+      answerPlanningQuestion: (projectId, questionId, expectedVersion, answer) => run(async () => (await api.post(`${planning}/AnswerQuestion`, { projectId, questionId, expectedVersion, answer })).data.result),
+      submitPlanningRevision: input => run(async () => {
+        const response = await api.post(`${planning}/SubmitRevision`, input);
+        await loadBuild(input.projectId).catch(() => undefined);
+        return response.data.result;
+      }),
+      loadQualityWorkspace: (projectId, workItemId) => run(async () => (await api.get(`${quality}/GetWorkspace`, { params: { projectId, workItemId } })).data.result),
+      reportDefect: input => run(async () => {
+        const response = await api.post(`${quality}/ReportDefect`, input);
+        await loadBuild(input.projectId).catch(() => undefined);
+        return response.data.result;
+      }),
+      defineAcceptanceTest: input => run(async () => (await api.post(`${quality}/DefineAcceptanceTest`, input)).data.result),
+      markDefectReady: (projectId, workItemId, expectedVersion) => run(async () => {
+        await api.post(`${quality}/MarkDefectReady`, { projectId, workItemId, expectedVersion });
+        await loadBuild(projectId).catch(() => undefined);
+      }),
+      recordTestRun: input => run(async () => {
+        const response = await api.post(`${quality}/RecordTestRun`, input);
+        await loadBuild(input.projectId).catch(() => undefined);
+        return response.data.result;
+      }),
       joinBuild: (projectId, confirmed = false, professionalRole) => run(async () => {
         if (!confirmed) {
           const response = await api.get(`${projects}/GetJoinProjectLoadWarning`, { params: { projectId } });

@@ -38,7 +38,7 @@ public partial class BuildJourneyAppService
         {
             Id = task.Id, Version = task.WorkItemVersion, CreatedAt = task.CreationTime, LastModifiedAt = task.LastModificationTime,
             CanEdit = project.Status != ProjectStatus.Complete && (task.AssignedDeveloperId == developer.Id ||
-                membership.Role == MemberRole.Lead || project.OwnerDeveloperId == developer.Id),
+                membership.Role == MemberRole.Lead || membership.ProfessionalRole == CareerRole.BusinessAnalyst || project.OwnerDeveloperId == developer.Id),
         };
         foreach (var entry in history)
             result.History.Add(new WorkItemHistoryDto
@@ -61,8 +61,8 @@ public partial class BuildJourneyAppService
         var task = await GetMemberWorkItem(input, developer.Id);
         var member = await EnsureActiveMember(task.ProjectId, developer.Id);
         var project = await _projects.GetAsync(task.ProjectId);
-        if (task.AssignedDeveloperId != developer.Id && member.Role != MemberRole.Lead && project.OwnerDeveloperId != developer.Id)
-            throw new UserFriendlyException("Only the assignee or a project lead can edit a work item.");
+        if (task.AssignedDeveloperId != developer.Id && member.Role != MemberRole.Lead && member.ProfessionalRole != CareerRole.BusinessAnalyst && project.OwnerDeveloperId != developer.Id)
+            throw new UserFriendlyException("Only the assignee, a business analyst or a project lead can edit a work item.");
         if (task.WorkItemVersion != input.ExpectedVersion)
             throw new UserFriendlyException("This item has changed. Refresh and try again.");
         var title = (input.Title ?? "").Trim();

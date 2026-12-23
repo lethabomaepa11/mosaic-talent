@@ -104,6 +104,8 @@ const normalizeTask = (input: Partial<IProjectTask>): IProjectTask => ({
   status: input.status ?? "todo",
   assignedMemberId: input.assignedMemberId ?? "",
   assignedMemberName: input.assignedMemberName ?? "",
+  affectedWorkItemId: input.affectedWorkItemId ?? undefined,
+  defectState: input.defectState ?? undefined,
 });
 
 const normalizeMemberRole = (role: string | undefined): "lead" | "member" =>

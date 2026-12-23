@@ -16,6 +16,8 @@ public class BuildProjectDto
     public string TeamTimeZone { get; set; }
     public bool IsMember { get; set; }
     public bool CanManage { get; set; }
+    public bool CanManageWorkItems { get; set; }
+    public bool HasPlanningEvidence { get; set; }
     public Guid CurrentDeveloperId { get; set; }
     public Guid? PendingInviteId { get; set; }
     public IndustryScenarioProgressDto IndustryScenario { get; set; }
@@ -28,6 +30,8 @@ public class BuildTaskDetailsDto
     public Guid Id { get; set; }
     public bool IsStarterTask { get; set; }
     public CareerRole? ProfessionalRole { get; set; }
+    public Guid? AffectedWorkItemId { get; set; }
+    public WorkItemDefectState? DefectState { get; set; }
     public string AcceptanceCriteria { get; set; }
 }
 

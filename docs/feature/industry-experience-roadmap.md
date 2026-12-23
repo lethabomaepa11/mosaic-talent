@@ -1,6 +1,6 @@
 # Mosaic Talent industry experience roadmap
 
-Planning snapshot. The goal is to help learners practise how a software company works, improve judgement through real evidence and receive an industry readiness report. The first scenario is inventory management for a fictional retailer with deliberately vague requirements.
+Planning snapshot. The goal is to help learners practise how a software company works, improve judgement through real evidence and receive an industry readiness report. The initial inventory scenario has expanded into dynamic enterprise scenarios with deliberately vague requirements.
 
 ## MVP 2 – Industry experience and readiness
 
@@ -10,27 +10,27 @@ Initial roles are Business Analyst, Software Developer and QA Tester. Users can 
 
 | Order | Issue | Dependencies / outcome |
 | --- | --- | --- |
-| 1 | [#152 AI-generated projects and repair challenges](https://github.com/lethabomaepa11/mosaic-talent/issues/152), [#169 Explore](https://github.com/lethabomaepa11/mosaic-talent/issues/169) | [PR #170](https://github.com/lethabomaepa11/mosaic-talent/pull/170) merged into dev. Local tests passed; live Groq generation still needs verification. |
-| 2 | [#153 Inventory scenario and lifecycle](https://github.com/lethabomaepa11/mosaic-talent/issues/153) | Implemented locally and scenario tests passed; owner-run migration required. |
-| 3 | [#154 Professional roles and onboarding](https://github.com/lethabomaepa11/mosaic-talent/issues/154) | Career aspirations (including open to anything), explicit role choice, role slots and role-balance feedback implemented on the pending scenario branch. Owner-run migration required. |
-| 4 | [#155 Join an existing team and onboard](https://github.com/lethabomaepa11/mosaic-talent/issues/155) | Per-member onboarding checklist, role acceptance and role-appropriate first task implemented with the pending schema work. |
-| 5 | [#156 Requirements and planning submissions](https://github.com/lethabomaepa11/mosaic-talent/issues/156) | Versioned plans, ERD/domain model links, decisions and BA backlog. |
-| 6 | [#157 Tasks, defects and contribution evidence](https://github.com/lethabomaepa11/mosaic-talent/issues/157) | Evidence and acceptance tests linked to roles and work. |
-| 7 | [#158 Workplace reviews and 0–5 ratings](https://github.com/lethabomaepa11/mosaic-talent/issues/158) | Evaluate recorded evidence against a versioned rubric. |
-| 8 | [#159 Career progression rewards](https://github.com/lethabomaepa11/mosaic-talent/issues/159) | Idempotent reward ledger and targeted next challenge. |
-| 9 | [#160 Industry readiness report](https://github.com/lethabomaepa11/mosaic-talent/issues/160) | Private report and export of evidence, strengths, gaps and next actions. |
-| 10 | [#161 AI BA for unmatched participants](https://github.com/lethabomaepa11/mosaic-talent/issues/161) | On-demand interaction; can start after #156 in parallel with delivery and review. |
+| 1 | [#152 AI-generated projects and repair challenges](https://github.com/lethabomaepa11/mosaic-talent/issues/152), [#169 Explore](https://github.com/lethabomaepa11/mosaic-talent/issues/169) | Deployed via [PR #170](https://github.com/lethabomaepa11/mosaic-talent/pull/170). AI provider reliability improved in [#193](https://github.com/lethabomaepa11/mosaic-talent/pull/193); authenticated end-to-end pilot evidence remains pending. |
+| 2 | [#153 Inventory scenario and lifecycle](https://github.com/lethabomaepa11/mosaic-talent/issues/153) | Deployed with dynamic scenario generation via [#187](https://github.com/lethabomaepa11/mosaic-talent/pull/187). |
+| 3 | [#154 Professional roles and onboarding](https://github.com/lethabomaepa11/mosaic-talent/issues/154) | Deployed via [#177](https://github.com/lethabomaepa11/mosaic-talent/pull/177) and [#181](https://github.com/lethabomaepa11/mosaic-talent/pull/181). Career aspirations, role selection, role slots and balance feedback are available. |
+| 4 | [#155 Join an existing team and onboard](https://github.com/lethabomaepa11/mosaic-talent/issues/155) | Deployed via [#177](https://github.com/lethabomaepa11/mosaic-talent/pull/177) and [#181](https://github.com/lethabomaepa11/mosaic-talent/pull/181). Per-member checklist and role-appropriate first work item are available. |
+| 5 | [#156 Requirements and planning submissions](https://github.com/lethabomaepa11/mosaic-talent/issues/156) | [PR #202](https://github.com/lethabomaepa11/mosaic-talent/pull/202) open and CI green: versioned artifacts, clarifications, decisions, BA backlog management and design-only completion. |
+| 6 | [#157 Tasks, defects and contribution evidence](https://github.com/lethabomaepa11/mosaic-talent/issues/157) | Work Items, change history and linked contributions deployed in [#199](https://github.com/lethabomaepa11/mosaic-talent/pull/199). Structured QA defects, acceptance tests, test runs and verification implemented on the current feature branch. |
+| 7 | [#158 Workplace reviews and 0–5 ratings](https://github.com/lethabomaepa11/mosaic-talent/issues/158) | Deployed in [#200](https://github.com/lethabomaepa11/mosaic-talent/pull/200): evidence-backed human ratings, private feedback and disputes. |
+| 8 | [#159 Career progression rewards](https://github.com/lethabomaepa11/mosaic-talent/issues/159) | Deployed in [#190](https://github.com/lethabomaepa11/mosaic-talent/pull/190): progression milestones, targeted next actions and mentor eligibility. |
+| 9 | [#160 Industry readiness report](https://github.com/lethabomaepa11/mosaic-talent/issues/160) | Deployed in [#200](https://github.com/lethabomaepa11/mosaic-talent/pull/200): private reports and selected evidence PDF export. |
+| 10 | [#161 AI BA for unmatched participants](https://github.com/lethabomaepa11/mosaic-talent/issues/161) | On-demand conversation and explicit planning proposals implemented on the feature branch. Depends on Planning PR #202. |
 | 11 | [#162 Pilot and retention measurement](https://github.com/lethabomaepa11/mosaic-talent/issues/162) | Release gate for the complete human-team and solo AI-assisted journeys. Set analytics baselines before growth. |
 
 ### Reuse existing capabilities
 
 Admission policy, tracked in [#171](https://github.com/lethabomaepa11/mosaic-talent/issues/171), is an additional MVP requirement before team onboarding. Any project should support automatic public joining, public joining with owner or Lead approval, and private invitation-only participation. Existing membership and invitations supply the authority model; pending applicants must not receive private workspace access, and capacity, eligibility and concurrent decisions must be checked.
 
-The #171 model, endpoints and UI are implemented with the pending scenario, role and team onboarding changes on `lethabo/feature/155-team-onboarding`. The combined migration must be generated and reviewed by the owner before deployment.
+The #171 admission policies and join-request workflow were deployed with the scenario, role and team onboarding changes in #177 and #181.
 
-The independent positioning and graphics work in [#172](https://github.com/lethabomaepa11/mosaic-talent/issues/172) passed validation and [PR #174](https://github.com/lethabomaepa11/mosaic-talent/pull/174) merged into dev. Public and workspace copy serves aspiring Business Analysts, QA Testers, Software Developers and people exploring technology careers. Role-balance feedback uses the team's chosen role slots and current membership rather than a fixed universal staffing ratio.
+The independent positioning and graphics work in [#172](https://github.com/lethabomaepa11/mosaic-talent/issues/172) was deployed via [PR #174](https://github.com/lethabomaepa11/mosaic-talent/pull/174). Public and workspace copy serves aspiring Business Analysts, QA Testers, Software Developers and people exploring technology careers. Role-balance feedback uses the team's chosen role slots and current membership rather than a fixed universal staffing ratio.
 
-Oracle migration-first deployment is tracked in [#173](https://github.com/lethabomaepa11/mosaic-talent/issues/173). [PR #175](https://github.com/lethabomaepa11/mosaic-talent/pull/175) includes the tested migration-first script and CI regression harness. Installation of the revised VM script is pending administrative SSH access.
+Oracle migration-first deployment is tracked in [#173](https://github.com/lethabomaepa11/mosaic-talent/issues/173). [PR #175](https://github.com/lethabomaepa11/mosaic-talent/pull/175) includes the tested migration-first script and CI regression harness. The VM script is installed. [Release #201](https://github.com/lethabomaepa11/mosaic-talent/pull/201) passed Oracle deployment, and the Work Items and Role Performance Reviews migration IDs were verified in the production database history.
 
 - BuildJourney and private projects – membership, consent-based invitations, project wiki/resources, claimable tasks and contribution evidence.
 - Project spec and task generation – existing Groq-backed generation, deduplication and repair draft work in #152.
@@ -49,7 +49,7 @@ The report should show the role, scenario, reviewed contributions, rubric, ratin
 
 ### Proposed release gate and retention metrics
 
-Run at least one multidisciplinary team and one unmatched solo participant through onboarding, planning, delivery or design-only completion, review, reward and report. Require the full journey to work with the real backend, mobile and desktop, role permissions and reliable persistence. Owner-run migrations are required for schema changes.
+Run at least one multidisciplinary team and one unmatched solo participant through onboarding, planning, delivery or design-only completion, review, reward and report. Require the full journey to work with the real backend, mobile and desktop, role permissions and reliable persistence. Generate, review and test migrations with approved schema changes. The Oracle workflow applies committed migrations before API promotion.
 
 Measure activation (first useful contribution or reviewed planning submission / eligible new users), onboarding completion, median time to first contribution, review and report completion, D7/D30 returning users (cohort denominator), repeat scenario starts, and completion of a recommended improvement task. Establish pilot baselines before committing numerical retention targets. Track AI use and operating cost alongside usage. Use meaningful milestones, not notification volume, as the retention objective.
 

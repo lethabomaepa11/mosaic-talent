@@ -29,4 +29,11 @@ public class ProjectTask : FullAuditedEntity<Guid>, IMustHaveTenant
 
     [MaxLength(2000)]
     public string AcceptanceCriteria { get; set; }
+
+    public Guid? AffectedWorkItemId { get; set; }
+    public Guid? DefectReportedByDeveloperId { get; set; }
+    public WorkItemDefectState? DefectState { get; set; }
+    [MaxLength(2000)] public string ReproductionSteps { get; set; }
+    [MaxLength(2000)] public string ExpectedResult { get; set; }
+    [MaxLength(2000)] public string ActualResult { get; set; }
 }

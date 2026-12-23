@@ -14,8 +14,9 @@ import { useFormRecovery } from "@/lib/useFormRecovery";
 import { TaskAssignment } from "./TaskAssignment";
 import { PROFESSIONAL_ROLES, professionalRoleLabel, type ProfessionalRole } from "@/lib/careerRoles";
 import { WorkItemDrawer } from "./WorkItemDrawer";
+import { defectStateLabel } from "@/providers/build-provider/quality";
 
-export const BuildBoard = ({ project, onShare, focusedTaskId, onOpen, onClose }: { project: BuildProject; onShare: (task?: BuildTask) => void; focusedTaskId?: string; onOpen: (task: BuildTask) => void; onClose: () => void }) => {
+export const BuildBoard = ({ project, onShare, focusedTaskId, initialQuality, onOpen, onOpenRelated, onClose }: { project: BuildProject; onShare: (task?: BuildTask) => void; focusedTaskId?: string; initialQuality?: boolean; onOpen: (task: BuildTask) => void; onOpenRelated: (id: string) => void; onClose: () => void }) => {
   const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState("all");
   const [view, setView] = useState("Board");
@@ -66,7 +67,7 @@ export const BuildBoard = ({ project, onShare, focusedTaskId, onOpen, onClose }:
     {!tasks.length && <p className={ui.muted}>{project.tasks.length ? "No work items match this view." : "No work items have been added yet."}</p>}
     {view === "List" ? <div className={styles.workItemList} aria-label="Work item list">
       {tasks.map(task => <article className={styles.workItemListRow} key={task.id} id={`task-${task.id}`}>
-        <div><h3>{project.isMember ? <button type="button" className={styles.workItemTitle} onClick={() => onOpen(task)}>{task.title}</button> : task.title}</h3><span className={ui.small}>{professionalRoleLabel(task.professionalRole)}</span></div>
+        <div><h3>{project.isMember ? <button type="button" className={styles.workItemTitle} onClick={() => onOpen(task)}>{task.title}</button> : task.title}</h3><span className={ui.small}>{professionalRoleLabel(task.professionalRole)}</span>{task.affectedWorkItemId && <div><Tag color="orange">Defect · {defectStateLabel(task.defectState)}</Tag></div>}</div>
         <Tag>{task.status === "in-progress" ? "In progress" : task.status === "done" ? "Done" : "To do"}</Tag>
         <span className={ui.small}>{task.assignedMemberName || "Unassigned"}{task.assignedMemberId === project.currentDeveloperId ? " (you)" : ""}</span>
         {project.isMember && <Button onClick={() => onOpen(task)}>Open item</Button>}
@@ -78,21 +79,22 @@ export const BuildBoard = ({ project, onShare, focusedTaskId, onOpen, onClose }:
         {columnTasks.map(task => {
           const own = task.assignedMemberId === project.currentDeveloperId;
           return <article id={`task-${task.id}`} className={styles.task} data-focused={task.id === focusedTaskId} key={task.id}>
+            {task.affectedWorkItemId && <Tag color="orange">Defect · {defectStateLabel(task.defectState)}</Tag>}
             {task.isStarterTask && task.status !== "done" && <span className={ui.small}>Good first work item</span>}
             {task.professionalRole && <span className={ui.small}>{professionalRoleLabel(task.professionalRole)}</span>}
             <h3>{project.isMember ? <button type="button" className={styles.workItemTitle} onClick={() => onOpen(task)}>{task.title}</button> : task.title}</h3>
             {task.description && <p className={styles.workItemSummary}>{task.description}</p>}
             <span className={ui.small}>{task.assignedMemberId ? `${task.assignedMemberName || "A teammate"}${own ? " (you)" : ""}` : "Unassigned"}</span>
-            {project.canManage && !finished && <TaskAssignment project={project} task={task}/>}
+            {(project.canManageWorkItems ?? project.canManage) && !finished && <TaskAssignment project={project} task={task}/>}
             {project.isMember && !finished && !task.assignedMemberId && task.status !== "done" && <Button loading={isPending} onClick={() => void act(() => claimTask(project.id, task.id))}>Assign to me</Button>}
-            {project.isMember && !finished && (own || project.canManage) && <Select virtual={false} aria-label={`Status of ${task.title}`} disabled={isPending} value={task.status} onChange={status => void act(() => setTaskStatus(project.id, task.id, status))} options={[{ value: "todo", label: "To do" }, { value: "in-progress", label: "In progress" }, { value: "done", label: "Done" }]}/>}
+            {project.isMember && !finished && (own || project.canManage) && task.defectState !== 1 && task.defectState !== 3 && <Select virtual={false} aria-label={`Status of ${task.title}`} disabled={isPending} value={task.status} onChange={status => void act(() => setTaskStatus(project.id, task.id, status))} options={[{ value: "todo", label: "To do" }, { value: "in-progress", label: "In progress" }, ...(!task.affectedWorkItemId ? [{ value: "done", label: "Done" }] : [])]}/>}
             {project.isMember && own && <Button onClick={() => onShare(task)}>Share work for this item</Button>}
           </article>;
         })}
         {!columnTasks.length && <p className={ui.small}>No work items.</p>}
       </section>;
     })}</div>}
-    {focused && project.isMember && <WorkItemDrawer key={focused.id} project={project} task={focused} onClose={onClose} onShare={onShare} />}
+    {focused && project.isMember && <WorkItemDrawer key={focused.id} project={project} task={focused} initialQuality={initialQuality} onOpenRelated={onOpenRelated} onClose={onClose} onShare={onShare} />}
     <Modal title="New work item" open={adding} onCancel={() => { if (!isPending) setAdding(false); }} onOk={() => void save()} confirmLoading={isPending} okText="Add work item" okButtonProps={{ disabled: !title.trim() || !criteria.trim() }}>
       <div className={styles.taskForm}>
         {draft.restored && <p className={ui.small}>Your unfinished work item was restored.</p>}
