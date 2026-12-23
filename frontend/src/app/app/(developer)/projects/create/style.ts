@@ -146,6 +146,11 @@ export const useStyles = createStyles(({ token, css }) => ({
     legend { font-weight: 500; width: auto; padding: 0 ${token.paddingXS}px; }
     .ant-radio-group { display: flex; flex-wrap: wrap; gap: ${token.marginXS}px; }
   `,
+  scenarioDialog: css`
+    display:grid;gap:${token.marginMD}px;min-width:0;max-height:65vh;overflow-y:auto;padding-inline-end:${token.paddingXS}px;
+    label{font-weight:500;}p,li{overflow-wrap:anywhere;} ul{padding-inline-start:${token.paddingLG}px;}
+    @media(max-width:767px){max-height:calc(100dvh - 210px);}
+  `,
   fullWidth: css`
     width: 100%;
   `,
