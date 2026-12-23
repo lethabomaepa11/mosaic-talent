@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using MosaicTalent.Domains.Developers;
 using MosaicTalent.Domains.Projects;
+using MosaicTalent.Services.AiService;
 using MosaicTalent.Services.ProjectPlanningService.DTO;
 using System;
 using System.Linq;
@@ -13,7 +14,7 @@ using System.Threading.Tasks;
 namespace MosaicTalent.Services.ProjectPlanningService;
 
 [AbpAuthorize]
-public class ProjectPlanningAppService : MosaicTalentAppServiceBase, IProjectPlanningAppService
+public partial class ProjectPlanningAppService : MosaicTalentAppServiceBase, IProjectPlanningAppService
 {
     private readonly IRepository<Developer, Guid> _developers;
     private readonly IRepository<Project, Guid> _projects;
@@ -27,10 +28,12 @@ public class ProjectPlanningAppService : MosaicTalentAppServiceBase, IProjectPla
     public ProjectPlanningAppService(IRepository<Developer, Guid> developers, IRepository<Project, Guid> projects,
         IRepository<ProjectMember, Guid> members, IRepository<ProjectPlanningQuestion, Guid> questions,
         IRepository<ProjectPlanningRevision, Guid> revisions, IRepository<ProjectProgressEntry, Guid> entries,
-        IConfiguration configuration)
+        IConfiguration configuration, IRepository<ProjectPlanningAiMessage, Guid> aiMessages,
+        IGeminiChatService gemini, IGroqChatService groq)
     {
         _developers = developers; _projects = projects; _members = members; _questions = questions;
         _revisions = revisions; _entries = entries; _configuration = configuration;
+        _aiMessages = aiMessages; _gemini = gemini; _groq = groq;
     }
 
     public async Task<PlanningWorkspaceDto> GetWorkspace(Guid projectId)
@@ -41,7 +44,11 @@ public class ProjectPlanningAppService : MosaicTalentAppServiceBase, IProjectPla
             .OrderByDescending(question => question.CreationTime).ToListAsync();
         var revisions = await _revisions.GetAll().Where(revision => revision.TenantId == Tenant && revision.ProjectId == projectId)
             .OrderByDescending(revision => revision.CreationTime).ThenByDescending(revision => revision.RevisionNumber).ToListAsync();
-        return new PlanningWorkspaceDto { CanContribute = IsActive(project), Questions = questions.Select(Map).ToList(), Revisions = revisions.Select(Map).ToList() };
+        var workspace = new PlanningWorkspaceDto { CanContribute = IsActive(project), Questions = questions.Select(Map).ToList(), Revisions = revisions.Select(Map).ToList() };
+        workspace.AiBusinessAnalystAvailable = IsSoloScenario(project, developerId);
+        if (workspace.AiBusinessAnalystAvailable)
+            workspace.AiMessages = (await AiConversation(projectId, developerId).OrderBy(message => message.CreationTime).ToListAsync()).Select(MapAi).ToList();
+        return workspace;
     }
 
     public async Task<PlanningQuestionDto> AskQuestion(AskPlanningQuestionInput input)
@@ -85,6 +92,14 @@ public class ProjectPlanningAppService : MosaicTalentAppServiceBase, IProjectPla
         if (previousRequest != null) return Map(previousRequest);
         EnsureActive(project);
 
+        if (input.SourceAiMessageId.HasValue)
+        {
+            if (!IsSoloScenario(project, developerId) || !await AiConversation(project.Id, developerId).AnyAsync(message =>
+                message.Id == input.SourceAiMessageId && !message.Failed &&
+                (message.ProposedRequirements != null || message.ProposedAcceptanceTests != null)))
+                throw new UserFriendlyException("Select an available AI proposal from this project.");
+        }
+
         ProjectPlanningRevision previous = null;
         if (input.PreviousRevisionId.HasValue)
         {
@@ -98,6 +113,7 @@ public class ProjectPlanningAppService : MosaicTalentAppServiceBase, IProjectPla
         {
             Id = input.RequestId, TenantId = Tenant, ProjectId = project.Id, AuthorDeveloperId = developerId,
             PlanId = previous?.PlanId ?? input.RequestId, PreviousRevisionId = previous?.Id, RevisionNumber = (previous?.RevisionNumber ?? 0) + 1,
+            SourceAiMessageId = input.SourceAiMessageId,
             ProgressEntryId = Guid.NewGuid(), Title = Required(input.Title, 3, 140, "Enter a planning title."),
             Requirements = Required(input.Requirements, 10, 3000, "Document the requirements."),
             Assumptions = Optional(input.Assumptions, 3000), DomainModel = Optional(input.DomainModel, 3000),
@@ -179,6 +195,7 @@ public class ProjectPlanningAppService : MosaicTalentAppServiceBase, IProjectPla
     {
         Id = revision.Id, PlanId = revision.PlanId, RevisionNumber = revision.RevisionNumber, PreviousRevisionId = revision.PreviousRevisionId,
         AuthorDeveloperId = revision.AuthorDeveloperId, ProgressEntryId = revision.ProgressEntryId, CreatedAt = revision.CreationTime,
+        SourceAiMessageId = revision.SourceAiMessageId,
         Title = revision.Title, Requirements = revision.Requirements, Assumptions = revision.Assumptions, DomainModel = revision.DomainModel,
         ArchitectureDecisions = revision.ArchitectureDecisions, AcceptanceTests = revision.AcceptanceTests, ArtifactUrl = revision.ArtifactUrl, SelfReview = revision.SelfReview,
     };

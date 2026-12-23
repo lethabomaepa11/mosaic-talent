@@ -4,7 +4,7 @@ import type { IDeveloperProfile } from "../developer-provider/context";
 import type { IProject, IProjectTask, IProjectJoinLoadWarning, ProjectStarterTask } from "../project-provider/context";
 import type { ProfessionalRole, ProjectRolePlan } from "@/lib/careerRoles";
 import type { AdmissionPolicy, ProjectJoinRequest } from "@/lib/projectAdmission";
-import type { PlanningQuestion, PlanningRevision, PlanningWorkspace, SubmitPlanningRevision } from "./planning";
+import type { PlanningAiMessage, PlanningQuestion, PlanningRevision, PlanningWorkspace, SubmitPlanningRevision } from "./planning";
 import type { AcceptanceTest, DefineAcceptanceTest, DefectState, QualityWorkspace, RecordTestRun, ReportDefect, TestRun } from "./quality";
 
 export interface BuildTask extends IProjectTask { isStarterTask: boolean; acceptanceCriteria: string; professionalRole?: ProfessionalRole; affectedWorkItemId?: string; defectState?: DefectState | null; }
@@ -75,6 +75,7 @@ export interface BuildActions {
   loadWorkItemDetails(projectId: string, workItemId: string): Promise<WorkItemDetails>;
   updateWorkItem(input: UpdateWorkItem): Promise<void>;
   loadPlanningWorkspace(projectId: string): Promise<PlanningWorkspace>;
+  askAiBusinessAnalyst(projectId: string, requestId: string, question: string): Promise<PlanningAiMessage>;
   askPlanningQuestion(projectId: string, question: string): Promise<PlanningQuestion>;
   answerPlanningQuestion(projectId: string, questionId: string, expectedVersion: string, answer: string): Promise<PlanningQuestion>;
   submitPlanningRevision(input: SubmitPlanningRevision): Promise<PlanningRevision>;

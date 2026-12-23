@@ -37,6 +37,7 @@ export const PlanningRevisionView = ({ revision, entry, currentDeveloperId, memb
       <div className={ui.sectionHeader}><div><h3 className={ui.sectionTitle}>{revision.title}</h3><p className={ui.small}>{memberName(revision.authorDeveloperId)} · {new Date(revision.createdAt).toLocaleDateString()}</p></div>
         <Tag color="blue">Version {revision.revisionNumber}</Tag>{canRevise && <Button onClick={onRevise}>Revise plan</Button>}
       </div>
+      {revision.sourceAiMessageId && <Tag color="cyan">AI BA proposal reviewed by author</Tag>}
       {fields.map(field => field.value && <div className={ui.stack} key={field.label}><strong>{field.label}</strong><p className={styles.prose}>{field.value}</p></div>)}
       {revision.artifactUrl && /^https?:\/\//i.test(revision.artifactUrl) && <a className={ui.link} href={revision.artifactUrl} target="_blank" rel="noopener noreferrer">View planning artifact</a>}
       <section className={ui.stack} aria-label="Feedback on this version">

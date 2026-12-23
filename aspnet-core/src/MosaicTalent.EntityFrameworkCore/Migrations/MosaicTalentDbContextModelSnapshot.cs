@@ -3128,6 +3128,58 @@ namespace MosaicTalent.Migrations
                     b.ToTable("ProjectMembers");
                 });
 
+            modelBuilder.Entity("MosaicTalent.Domains.Projects.ProjectPlanningAiMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("DeveloperId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Failed")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProposedAcceptanceTests")
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)");
+
+                    b.Property<string>("ProposedRequirements")
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)");
+
+                    b.Property<string>("Provider")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Reply")
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "ProjectId", "DeveloperId", "CreationTime");
+
+                    b.ToTable("ProjectPlanningAiMessages");
+                });
+
             modelBuilder.Entity("MosaicTalent.Domains.Projects.ProjectPlanningQuestion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3235,6 +3287,9 @@ namespace MosaicTalent.Migrations
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid?>("SourceAiMessageId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("integer");

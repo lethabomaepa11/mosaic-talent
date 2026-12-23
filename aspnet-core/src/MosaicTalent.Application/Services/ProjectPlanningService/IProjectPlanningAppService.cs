@@ -11,4 +11,5 @@ public interface IProjectPlanningAppService : IApplicationService
     Task<PlanningQuestionDto> AskQuestion(AskPlanningQuestionInput input);
     Task<PlanningQuestionDto> AnswerQuestion(AnswerPlanningQuestionInput input);
     Task<PlanningRevisionDto> SubmitRevision(SubmitPlanningRevisionInput input);
+    Task<PlanningAiMessageDto> AskAiBusinessAnalyst(AskPlanningAiInput input);
 }

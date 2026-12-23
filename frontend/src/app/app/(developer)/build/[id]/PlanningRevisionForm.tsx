@@ -1,8 +1,8 @@
 "use client";
 
-import { Alert, Input, Modal } from "antd";
+import { Alert, Button, Input, Modal } from "antd";
 import { useRef, useState } from "react";
-import type { PlanningContent, PlanningRevision, SubmitPlanningRevision } from "@/providers/build-provider/planning";
+import type { PlanningAiMessage, PlanningContent, PlanningRevision, SubmitPlanningRevision } from "@/providers/build-provider/planning";
 import { useJourneyStyles } from "@/components/journey/styles";
 import { useStyles } from "./style";
 
@@ -17,16 +17,16 @@ const fields: { key: keyof PlanningContent; label: string; maxLength: number; re
   { key: "selfReview", label: "Reflection", maxLength: 2000, required: true, placeholder: "Explain your reasoning and what feedback would help." },
 ];
 
-export const PlanningRevisionForm = ({ projectId, previous, close, submit }: {
-  projectId: string; previous?: PlanningRevision; close: () => void;
+export const PlanningRevisionForm = ({ projectId, previous, proposal, close, submit }: {
+  projectId: string; previous?: PlanningRevision; proposal?: PlanningAiMessage; close: () => void;
   submit: (input: SubmitPlanningRevision) => Promise<void>;
 }) => {
   const { styles: ui } = useJourneyStyles();
   const { styles } = useStyles();
   const [draft, setDraft] = useState<PlanningContent>(() => ({
-    title: previous?.title ?? "", requirements: previous?.requirements ?? "", assumptions: previous?.assumptions ?? "",
+    title: previous?.title ?? "", requirements: previous?.requirements ?? proposal?.proposedRequirements ?? "", assumptions: previous?.assumptions ?? "",
     domainModel: previous?.domainModel ?? "", architectureDecisions: previous?.architectureDecisions ?? "",
-    acceptanceTests: previous?.acceptanceTests ?? "", artifactUrl: previous?.artifactUrl ?? "", selfReview: previous?.selfReview ?? "",
+    acceptanceTests: previous?.acceptanceTests ?? proposal?.proposedAcceptanceTests ?? "", artifactUrl: previous?.artifactUrl ?? "", selfReview: previous?.selfReview ?? "",
   }));
   const [requestId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
@@ -37,7 +37,7 @@ export const PlanningRevisionForm = ({ projectId, previous, close, submit }: {
   const save = async () => {
     if (!ready || lock.current) return;
     lock.current = true; setBusy(true); setFailure("");
-    try { await submit({ ...draft, projectId, requestId, previousRevisionId: previous?.id }); }
+    try { await submit({ ...draft, projectId, requestId, previousRevisionId: previous?.id, sourceAiMessageId: proposal?.id }); }
     catch (error) { setFailure(error instanceof Error ? error.message : "Unable to submit this plan."); }
     finally { lock.current = false; setBusy(false); }
   };
@@ -46,6 +46,11 @@ export const PlanningRevisionForm = ({ projectId, previous, close, submit }: {
     okButtonProps={{ disabled: !ready }}>
     <div className={styles.planningForm}>
       <p className={ui.muted}>You can submit a plan with written analysis and design evidence. Each submission is preserved as a reviewable version.</p>
+      {proposal && <Alert type="info" title="Review AI BA proposal" description={<div className={styles.aiProposal}>
+        {proposal.proposedRequirements && <div><strong>Suggested requirements</strong><p>{proposal.proposedRequirements}</p><Button size="small" onClick={() => setDraft(current => ({ ...current, requirements: proposal.proposedRequirements! }))}>Use suggested requirements</Button></div>}
+        {proposal.proposedAcceptanceTests && <div><strong>Suggested acceptance tests</strong><p>{proposal.proposedAcceptanceTests}</p><Button size="small" onClick={() => setDraft(current => ({ ...current, acceptanceTests: proposal.proposedAcceptanceTests! }))}>Use suggested tests</Button></div>}
+        <p>Review and edit your plan before submitting. The proposal source will be recorded.</p>
+      </div>} />}
       {fields.map(field => <div className={ui.stack} key={field.key}>
         <label htmlFor={`plan-${field.key}`}>{field.label}{field.required ? " *" : " (optional)"}</label>
         {field.key === "title" || field.key === "artifactUrl"

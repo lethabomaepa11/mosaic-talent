@@ -80,6 +80,7 @@ export const BuildProvider = ({ children }: PropsWithChildren) => {
       }),
       updateWorkItem: async (input) => { await update("UpdateWorkItem", input); },
       loadPlanningWorkspace: projectId => run(async () => (await api.get(`${planning}/GetWorkspace`, { params: { projectId } })).data.result),
+      askAiBusinessAnalyst: (projectId, requestId, question) => run(async () => (await api.post(`${planning}/AskAiBusinessAnalyst`, { projectId, requestId, question })).data.result),
       askPlanningQuestion: (projectId, question) => run(async () => (await api.post(`${planning}/AskQuestion`, { projectId, question })).data.result),
       answerPlanningQuestion: (projectId, questionId, expectedVersion, answer) => run(async () => (await api.post(`${planning}/AnswerQuestion`, { projectId, questionId, expectedVersion, answer })).data.result),
       submitPlanningRevision: input => run(async () => {

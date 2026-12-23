@@ -27,11 +27,14 @@ export interface PlanningRevision extends PlanningContent {
   previousRevisionId?: string;
   authorDeveloperId: string;
   progressEntryId: string;
+  sourceAiMessageId?: string;
   createdAt: string;
 }
 
 export interface PlanningWorkspace {
   canContribute: boolean;
+  aiBusinessAnalystAvailable?: boolean;
+  aiMessages?: PlanningAiMessage[];
   questions: PlanningQuestion[];
   revisions: PlanningRevision[];
 }
@@ -40,4 +43,16 @@ export interface SubmitPlanningRevision extends PlanningContent {
   projectId: string;
   requestId: string;
   previousRevisionId?: string;
+  sourceAiMessageId?: string;
+}
+
+export interface PlanningAiMessage {
+  id: string;
+  question: string;
+  reply?: string;
+  proposedRequirements?: string;
+  proposedAcceptanceTests?: string;
+  provider?: string;
+  failed: boolean;
+  createdAt: string;
 }

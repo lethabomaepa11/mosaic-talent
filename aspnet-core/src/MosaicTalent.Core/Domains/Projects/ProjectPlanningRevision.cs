@@ -14,6 +14,7 @@ public class ProjectPlanningRevision : CreationAuditedEntity<Guid>, IMustHaveTen
     public Guid? PreviousRevisionId { get; set; }
     public Guid AuthorDeveloperId { get; set; }
     public Guid ProgressEntryId { get; set; }
+    public Guid? SourceAiMessageId { get; set; }
     [Required, MaxLength(140)] public string Title { get; set; }
     [Required, MaxLength(3000)] public string Requirements { get; set; }
     [MaxLength(3000)] public string Assumptions { get; set; }

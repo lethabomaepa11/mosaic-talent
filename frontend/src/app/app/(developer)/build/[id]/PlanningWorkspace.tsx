@@ -4,13 +4,14 @@ import { Alert, Button, Select, Skeleton } from "antd";
 import { useEffect, useState } from "react";
 import { useBuildActions } from "@/providers/build-provider";
 import type { BuildProject } from "@/providers/build-provider/context";
-import type { PlanningQuestion, PlanningRevision, PlanningWorkspace as Workspace, SubmitPlanningRevision } from "@/providers/build-provider/planning";
+import type { PlanningAiMessage, PlanningQuestion, PlanningRevision, PlanningWorkspace as Workspace, SubmitPlanningRevision } from "@/providers/build-provider/planning";
 import { useProjectProgressAction } from "@/providers/project-progress-provider";
 import type { IProjectProgressEntry } from "@/providers/project-progress-provider/context";
 import { useJourneyStyles } from "@/components/journey/styles";
 import { PlanningQuestions } from "./PlanningQuestions";
 import { PlanningRevisionForm } from "./PlanningRevisionForm";
 import { PlanningRevisionView } from "./PlanningRevisionView";
+import { PlanningAiConversation } from "./PlanningAiConversation";
 
 export const PlanningWorkspace = ({ project, initialRevisionId, openWorkItems }: {
   project: BuildProject; initialRevisionId?: string; openWorkItems: () => void;
@@ -22,6 +23,7 @@ export const PlanningWorkspace = ({ project, initialRevisionId, openWorkItems }:
   const [entries, setEntries] = useState<IProjectProgressEntry[]>([]);
   const [selectedId, setSelectedId] = useState<string>();
   const [editing, setEditing] = useState<"new" | PlanningRevision>();
+  const [proposal, setProposal] = useState<PlanningAiMessage>();
   const [failure, setFailure] = useState("");
   const load = async () => {
     try {
@@ -48,7 +50,7 @@ export const PlanningWorkspace = ({ project, initialRevisionId, openWorkItems }:
   const submit = async (input: SubmitPlanningRevision) => {
     const saved = await submitPlanningRevision(input);
     setWorkspace(current => current && ({ ...current, revisions: [saved, ...current.revisions.filter(item => item.id !== saved.id)] }));
-    setSelectedId(saved.id); setEditing(undefined);
+    setSelectedId(saved.id); setEditing(undefined); setProposal(undefined);
     try { setEntries(await fetchProjectEntries(project.id)); }
     catch { setFailure("Plan saved. Retry to load its contribution evidence and feedback."); }
   };
@@ -60,6 +62,10 @@ export const PlanningWorkspace = ({ project, initialRevisionId, openWorkItems }:
     <header className={styles.sectionHeader}><div><h2 className={styles.sectionTitle}>Planning</h2><p className={styles.muted}>Clarify requirements, submit your design decisions, and improve them through feedback.</p></div><Button onClick={openWorkItems}>View work items</Button></header>
     {failure && <Alert type="error" title={failure} action={<Button onClick={() => void load()}>Retry</Button>} />}
     <PlanningQuestions projectId={project.id} questions={workspace.questions} canContribute={workspace.canContribute} memberName={memberName} onSaved={saveQuestion} />
+    {workspace.aiBusinessAnalystAvailable && <PlanningAiConversation projectId={project.id}
+      messages={workspace.aiMessages ?? []} canContribute={workspace.canContribute}
+      onMessage={message => setWorkspace(current => current && ({ ...current, aiMessages: [...(current.aiMessages ?? []).filter(item => item.id !== message.id), message] }))}
+      onProposal={message => { setProposal(message); setEditing(canRevise && revision ? revision : "new"); }} />}
     <section className={styles.stack} aria-label="Planning submissions">
       <div className={styles.sectionHeader}><div><h2 className={styles.sectionTitle}>Planning submissions</h2><p className={styles.muted}>Each version is saved as contribution evidence and can receive its own feedback.</p></div>
         {workspace.canContribute && <Button type="primary" onClick={() => setEditing("new")}>Submit new plan</Button>}
@@ -72,6 +78,6 @@ export const PlanningWorkspace = ({ project, initialRevisionId, openWorkItems }:
       </>}
     </section>
     {editing && <PlanningRevisionForm key={editing === "new" ? "new" : editing.id} projectId={project.id} previous={editing === "new" ? undefined : editing}
-      close={() => setEditing(undefined)} submit={submit} />}
+      proposal={proposal} close={() => { setEditing(undefined); setProposal(undefined); }} submit={submit} />}
   </section>;
 };
