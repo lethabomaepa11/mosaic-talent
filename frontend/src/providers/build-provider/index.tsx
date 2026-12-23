@@ -66,6 +66,10 @@ export const BuildProvider = ({ children }: PropsWithChildren) => {
         const response = await api.get(`${endpoint}/GetIndustryScenarios`);
         return response.data.result as IndustryScenario[];
       }),
+      generateIndustryScenario: (context, refinement, previousScenario) => run(async () => {
+        const response = await api.post(`${endpoint}/GenerateIndustryScenario`, { context, refinement, previousScenario }, { timeout: 90_000 });
+        return response.data.result as IndustryScenario;
+      }),
       startIndustryScenario: (input) => update("StartIndustryScenario", input),
       advanceIndustryScenario: (projectId, expectedPhase) => update("AdvanceIndustryScenario", { projectId, expectedPhase }),
       saveMemberOnboarding: (input) => update("SaveMemberOnboarding", input),

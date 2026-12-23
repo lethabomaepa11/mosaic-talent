@@ -29,6 +29,13 @@ public class StartIndustryScenarioInput
     [Required, EnumDataType(typeof(CareerRole))] public CareerRole? ProfessionalRole { get; set; }
 }
 
+public class GenerateIndustryScenarioInput
+{
+    [MaxLength(1600)] public string Context { get; set; }
+    [MaxLength(1600)] public string Refinement { get; set; }
+    public IndustryScenarioDto PreviousScenario { get; set; }
+}
+
 public class AdvanceIndustryScenarioInput
 {
     [Required] public Guid ProjectId { get; set; }
