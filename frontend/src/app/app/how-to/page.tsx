@@ -21,8 +21,8 @@ const HowToPage = () => {
       <header className={styles.header}>
         <Typography.Text className={styles.eyebrow}>mosaic.talent</Typography.Text>
         <Typography.Title level={1} className={styles.title}>Getting started</Typography.Title>
-        <Typography.Paragraph className={styles.subtitle}>Create a profile, join a project, and work on a task with your team.</Typography.Paragraph>
-        <Link href="/app/explore"><Button type="primary" size="large" icon={<Compass size={16} />}>Find a project</Button></Link>
+        <Typography.Paragraph className={styles.subtitle}>Create a profile, join a project, and record your first contribution. Your Home guide follows your actual progress.</Typography.Paragraph>
+        <Link href="/app"><Button type="primary" size="large" icon={<Compass size={16} />}>Open getting started guide</Button></Link>
       </header>
 
       <section className={styles.steps} aria-label="How to use mosaic.talent">

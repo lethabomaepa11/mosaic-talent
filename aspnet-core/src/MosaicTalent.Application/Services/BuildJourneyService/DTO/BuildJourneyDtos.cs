@@ -39,6 +39,7 @@ public class BuildHomeDto
 {
     public DeveloperOnboardingDto Profile { get; set; }
     public Guid DeveloperId { get; set; }
+    public DateTime? FirstContributionAtUtc { get; set; }
     public List<BuildProjectDto> MyProjects { get; set; } = new();
     public List<BuildProjectDto> OpenProjects { get; set; } = new();
 }

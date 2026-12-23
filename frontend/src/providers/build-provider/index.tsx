@@ -54,8 +54,8 @@ export const BuildProvider = ({ children }: PropsWithChildren) => {
       }),
       loadHome: () => run(async () => {
         const response = await api.get(`${endpoint}/GetHome`);
-        const result = response.data.result as { profile: IDeveloperProfile; developerId: string; myProjects: BuildEnvelope[]; openProjects: BuildEnvelope[] };
-        dispatch(buildSuccess({ profile: normalizeProfile(result.profile), developerId: result.developerId,
+        const result = response.data.result as { profile: IDeveloperProfile; developerId: string; firstContributionAtUtc?: string | null; myProjects: BuildEnvelope[]; openProjects: BuildEnvelope[] };
+        dispatch(buildSuccess({ profile: normalizeProfile(result.profile), developerId: result.developerId, firstContributionAtUtc: result.firstContributionAtUtc,
           mine: result.myProjects.map(normalizeBuild), teams: result.openProjects.map(normalizeBuild) }));
       }),
       loadBuild: (projectId) => run(() => loadBuild(projectId)),
