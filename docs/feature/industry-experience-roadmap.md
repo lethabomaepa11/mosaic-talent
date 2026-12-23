@@ -19,7 +19,7 @@ Initial roles are Business Analyst, Software Developer and QA Tester. Users can 
 | 7 | [#158 Workplace reviews and 0–5 ratings](https://github.com/lethabomaepa11/mosaic-talent/issues/158) | Deployed in [#200](https://github.com/lethabomaepa11/mosaic-talent/pull/200): evidence-backed human ratings, private feedback and disputes. |
 | 8 | [#159 Career progression rewards](https://github.com/lethabomaepa11/mosaic-talent/issues/159) | Deployed in [#190](https://github.com/lethabomaepa11/mosaic-talent/pull/190): progression milestones, targeted next actions and mentor eligibility. |
 | 9 | [#160 Industry readiness report](https://github.com/lethabomaepa11/mosaic-talent/issues/160) | Deployed in [#200](https://github.com/lethabomaepa11/mosaic-talent/pull/200): private reports and selected evidence PDF export. |
-| 10 | [#161 AI BA for unmatched participants](https://github.com/lethabomaepa11/mosaic-talent/issues/161) | On-demand interaction; can start after #156 in parallel with delivery and review. |
+| 10 | [#161 AI BA for unmatched participants](https://github.com/lethabomaepa11/mosaic-talent/issues/161) | On-demand conversation and explicit planning proposals implemented on the feature branch. Depends on Planning PR #202. |
 | 11 | [#162 Pilot and retention measurement](https://github.com/lethabomaepa11/mosaic-talent/issues/162) | Release gate for the complete human-team and solo AI-assisted journeys. Set analytics baselines before growth. |
 
 ### Reuse existing capabilities

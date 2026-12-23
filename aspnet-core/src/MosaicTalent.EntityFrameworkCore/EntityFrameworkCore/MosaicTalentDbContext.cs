@@ -36,6 +36,7 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
     public DbSet<WorkItemTestRun> WorkItemTestRuns { get; set; }
     public DbSet<ProjectPlanningQuestion> ProjectPlanningQuestions { get; set; }
     public DbSet<ProjectPlanningRevision> ProjectPlanningRevisions { get; set; }
+    public DbSet<ProjectPlanningAiMessage> ProjectPlanningAiMessages { get; set; }
     public DbSet<ProjectProgressEntry> ProjectProgressEntries { get; set; }
     public DbSet<ProjectProgressReview> ProjectProgressReviews { get; set; }
     public DbSet<ProjectMeeting> ProjectMeetings { get; set; }
@@ -203,6 +204,11 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
         {
             builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.PlanId, x.RevisionNumber }).IsUnique();
             builder.HasIndex(x => x.ProgressEntryId).IsUnique();
+        });
+
+        modelBuilder.Entity<ProjectPlanningAiMessage>(builder =>
+        {
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.DeveloperId, x.CreationTime });
         });
 
         modelBuilder.Entity<ProjectProgressReview>(builder =>
