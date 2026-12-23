@@ -6,4 +6,5 @@ namespace MosaicTalent.Services.BuildJourneyService;
 public interface IIndustryScenarioGenerator
 {
     Task<IndustryScenarioDto> GenerateAsync();
+    Task<IndustryScenarioDto> GenerateAsync(GenerateIndustryScenarioInput input);
 }

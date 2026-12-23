@@ -67,6 +67,7 @@ export interface BuildActions {
   loadContributions(): Promise<void>;
   createBuild(input: CreateBuild): Promise<BuildProject>;
   loadIndustryScenarios(): Promise<IndustryScenario[]>;
+  generateIndustryScenario(context: string, refinement?: string, previousScenario?: IndustryScenario): Promise<IndustryScenario>;
   startIndustryScenario(input: StartIndustryScenario): Promise<BuildProject>;
   advanceIndustryScenario(projectId: string, expectedPhase: number): Promise<BuildProject>;
   saveMemberOnboarding(input: SaveMemberOnboarding): Promise<BuildProject>;
