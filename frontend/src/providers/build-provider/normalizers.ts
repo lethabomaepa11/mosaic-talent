@@ -4,7 +4,7 @@ import type { IProject } from "../project-provider/context";
 
 export interface BuildEnvelope {
   project: IProject; purpose?: number; firstOutcome?: string; teamTimeZone?: string;
-  isMember?: boolean; canManage?: boolean; currentDeveloperId?: string; pendingInviteId?: string;
+  isMember?: boolean; canManage?: boolean; canManageWorkItems?: boolean; hasPlanningEvidence?: boolean; currentDeveloperId?: string; pendingInviteId?: string;
   taskDetails?: { id: string; isStarterTask?: boolean; acceptanceCriteria?: string; professionalRole?: ProfessionalRole }[];
   industryScenario?: IndustryScenarioProgress;
   memberOnboarding?: MemberOnboarding;
@@ -13,6 +13,8 @@ export const normalizeBuild = (input: BuildEnvelope): BuildProject => ({
   ...input.project, skills: input.project.skills ?? [], members: input.project.members ?? [],
   purpose: Number(input.purpose ?? 0), firstOutcome: input.firstOutcome ?? "", teamTimeZone: input.teamTimeZone ?? "",
   isMember: input.isMember === true, canManage: input.canManage === true,
+  canManageWorkItems: input.canManageWorkItems ?? input.canManage === true,
+  hasPlanningEvidence: input.hasPlanningEvidence === true,
   currentDeveloperId: input.currentDeveloperId ?? "", pendingInviteId: input.pendingInviteId || undefined,
   industryScenario: input.industryScenario ?? undefined,
   memberOnboarding: input.memberOnboarding ?? undefined,

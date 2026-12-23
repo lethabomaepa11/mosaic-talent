@@ -4,6 +4,7 @@ import type { IDeveloperProfile } from "../developer-provider/context";
 import type { IProject, IProjectTask, IProjectJoinLoadWarning, ProjectStarterTask } from "../project-provider/context";
 import type { ProfessionalRole, ProjectRolePlan } from "@/lib/careerRoles";
 import type { AdmissionPolicy, ProjectJoinRequest } from "@/lib/projectAdmission";
+import type { PlanningQuestion, PlanningRevision, PlanningWorkspace, SubmitPlanningRevision } from "./planning";
 
 export interface BuildTask extends IProjectTask { isStarterTask: boolean; acceptanceCriteria: string; professionalRole?: ProfessionalRole; }
 export interface MemberOnboarding {
@@ -26,6 +27,7 @@ export interface StartIndustryScenario {
 export interface BuildProject extends Omit<IProject, "tasks"> {
   purpose: number; firstOutcome: string; teamTimeZone: string; isMember: boolean;
   canManage: boolean; currentDeveloperId: string; pendingInviteId?: string; tasks: BuildTask[];
+  canManageWorkItems?: boolean; hasPlanningEvidence?: boolean;
   industryScenario?: IndustryScenarioProgress;
   memberOnboarding?: MemberOnboarding;
 }
@@ -71,6 +73,10 @@ export interface BuildActions {
   setTaskStatus(projectId: string, taskId: string, status: string): Promise<void>;
   loadWorkItemDetails(projectId: string, workItemId: string): Promise<WorkItemDetails>;
   updateWorkItem(input: UpdateWorkItem): Promise<void>;
+  loadPlanningWorkspace(projectId: string): Promise<PlanningWorkspace>;
+  askPlanningQuestion(projectId: string, question: string): Promise<PlanningQuestion>;
+  answerPlanningQuestion(projectId: string, questionId: string, expectedVersion: string, answer: string): Promise<PlanningQuestion>;
+  submitPlanningRevision(input: SubmitPlanningRevision): Promise<PlanningRevision>;
   joinBuild(projectId: string, confirmed?: boolean, professionalRole?: ProfessionalRole): Promise<IProjectJoinLoadWarning | undefined>;
   acceptInvite(projectId: string, inviteId: string, professionalRole?: ProfessionalRole): Promise<void>;
   setMyProfessionalRole(projectId: string, professionalRole: ProfessionalRole): Promise<void>;

@@ -1,0 +1,11 @@
+# Project planning and requirement clarifications
+
+Project members can open Planning from the project navigation or overview. They can record requirement questions and answers, create written planning submissions covering requirements, assumptions, domain models, architecture decisions, acceptance tests and reflection, and attach an optional HTTP(S) diagram or document link. Existing Resources can store links to diagrams and documents hosted by an external file-sharing service for team use.
+
+Each submission is an immutable revision. Authors can revise their latest version and view earlier versions. Every revision creates a distinct contribution evidence entry in the same database transaction, with a stable private link to the exact revision. Teammates use the existing contribution feedback mechanism against the selected revision. A repeated submission request ID returns the existing revision, and the unique plan/version index prevents conflicting revisions or duplicate contribution credit. Questions retain the original question, the answer, and the participants responsible for both; a version token protects concurrent answers.
+
+The workspace is tenant- and membership-scoped. Completed projects remain readable and can receive existing contribution feedback, while new plans and answers require an active project. A planning-only scenario can complete from Review when submitted design evidence exists, even when implementation work items remain unfinished. The existing task-based completion route remains available for earlier planning-only projects. Implementation scenarios continue requiring all work items to be completed.
+
+Business Analysts can edit backlog items and assign them to existing teammates, alongside owners and leads. This permission does not grant team membership approval, settings, invitations or scenario advancement. Other members can create work items for themselves, claim unassigned work, release their own assignments and edit their assigned items.
+
+The additive `ProjectPlanningAndClarifications` migration creates two tables and their indexes. Existing projects and contribution entries require no backfill. The Oracle deployment applies this committed migration before promoting the API.

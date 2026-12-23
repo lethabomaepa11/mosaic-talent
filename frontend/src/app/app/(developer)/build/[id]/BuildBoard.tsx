@@ -83,7 +83,7 @@ export const BuildBoard = ({ project, onShare, focusedTaskId, onOpen, onClose }:
             <h3>{project.isMember ? <button type="button" className={styles.workItemTitle} onClick={() => onOpen(task)}>{task.title}</button> : task.title}</h3>
             {task.description && <p className={styles.workItemSummary}>{task.description}</p>}
             <span className={ui.small}>{task.assignedMemberId ? `${task.assignedMemberName || "A teammate"}${own ? " (you)" : ""}` : "Unassigned"}</span>
-            {project.canManage && !finished && <TaskAssignment project={project} task={task}/>}
+            {(project.canManageWorkItems ?? project.canManage) && !finished && <TaskAssignment project={project} task={task}/>}
             {project.isMember && !finished && !task.assignedMemberId && task.status !== "done" && <Button loading={isPending} onClick={() => void act(() => claimTask(project.id, task.id))}>Assign to me</Button>}
             {project.isMember && !finished && (own || project.canManage) && <Select virtual={false} aria-label={`Status of ${task.title}`} disabled={isPending} value={task.status} onChange={status => void act(() => setTaskStatus(project.id, task.id, status))} options={[{ value: "todo", label: "To do" }, { value: "in-progress", label: "In progress" }, { value: "done", label: "Done" }]}/>}
             {project.isMember && own && <Button onClick={() => onShare(task)}>Share work for this item</Button>}

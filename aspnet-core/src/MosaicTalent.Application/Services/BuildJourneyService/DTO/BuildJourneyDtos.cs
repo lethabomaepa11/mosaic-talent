@@ -16,6 +16,8 @@ public class BuildProjectDto
     public string TeamTimeZone { get; set; }
     public bool IsMember { get; set; }
     public bool CanManage { get; set; }
+    public bool CanManageWorkItems { get; set; }
+    public bool HasPlanningEvidence { get; set; }
     public Guid CurrentDeveloperId { get; set; }
     public Guid? PendingInviteId { get; set; }
     public IndustryScenarioProgressDto IndustryScenario { get; set; }

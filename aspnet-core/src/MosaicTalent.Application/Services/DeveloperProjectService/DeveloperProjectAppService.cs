@@ -52,6 +52,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
     private readonly IDeveloperGamificationService _developerGamificationService;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly WorkItemHistoryRecorder _workItemHistory;
+    private readonly IRepository<ProjectPlanningRevision, Guid> _planningRevisions;
 
     public DeveloperProjectAppService(
         IRepository<Developer, Guid> developerRepository,
@@ -72,7 +73,8 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         IProjectJoinNotificationDispatcher projectJoinNotificationDispatcher,
         INotificationEventDispatcher notificationEventDispatcher,
         IDeveloperGamificationService developerGamificationService,
-        IHttpClientFactory httpClientFactory, WorkItemHistoryRecorder workItemHistory)
+        IHttpClientFactory httpClientFactory, WorkItemHistoryRecorder workItemHistory,
+        IRepository<ProjectPlanningRevision, Guid> planningRevisions)
     {
         _developerRepository = developerRepository;
         _userRepository = userRepository;
@@ -94,6 +96,7 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         _developerGamificationService = developerGamificationService;
         _httpClientFactory = httpClientFactory;
         _workItemHistory = workItemHistory;
+        _planningRevisions = planningRevisions;
     }
 
     public async Task<List<DeveloperProjectDto>> GetMyProjects()
@@ -1192,6 +1195,8 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         Guid? assignedDeveloperId = null;
         if (input.AssignedMemberId.HasValue && input.AssignedMemberId.Value != Guid.Empty)
         {
+            if (input.AssignedMemberId.Value != developer.Id)
+                await EnsureBacklogManager(project, developer.Id);
             var isAssignedMemberInProject = await _projectMemberRepository.GetAll()
                 .AnyAsync(x => x.ProjectId == project.Id && x.DeveloperId == input.AssignedMemberId.Value);
             if (!isAssignedMemberInProject)
@@ -1249,6 +1254,12 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             .FirstOrDefaultAsync(x => x.Id == input.TaskId && x.ProjectId == input.ProjectId)
             ?? throw new UserFriendlyException("Task not found.");
 
+        var requestedAssignee = input.AssignedMemberId == Guid.Empty ? null : input.AssignedMemberId;
+        var claimingSelf = task.AssignedDeveloperId == null && requestedAssignee == developer.Id;
+        var releasingSelf = task.AssignedDeveloperId == developer.Id && requestedAssignee == null;
+        if (!claimingSelf && !releasingSelf && task.AssignedDeveloperId != requestedAssignee)
+            await EnsureBacklogManager(project, developer.Id);
+
         Guid? assignedDeveloperId = null;
         if (input.AssignedMemberId.HasValue && input.AssignedMemberId.Value != Guid.Empty)
         {
@@ -1277,6 +1288,14 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
         }
 
         return await MapTaskDto(task);
+    }
+
+    private async Task EnsureBacklogManager(Project project, Guid developerId)
+    {
+        if (project.OwnerDeveloperId == developerId) return;
+        var canManage = await _projectMemberRepository.GetAll().AnyAsync(member => member.ProjectId == project.Id && member.TenantId == project.TenantId &&
+            member.DeveloperId == developerId && (member.Role == MemberRole.Lead || member.ProfessionalRole == CareerRole.BusinessAnalyst));
+        if (!canManage) throw new UserFriendlyException("Only project leads or business analysts can assign work to other teammates.");
     }
 
     public async Task<DeveloperProjectTaskDto> UpdateProjectTaskStatus(UpdateProjectTaskStatusInput input)
@@ -1452,12 +1471,15 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             .Where(x => x.ProjectId == project.Id)
             .ToListAsync();
 
-        if (tasks.Count == 0)
+        var hasPlanningEvidence = project.ScenarioPlanningOnly && project.ScenarioPhase == ScenarioPhase.Review &&
+            await _planningRevisions.GetAll().AnyAsync(revision => revision.TenantId == project.TenantId && revision.ProjectId == project.Id);
+
+        if (!hasPlanningEvidence && tasks.Count == 0)
         {
             throw new UserFriendlyException("Add at least one task before completing a project.");
         }
 
-        if (tasks.Any(x => x.Status != ProjectTaskStatus.Done))
+        if (!hasPlanningEvidence && tasks.Any(x => x.Status != ProjectTaskStatus.Done))
         {
             throw new UserFriendlyException("All project tasks must be in Done before completion.");
         }

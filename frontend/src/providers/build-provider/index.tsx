@@ -12,6 +12,7 @@ import { BuildReducer } from "./reducer";
 import { normalizeBuild, type BuildEnvelope } from "./normalizers";
 const endpoint = "/api/services/app/BuildJourney";
 const projects = "/api/services/app/DeveloperProject";
+const planning = "/api/services/app/ProjectPlanning";
 
 export const BuildProvider = ({ children }: PropsWithChildren) => {
   const [state, dispatch] = useReducer(BuildReducer, INITIAL_STATE);
@@ -77,6 +78,14 @@ export const BuildProvider = ({ children }: PropsWithChildren) => {
         return response.data.result;
       }),
       updateWorkItem: async (input) => { await update("UpdateWorkItem", input); },
+      loadPlanningWorkspace: projectId => run(async () => (await api.get(`${planning}/GetWorkspace`, { params: { projectId } })).data.result),
+      askPlanningQuestion: (projectId, question) => run(async () => (await api.post(`${planning}/AskQuestion`, { projectId, question })).data.result),
+      answerPlanningQuestion: (projectId, questionId, expectedVersion, answer) => run(async () => (await api.post(`${planning}/AnswerQuestion`, { projectId, questionId, expectedVersion, answer })).data.result),
+      submitPlanningRevision: input => run(async () => {
+        const response = await api.post(`${planning}/SubmitRevision`, input);
+        await loadBuild(input.projectId).catch(() => undefined);
+        return response.data.result;
+      }),
       joinBuild: (projectId, confirmed = false, professionalRole) => run(async () => {
         if (!confirmed) {
           const response = await api.get(`${projects}/GetJoinProjectLoadWarning`, { params: { projectId } });
