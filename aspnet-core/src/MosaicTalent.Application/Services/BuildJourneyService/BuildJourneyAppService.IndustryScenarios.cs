@@ -19,6 +19,12 @@ public partial class BuildJourneyAppService
         return new() { await _industryScenarioGenerator.GenerateAsync() };
     }
 
+    public async Task<IndustryScenarioDto> GenerateIndustryScenario(GenerateIndustryScenarioInput input)
+    {
+        await CurrentDeveloper();
+        return await _industryScenarioGenerator.GenerateAsync(input);
+    }
+
     public async Task<BuildProjectDto> StartIndustryScenario(StartIndustryScenarioInput input)
     {
         await CurrentDeveloper();

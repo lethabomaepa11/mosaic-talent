@@ -29,6 +29,8 @@ export interface IAuthStateContext {
 
 export interface IAuthActionContext {
   login: (userNameOrEmailAddress: string, password: string) => Promise<void>;
+  requestEmailCode: (email: string) => Promise<void>;
+  verifyEmailCode: (email: string, code: string) => Promise<void>;
   getGithubLoginUrl: () => Promise<string>;
   register: (input: IRegisterInput) => Promise<void>;
   beginGithubConnection: (returnPath: string) => Promise<string>;
@@ -46,6 +48,8 @@ export const INITIAL_STATE: IAuthStateContext = {
 export const AuthStateContext = createContext<IAuthStateContext>(INITIAL_STATE);
 export const AuthActionContext = createContext<IAuthActionContext>({
   login: async () => undefined,
+  requestEmailCode: async () => undefined,
+  verifyEmailCode: async () => undefined,
   getGithubLoginUrl: async () => "",
   register: async () => undefined,
   beginGithubConnection: async () => "",

@@ -3,6 +3,7 @@
 import { createContext } from "react";
 import type { ProfessionalRole, ProjectRoleSlot } from "@/lib/careerRoles";
 import type { AdmissionPolicy, ProjectJoinRequest } from "@/lib/projectAdmission";
+import type { DefectState } from "../build-provider/quality";
 
 export interface IProjectMember {
   id: string;
@@ -21,6 +22,8 @@ export interface IProjectTask {
   status: string;
   assignedMemberId?: string;
   assignedMemberName?: string;
+  affectedWorkItemId?: string;
+  defectState?: DefectState | null;
 }
 
 export interface IProject {

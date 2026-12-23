@@ -20,6 +20,19 @@ export const useStyles = createStyles(({ token, css }) => ({
   detailsSection: css`display:grid;gap:${token.marginXS}px;padding-bottom:${token.paddingMD}px;h2{font-size:${token.fontSizeLG}px;font-weight:600;margin:0;}`,
   projectFacts: css`align-self:start;display:grid;gap:${token.marginSM}px;padding:${token.paddingMD}px;border:1px solid ${token.colorBorderSecondary};border-radius:${token.borderRadius}px;background:${token.colorBgContainer};dl{margin:0;display:grid;gap:${token.marginXS}px;}dt{font-size:${token.fontSizeSM}px;color:${token.colorTextSecondary};}dd{margin:0 0 ${token.marginXS}px;font-size:${token.fontSizeSM}px;overflow-wrap:anywhere;}`,
   prose: css`white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:${token.colorTextSecondary};margin:0;`,
+  planningForm: css`
+    display:grid;gap:${token.marginMD}px;min-width:0;max-height:65vh;overflow-y:auto;padding-inline-end:${token.paddingXS}px;
+    @media(max-width:767px){max-height:calc(100dvh - 210px);}
+  `,
+  aiConversation: css`
+    display:grid;gap:${token.marginMD}px;min-width:0;padding:${token.paddingMD}px;border:1px solid ${token.colorBorderSecondary};border-radius:${token.borderRadiusLG}px;
+    p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.6;} article{display:grid;gap:${token.marginSM}px;background:${token.colorFillQuaternary};padding:${token.paddingMD}px;border-radius:${token.borderRadius}px;min-width:0;}
+    form{display:grid;gap:${token.marginSM}px;min-width:0;} form button{justify-self:start;}
+    @media(max-width:480px){padding:${token.paddingSM}px;form button{width:100%;}}
+  `,
+  aiProposal: css`
+    display:grid;gap:${token.marginSM}px;min-width:0;overflow-wrap:anywhere;p{white-space:pre-wrap;margin:4px 0;}button{white-space:normal;height:auto;}
+  `,
   scenarioPhases: css`display:flex;flex-wrap:wrap;gap:${token.marginXS}px;list-style:none;padding:0;margin:${token.marginSM}px 0;li{padding:${token.paddingXS}px ${token.paddingSM}px;border-radius:${token.borderRadius}px;border:1px solid ${token.colorBorderSecondary};color:${token.colorTextSecondary};}li[data-reached="true"]{color:${token.colorPrimary};}li[aria-current="step"]{background:${token.colorPrimaryBg};font-weight:600;border-color:${token.colorPrimary};}`,
   scenarioList: css`margin:0;padding-inline-start:${token.paddingLG}px;line-height:1.6;overflow-wrap:anywhere;`,
   onboarding: css`display:grid;gap:${token.marginMD}px;min-width:0;max-width:860px;section{display:grid;gap:${token.marginSM}px;min-width:0;} .ant-select{width:100%;}`,

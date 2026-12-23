@@ -205,6 +205,26 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   };
 
+  const requestEmailCode = async (email: string) => {
+    await instance.post("/api/TokenAuth/RequestEmailCode", { email }, { timeout: 90_000 });
+  };
+
+  const verifyEmailCode = async (email: string, code: string) => {
+    cancelSessionRestore.current();
+    dispatch(loginPending());
+    try {
+      const response = await instance.post("/api/TokenAuth/VerifyEmailCode", { email, code }, { timeout: 90_000 });
+      const user = response.data?.result as IAuthResponse;
+      if (!user?.accessToken || !user.userId) throw new Error("Invalid authentication result");
+      setAuthToken(user.accessToken);
+      dispatch(loginSuccess({ accessToken: user.accessToken, expireInSeconds: user.expireInSeconds, userId: user.userId }));
+    } catch (error) {
+      removeAuthToken();
+      dispatch(loginError(error instanceof ApiUnavailableError || (error instanceof AxiosError && error.code === "ECONNABORTED")));
+      throw new Error("The code could not be verified. Check the code or request a new one.");
+    }
+  };
+
   const getGithubLoginUrl = async () => {
     const origin = await getApiOrigin();
     return origin ? `${origin}/api/TokenAuth/GitHubAuth` : "";
@@ -236,7 +256,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   return (
     <AuthStateContext.Provider value={state}>
-      <AuthActionContext.Provider value={{ login, register, logout, getGithubLoginUrl, beginGithubConnection }}>
+      <AuthActionContext.Provider value={{ login, register, logout, getGithubLoginUrl, beginGithubConnection, requestEmailCode, verifyEmailCode }}>
         {children}
       </AuthActionContext.Provider>
     </AuthStateContext.Provider>

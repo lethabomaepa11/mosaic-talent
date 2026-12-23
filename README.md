@@ -140,7 +140,8 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 
 ## Documentation
 
-- [Dynamic enterprise industry scenarios and AI provider configuration](docs/feature/industry-scenarios.md)
+- [Dynamic enterprise industry scenarios, custom prompts, refinement and AI provider configuration](docs/feature/industry-scenarios.md)
+- [Passwordless email sign-in](docs/feature/passwordless-email-sign-in.md)
 - [Frontend ESLint cleanup](docs/feature/frontend-lint-cleanup.md)
 - [Original mosaic.talent logo and product naming](docs/feature/original-branding.md)
 - [Developer journeys, invitations, draft recovery, and everyday automation](docs/feature/developer-journeys.md)
@@ -199,6 +200,9 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 - [Role-Based Performance Reviews](docs/feature/role-performance-reviews.md)
 - [Industry Readiness Report](docs/feature/industry-readiness-report.md)
 - [Project Work Items, History and Evidence](docs/feature/work-items.md)
+- [Project planning and requirement clarifications](docs/feature/project-planning.md)
+- [Work item quality and defect evidence](docs/feature/work-item-quality.md)
+- [AI business analyst](docs/feature/ai-business-analyst.md)
 - [Tenant Resolution for mosaictalent.co.za](docs/feature/tenant-resolution-mosaictalent-domain.md)
 - [Company Signup Tenant Redirect Fix](docs/feature/company-signup-tenant-redirect-fix.md)
 - [Agent Issue Template Workflow](docs/feature/agent-issue-template-workflow.md)

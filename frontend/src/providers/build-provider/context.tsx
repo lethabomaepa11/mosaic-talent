@@ -4,8 +4,10 @@ import type { IDeveloperProfile } from "../developer-provider/context";
 import type { IProject, IProjectTask, IProjectJoinLoadWarning, ProjectStarterTask } from "../project-provider/context";
 import type { ProfessionalRole, ProjectRolePlan } from "@/lib/careerRoles";
 import type { AdmissionPolicy, ProjectJoinRequest } from "@/lib/projectAdmission";
+import type { PlanningAiMessage, PlanningQuestion, PlanningRevision, PlanningWorkspace, SubmitPlanningRevision } from "./planning";
+import type { AcceptanceTest, DefineAcceptanceTest, DefectState, QualityWorkspace, RecordTestRun, ReportDefect, TestRun } from "./quality";
 
-export interface BuildTask extends IProjectTask { isStarterTask: boolean; acceptanceCriteria: string; professionalRole?: ProfessionalRole; }
+export interface BuildTask extends IProjectTask { isStarterTask: boolean; acceptanceCriteria: string; professionalRole?: ProfessionalRole; affectedWorkItemId?: string; defectState?: DefectState | null; }
 export interface MemberOnboarding {
   reviewedProjectBrief: boolean; reviewedTeam: boolean; reviewedResources: boolean; acceptedProfessionalRole: boolean;
   firstTaskId?: string | null; completedAtUtc?: string | null;
@@ -26,6 +28,7 @@ export interface StartIndustryScenario {
 export interface BuildProject extends Omit<IProject, "tasks"> {
   purpose: number; firstOutcome: string; teamTimeZone: string; isMember: boolean;
   canManage: boolean; currentDeveloperId: string; pendingInviteId?: string; tasks: BuildTask[];
+  canManageWorkItems?: boolean; hasPlanningEvidence?: boolean;
   industryScenario?: IndustryScenarioProgress;
   memberOnboarding?: MemberOnboarding;
 }
@@ -63,6 +66,7 @@ export interface BuildActions {
   loadContributions(): Promise<void>;
   createBuild(input: CreateBuild): Promise<BuildProject>;
   loadIndustryScenarios(): Promise<IndustryScenario[]>;
+  generateIndustryScenario(context: string, refinement?: string, previousScenario?: IndustryScenario): Promise<IndustryScenario>;
   startIndustryScenario(input: StartIndustryScenario): Promise<BuildProject>;
   advanceIndustryScenario(projectId: string, expectedPhase: number): Promise<BuildProject>;
   saveMemberOnboarding(input: SaveMemberOnboarding): Promise<BuildProject>;
@@ -71,6 +75,16 @@ export interface BuildActions {
   setTaskStatus(projectId: string, taskId: string, status: string): Promise<void>;
   loadWorkItemDetails(projectId: string, workItemId: string): Promise<WorkItemDetails>;
   updateWorkItem(input: UpdateWorkItem): Promise<void>;
+  loadPlanningWorkspace(projectId: string): Promise<PlanningWorkspace>;
+  askAiBusinessAnalyst(projectId: string, requestId: string, question: string): Promise<PlanningAiMessage>;
+  askPlanningQuestion(projectId: string, question: string): Promise<PlanningQuestion>;
+  answerPlanningQuestion(projectId: string, questionId: string, expectedVersion: string, answer: string): Promise<PlanningQuestion>;
+  submitPlanningRevision(input: SubmitPlanningRevision): Promise<PlanningRevision>;
+  loadQualityWorkspace(projectId: string, workItemId: string): Promise<QualityWorkspace>;
+  reportDefect(input: ReportDefect): Promise<string>;
+  defineAcceptanceTest(input: DefineAcceptanceTest): Promise<AcceptanceTest>;
+  markDefectReady(projectId: string, workItemId: string, expectedVersion?: string | null): Promise<void>;
+  recordTestRun(input: RecordTestRun): Promise<TestRun>;
   joinBuild(projectId: string, confirmed?: boolean, professionalRole?: ProfessionalRole): Promise<IProjectJoinLoadWarning | undefined>;
   acceptInvite(projectId: string, inviteId: string, professionalRole?: ProfessionalRole): Promise<void>;
   setMyProfessionalRole(projectId: string, professionalRole: ProfessionalRole): Promise<void>;

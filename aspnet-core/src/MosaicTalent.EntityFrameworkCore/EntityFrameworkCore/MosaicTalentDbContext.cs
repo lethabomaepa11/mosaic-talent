@@ -17,6 +17,7 @@ namespace MosaicTalent.EntityFrameworkCore;
 public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, MosaicTalentDbContext>
 {
     public DbSet<Developer> Developers { get; set; }
+    public DbSet<EmailSignInChallenge> EmailSignInChallenges { get; set; }
     public DbSet<DeveloperProfile> DeveloperProfiles { get; set; }
     public DbSet<DeveloperProfileSkill> DeveloperProfileSkills { get; set; }
     public DbSet<DeveloperProfileGoal> DeveloperProfileGoals { get; set; }
@@ -32,6 +33,11 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
     public DbSet<ProjectSkill> ProjectSkills { get; set; }
     public DbSet<ProjectTask> ProjectTasks { get; set; }
     public DbSet<WorkItemHistory> WorkItemHistories { get; set; }
+    public DbSet<WorkItemAcceptanceTest> WorkItemAcceptanceTests { get; set; }
+    public DbSet<WorkItemTestRun> WorkItemTestRuns { get; set; }
+    public DbSet<ProjectPlanningQuestion> ProjectPlanningQuestions { get; set; }
+    public DbSet<ProjectPlanningRevision> ProjectPlanningRevisions { get; set; }
+    public DbSet<ProjectPlanningAiMessage> ProjectPlanningAiMessages { get; set; }
     public DbSet<ProjectProgressEntry> ProjectProgressEntries { get; set; }
     public DbSet<ProjectProgressReview> ProjectProgressReviews { get; set; }
     public DbSet<ProjectMeeting> ProjectMeetings { get; set; }
@@ -69,6 +75,8 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<EmailSignInChallenge>().Property(challenge => challenge.Id).ValueGeneratedNever();
 
         modelBuilder.Entity<Developer>(builder =>
         {
@@ -164,6 +172,7 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
             builder.HasIndex(x => new { x.ProjectId, x.Status });
             builder.HasIndex(x => new { x.TenantId, x.ProjectId });
             builder.HasIndex(x => new { x.ProjectId, x.AssignedDeveloperId });
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.AffectedWorkItemId });
         });
 
         modelBuilder.Entity<ProjectProgressEntry>(builder =>
@@ -176,6 +185,33 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
         modelBuilder.Entity<WorkItemHistory>(builder =>
         {
             builder.HasIndex(x => new { x.TenantId, x.WorkItemId, x.OccurredAtUtc });
+        });
+
+        modelBuilder.Entity<WorkItemAcceptanceTest>(builder =>
+        {
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.WorkItemId });
+        });
+
+        modelBuilder.Entity<WorkItemTestRun>(builder =>
+        {
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.WorkItemId, x.ExecutedAtUtc });
+            builder.HasIndex(x => x.ProgressEntryId).IsUnique();
+        });
+
+        modelBuilder.Entity<ProjectPlanningQuestion>(builder =>
+        {
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.CreationTime });
+        });
+
+        modelBuilder.Entity<ProjectPlanningRevision>(builder =>
+        {
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.PlanId, x.RevisionNumber }).IsUnique();
+            builder.HasIndex(x => x.ProgressEntryId).IsUnique();
+        });
+
+        modelBuilder.Entity<ProjectPlanningAiMessage>(builder =>
+        {
+            builder.HasIndex(x => new { x.TenantId, x.ProjectId, x.DeveloperId, x.CreationTime });
         });
 
         modelBuilder.Entity<ProjectProgressReview>(builder =>
