@@ -91,6 +91,10 @@ export const useStyles = createStyles(({ token, css }) => ({
     display: grid;
     gap: ${token.marginSM}px;
   `,
+  codeActions: css`
+    display:flex;flex-wrap:wrap;gap:${token.marginXS}px;justify-content:space-between;
+    button{padding-inline:0;} @media(max-width:480px){justify-content:flex-start;column-gap:${token.marginMD}px;}
+  `,
   helper: css`
     text-align: left;
     color: ${token.colorTextSecondary};
