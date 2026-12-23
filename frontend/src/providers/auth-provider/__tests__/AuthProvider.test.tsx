@@ -41,7 +41,7 @@ const registerInput: IRegisterInput = {
 
 function Consumer() {
   const { isAuthenticated, isError, isPending, loginTimedOut, user } = useAuthState();
-  const { login, logout, register } = useAuthAction();
+  const { login, logout, register, requestEmailCode, verifyEmailCode } = useAuthAction();
 
   return (
     <div>
@@ -63,6 +63,8 @@ function Consumer() {
       <button onClick={() => logout()} type="button">
         Logout
       </button>
+      <button onClick={() => void requestEmailCode("jane@example.com")} type="button">Request code</button>
+      <button onClick={() => void verifyEmailCode("jane@example.com", "654321").catch(() => undefined)} type="button">Verify code</button>
     </div>
   );
 }
@@ -89,6 +91,22 @@ describe("AuthProvider", () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+  });
+
+  it("requests a code without authenticating, handles rejection and creates a normal session when verified", async () => {
+    mocks.post.mockResolvedValueOnce({ data: { result: null } })
+      .mockRejectedValueOnce(new AxiosError("Invalid code"))
+      .mockResolvedValueOnce({ data: { result: { accessToken: "otp-token", userId: 55, expireInSeconds: 3600 } } });
+    render(<AuthProvider><Consumer /></AuthProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Request code" }));
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledWith("/api/TokenAuth/RequestEmailCode", { email: "jane@example.com" }, { timeout: 90_000 }));
+    expect(mocks.setAuthToken).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Verify code" }));
+    await waitFor(() => expect(screen.getByTestId("auth-state")).toHaveTextContent('"isError":true'));
+    fireEvent.click(screen.getByRole("button", { name: "Verify code" }));
+    await waitFor(() => expect(screen.getByTestId("auth-state")).toHaveTextContent('"userId":55'));
+    expect(mocks.post).toHaveBeenLastCalledWith("/api/TokenAuth/VerifyEmailCode", { email: "jane@example.com", code: "654321" }, { timeout: 90_000 });
+    expect(mocks.setAuthToken).toHaveBeenCalledWith("otp-token");
   });
 
   it("restores a persisted session on mount", async () => {

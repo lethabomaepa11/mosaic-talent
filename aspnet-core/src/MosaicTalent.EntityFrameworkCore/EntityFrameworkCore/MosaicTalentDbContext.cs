@@ -17,6 +17,7 @@ namespace MosaicTalent.EntityFrameworkCore;
 public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, MosaicTalentDbContext>
 {
     public DbSet<Developer> Developers { get; set; }
+    public DbSet<EmailSignInChallenge> EmailSignInChallenges { get; set; }
     public DbSet<DeveloperProfile> DeveloperProfiles { get; set; }
     public DbSet<DeveloperProfileSkill> DeveloperProfileSkills { get; set; }
     public DbSet<DeveloperProfileGoal> DeveloperProfileGoals { get; set; }
@@ -74,6 +75,8 @@ public class MosaicTalentDbContext : AbpZeroDbContext<Tenant, Role, User, Mosaic
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<EmailSignInChallenge>().Property(challenge => challenge.Id).ValueGeneratedNever();
 
         modelBuilder.Entity<Developer>(builder =>
         {
