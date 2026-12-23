@@ -1,4 +1,4 @@
-using Abp.Timing;
+using Abp.Domain.Uow;
 using Abp.UI;
 using Microsoft.EntityFrameworkCore;
 using MosaicTalent.Domains.Developers;
@@ -68,27 +68,18 @@ public partial class BuildJourneyAppService
         if (input == null || input.TaskId == Guid.Empty) throw new UserFriendlyException("Choose a task first.");
         var developer = await CurrentDeveloper();
         await EnsureActiveMember(input.ProjectId, developer.Id);
-        var now = Clock.Now;
-        var version = Guid.NewGuid();
-        // A conditional database write prevents two team members claiming the same task.
-        var claimed = await _tasks.GetAll()
-            .Where(x => x.Id == input.TaskId && x.ProjectId == input.ProjectId && x.AssignedDeveloperId == null && x.Status != ProjectTaskStatus.Done)
-            .ExecuteUpdateAsync(update => update
-                .SetProperty(x => x.AssignedDeveloperId, (Guid?)developer.Id)
-                .SetProperty(x => x.WorkItemVersion, (Guid?)version)
-                .SetProperty(x => x.LastModifierUserId, AbpSession.UserId)
-                .SetProperty(x => x.LastModificationTime, (DateTime?)now));
-        if (claimed == 0)
+        var task = await _tasks.GetAll().FirstOrDefaultAsync(x => x.Id == input.TaskId && x.ProjectId == input.ProjectId);
+        if (task == null || (task.AssignedDeveloperId != developer.Id && (task.AssignedDeveloperId.HasValue || task.Status == ProjectTaskStatus.Done)))
+            throw new UserFriendlyException("This task is no longer available. Choose another task or speak with your team.");
+        if (task.AssignedDeveloperId != developer.Id)
         {
-            var existing = await _tasks.GetAll().FirstOrDefaultAsync(x => x.Id == input.TaskId && x.ProjectId == input.ProjectId);
-            if (existing?.AssignedDeveloperId != developer.Id)
-                throw new UserFriendlyException("This task is no longer available. Choose another task or speak with your team.");
-        }
-        else
-        {
-            var task = await _tasks.GetAll().AsNoTracking().SingleAsync(x => x.Id == input.TaskId && x.ProjectId == input.ProjectId);
+            // The existing concurrency token protects the assignment and its recorded history in the same unit of work.
+            task.AssignedDeveloperId = developer.Id;
+            task.WorkItemVersion = Guid.NewGuid();
             await _workItemHistory.RecordAsync(task, developer.Id, "Assigned to", null, developer.Id.ToString());
-            await CurrentUnitOfWork.SaveChangesAsync();
+            try { await CurrentUnitOfWork.SaveChangesAsync(); }
+            catch (Exception error) when (error is DbUpdateConcurrencyException || error is AbpDbConcurrencyException)
+            { throw new UserFriendlyException("This task is no longer available. Refresh the project before claiming it."); }
         }
         return await GetBuild(new GetDeveloperProjectInput { ProjectId = input.ProjectId });
     }

@@ -1313,7 +1313,13 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             ?? throw new UserFriendlyException("Task not found.");
 
         var previousStatus = task.Status;
-        task.Status = ParseTaskStatus(input.Status);
+        var nextStatus = ParseTaskStatus(input.Status);
+        if (task.AffectedWorkItemId.HasValue &&
+            ((nextStatus == ProjectTaskStatus.Done && task.DefectState != WorkItemDefectState.Verified) ||
+             (task.DefectState == WorkItemDefectState.AwaitingRetest && nextStatus != ProjectTaskStatus.InProgress) ||
+             (task.DefectState == WorkItemDefectState.Verified && nextStatus != ProjectTaskStatus.Done)))
+            throw new UserFriendlyException("A defect can only be completed by a successful retest. Report a new defect if it recurs.");
+        task.Status = nextStatus;
         if (previousStatus == task.Status) return await MapTaskDto(task);
         task.WorkItemVersion = Guid.NewGuid();
         await _workItemHistory.RecordAsync(task, developer.Id, "Status", previousStatus.ToString(), task.Status.ToString());
@@ -1342,6 +1348,8 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
             Status = ToTaskStatusLabel(task.Status),
             AssignedMemberId = task.AssignedDeveloperId?.ToString() ?? string.Empty,
             AssignedMemberName = assignedMemberName,
+            AffectedWorkItemId = task.AffectedWorkItemId,
+            DefectState = task.DefectState,
         };
     }
 
@@ -2155,6 +2163,8 @@ public partial class DeveloperProjectAppService : MosaicTalentAppServiceBase, ID
                     Description = task.Description,
                     Status = ToTaskStatusLabel(task.Status),
                     AssignedMemberId = task.AssignedDeveloperId?.ToString() ?? string.Empty,
+                    AffectedWorkItemId = task.AffectedWorkItemId,
+                    DefectState = task.DefectState,
                     AssignedMemberName = task.AssignedDeveloperId.HasValue &&
                         memberNameMap.TryGetValue(task.AssignedDeveloperId.Value, out var assignedName)
                         ? assignedName
