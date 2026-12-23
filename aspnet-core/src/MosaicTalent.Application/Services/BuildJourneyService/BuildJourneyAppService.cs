@@ -65,6 +65,8 @@ public partial class BuildJourneyAppService : MosaicTalentAppServiceBase, IBuild
         return new BuildHomeDto
         {
             DeveloperId = developer.Id, Profile = profile,
+            FirstContributionAtUtc = await _entries.GetAll().Where(entry => entry.DeveloperId == developer.Id)
+                .Select(entry => (DateTime?)entry.CreationTime).MinAsync(),
             MyProjects = await Enrich(mine, developer.Id),
             OpenProjects = await Enrich(open, developer.Id)
         };

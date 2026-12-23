@@ -9,6 +9,7 @@ import { complete } from "@/lib/buildJourney";
 import { BuildCard } from "./BuildCard";
 import { HomeInvitations } from "./HomeInvitations";
 import { HomeJoinRequests } from "./HomeJoinRequests";
+import { FirstContributionGuide } from "./FirstContributionGuide";
 import { useJourneyStyles } from "./styles";
 import { useStyles } from "@/app/app/style";
 
@@ -16,7 +17,7 @@ export const DeveloperHome = () => {
   const [showAllTasks, setShowAllTasks] = useState(false);
   const { styles } = useStyles();
   const { styles: ui } = useJourneyStyles();
-  const { profile, mine, teams, isPending, error, developerId } = useBuildState();
+  const { profile, mine, teams, isPending, error, developerId, firstContributionAtUtc } = useBuildState();
   const { loadHome } = useBuildActions();
   useEffect(() => { void loadHome().catch(() => undefined); }, [loadHome]);
 
@@ -33,6 +34,8 @@ export const DeveloperHome = () => {
       {active.length > 0 && <Link href="/app/projects/create"><Button icon={<Plus size={16}/>}>Create project</Button></Link>}
     </header>
     {error && <Alert type="error" showIcon title={error} action={<Button onClick={() => void loadHome().catch(() => undefined)}>Try again</Button>}/>}
+    {profile && developerId && firstContributionAtUtc !== undefined && <FirstContributionGuide key={developerId} profile={profile} projects={mine}
+      developerId={developerId} firstContributionAtUtc={firstContributionAtUtc} />}
     <HomeInvitations/>
     <HomeJoinRequests/>
 

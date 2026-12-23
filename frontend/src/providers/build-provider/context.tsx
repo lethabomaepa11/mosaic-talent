@@ -39,6 +39,7 @@ export interface Contribution {
 export interface BuildInvitation { id: string; projectId: string; projectTitle: string; estimatedHoursPerWeek: number; }
 export interface BuildState {
   isPending: boolean; error: string; profile?: IDeveloperProfile; developerId: string;
+  firstContributionAtUtc?: string | null;
   mine: BuildProject[]; teams: BuildProject[]; selected?: BuildProject; contributions: Contribution[];
   invitations: BuildInvitation[];
 }

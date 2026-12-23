@@ -202,6 +202,7 @@ mosaic.talent helps aspiring technology professionals practise how multidiscipli
 - [Project planning and requirement clarifications](docs/feature/project-planning.md)
 - [Work item quality and defect evidence](docs/feature/work-item-quality.md)
 - [AI business analyst](docs/feature/ai-business-analyst.md)
+- [First contribution tutorial](docs/feature/first-contribution-guide.md)
 - [Tenant Resolution for mosaictalent.co.za](docs/feature/tenant-resolution-mosaictalent-domain.md)
 - [Company Signup Tenant Redirect Fix](docs/feature/company-signup-tenant-redirect-fix.md)
 - [Agent Issue Template Workflow](docs/feature/agent-issue-template-workflow.md)
